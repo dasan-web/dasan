@@ -24,10 +24,22 @@ export default function PipelineChart() {
   const [animate, setAnimate] = useState(false);
 
   useEffect(() => {
+    const safeFetchJson = async (url: string) => {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) return null;
+        const ct = res.headers.get('content-type');
+        if (ct && ct.includes('application/json')) return await res.json();
+        return null;
+      } catch {
+        return null;
+      }
+    };
+
     // Fetch phases first, then pipelines
     Promise.all([
-      fetch('/api/pipeline/phases').then(res => res.json()),
-      fetch('/api/pipeline').then(res => res.json())
+      safeFetchJson('/api/pipeline/phases'),
+      safeFetchJson('/api/pipeline')
     ])
     .then(([phasesData, pipelineData]) => {
       if (phasesData) {

@@ -4,8 +4,13 @@ const nextConfig: NextConfig = {
   /* config options here */
   devIndicators: false,
   compress: true,
+  productionBrowserSourceMaps: false,
+  typescript: {
+    ignoreBuildErrors: process.env.NEXT_SKIP_TYPECHECK === '1',
+  },
   experimental: {
-    optimizePackageImports: ['lucide-react', 'framer-motion'],
+    optimizePackageImports: ['lucide-react', 'framer-motion', '@react-three/drei', 'three'],
+    turbopackFileSystemCacheForBuild: true,
   },
   images: {
     formats: ['image/avif', 'image/webp'],

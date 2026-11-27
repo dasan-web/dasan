@@ -211,7 +211,12 @@ export default function ProductNewsBoard({
 
   React.useEffect(() => {
     fetch('/api/news?category=product')
-      .then(res => res.json())
+      .then(res => {
+        if (!res.ok) return null;
+        const ct = res.headers.get('content-type');
+        if (ct && ct.includes('application/json')) return res.json();
+        return null;
+      })
       .then(data => {
         if (Array.isArray(data) && data.length > 0) {
           setNewsItems(data.map((n: any) => ({

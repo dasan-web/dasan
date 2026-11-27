@@ -196,7 +196,12 @@ export default function MainProductNews({ initialItems, initialPressNews }: Main
 
   useEffect(() => {
     fetch('/api/news?category=press')
-      .then(res => res.json())
+      .then(res => {
+        if (!res.ok) return null;
+        const ct = res.headers.get('content-type');
+        if (ct && ct.includes('application/json')) return res.json();
+        return null;
+      })
       .then(data => {
         if (Array.isArray(data) && data.length > 0) {
           setDbPressNews(data);
@@ -205,7 +210,12 @@ export default function MainProductNews({ initialItems, initialPressNews }: Main
       .catch(err => console.error('Failed to load press news:', err));
 
     fetch('/api/news?category=product')
-      .then(res => res.json())
+      .then(res => {
+        if (!res.ok) return null;
+        const ct = res.headers.get('content-type');
+        if (ct && ct.includes('application/json')) return res.json();
+        return null;
+      })
       .then(data => {
         if (Array.isArray(data) && data.length > 0) {
           setDbProductNews(data.map((n: any) => ({

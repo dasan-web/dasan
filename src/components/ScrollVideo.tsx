@@ -11,6 +11,7 @@ interface ScrollVideoProps {
   borderRadius?: string;
   className?: string;
   isPreview?: boolean;
+  onExpandChange?: (expanded: boolean) => void;
 }
 
 export default function ScrollVideo({
@@ -20,6 +21,7 @@ export default function ScrollVideo({
   borderRadius = '2rem',
   className = '',
   isPreview = false,
+  onExpandChange,
 }: ScrollVideoProps = {}) {
   const pathname = usePathname();
   const isManagement = pathname?.includes('/management');
@@ -52,6 +54,8 @@ export default function ScrollVideo({
   
   const [isExpanded, setIsExpanded] = useState(false);
   const isExpandedRef = useRef(false);
+  const onExpandChangeRef = useRef(onExpandChange);
+  onExpandChangeRef.current = onExpandChange;
   const [expandedScrollY, setExpandedScrollY] = useState(0);
   const [isReady, setIsReady] = useState(false);
   const canExpandRef = useRef(false);
@@ -77,6 +81,15 @@ export default function ScrollVideo({
     // 즉시 확대 애니메이션이 실행되는 것을 방지하기 위해 500ms 동안 확대 차단
     const timer = setTimeout(() => {
       canExpandRef.current = true;
+      if (triggerRef.current && window.scrollY > 0) {
+        const rect = triggerRef.current.getBoundingClientRect();
+        if (rect.top <= 120 && !isExpandedRef.current) {
+          isExpandedRef.current = true;
+          setIsExpanded(true);
+          setExpandedScrollY(window.scrollY);
+          onExpandChangeRef.current?.(true);
+        }
+      }
     }, 500);
 
     return () => {
@@ -99,11 +112,13 @@ export default function ScrollVideo({
           isExpandedRef.current = true;
           setIsExpanded(true);
           setExpandedScrollY(latest); // 확대되는 순간의 스크롤 위치 저장
+          onExpandChangeRef.current?.(true);
         }
       } else {
         if (isExpandedRef.current) {
           isExpandedRef.current = false;
           setIsExpanded(false);
+          onExpandChangeRef.current?.(false);
         }
       }
     }

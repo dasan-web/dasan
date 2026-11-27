@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:fast": "node scripts/fast-build.cjs",
+    "typecheck": "tsc --noEmit",
     "start": "next start",
     "lint": "eslint",
     "tunnel": "npx localtunnel --port 3000 --subdomain dasan-homepage",
