@@ -8,6 +8,7 @@ import HeroBackground from '@/components/HeroBackground';
 import ScrollNav from '@/components/ScrollNav';
 import PopupWrapper from '@/components/PopupWrapper';
 import CoreBusinessSection from '@/components/CoreBusinessSection';
+import CdmoStickyCatch from '@/components/CdmoStickyCatch';
 import { query } from '@/lib/db';
 import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
@@ -93,8 +94,9 @@ export default async function Home() {
   return (
     <div className="w-full bg-white flex flex-col">
       <PopupWrapper />
-      {/* 1. Hero Banner Section */}
-      <section id="hero" className="relative w-full h-[90vh] md:h-[calc(100vh-80px)] overflow-hidden flex items-start pt-8 sm:pt-10 md:pt-12 lg:pt-14 bg-white select-none">
+      {/* 1. Hero Banner Section (with gentle sticky scroll-catch matching CDMO) */}
+      <CdmoStickyCatch id="hero" holdVh={0.55} minTop={96} maxTop={96}>
+      <section className="relative w-full h-[90vh] md:h-[calc(100vh-96px)] overflow-hidden flex items-start pt-8 sm:pt-10 md:pt-12 lg:pt-14 bg-white select-none">
         {/* Background DNA Helix Image - Spring Mouse Parallax & Ken Burns Zoom */}
         <HeroBackground />
 
@@ -135,6 +137,7 @@ export default async function Home() {
         {/* Scroll Mouse indicator at bottom center */}
         <ScrollIndicator />
       </section>
+      </CdmoStickyCatch>
 
       {/* 2. Slogan Intro & Core Business Section (그림 1 슬로건 애니메이션 -> 그림 2 Core Business 연동) */}
       <CoreBusinessSection />

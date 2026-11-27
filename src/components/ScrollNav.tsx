@@ -13,30 +13,30 @@ export default function ScrollNav({ hideProducts = false }: { hideProducts?: boo
       { 
         id: 'hero', 
         label: isEnglish ? 'Intro' : '소개',
-        activeColor: 'bg-white border-2 border-gray-400 shadow-[0_0_12px_rgba(255,255,255,0.9)] ring-2 ring-gray-400/50',
-        inactiveColor: 'bg-white/70 border border-gray-400/60 shadow-2xs hover:bg-white',
-        pingColor: 'bg-white/40 border border-gray-300'
+        activeColor: 'bg-white border-2 border-gray-500 ring-[3px] ring-gray-400/30 shadow-[0_0_10px_rgba(107,114,128,0.45)]',
+        inactiveColor: 'bg-white border-[1.5px] border-gray-400 group-hover:border-2 group-hover:border-gray-500 group-hover:ring-[3px] group-hover:ring-gray-400/30',
+        pingColor: 'bg-gray-400/25 border border-gray-400/40'
       },
       { 
         id: 'core-business', 
         label: isEnglish ? 'Core Business' : '주요 사업영역',
-        activeColor: 'bg-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.9)] ring-2 ring-amber-300',
-        inactiveColor: 'bg-amber-400/60 hover:bg-amber-400',
-        pingColor: 'bg-amber-400/30 border border-amber-300'
+        activeColor: 'bg-amber-400 ring-[3px] ring-amber-400/30 shadow-[0_0_10px_rgba(251,191,36,0.65)]',
+        inactiveColor: 'bg-amber-400/70 group-hover:bg-amber-400 group-hover:ring-[3px] group-hover:ring-amber-400/30',
+        pingColor: 'bg-amber-400/25 border border-amber-400/40'
       },
       { 
         id: 'products', 
         label: isEnglish ? 'Product List' : '제품리스트',
-        activeColor: 'bg-red-500 shadow-[0_0_12px_rgba(239,68,68,0.9)] ring-2 ring-red-400',
-        inactiveColor: 'bg-red-500/60 hover:bg-red-500',
-        pingColor: 'bg-red-500/30 border border-red-400'
+        activeColor: 'bg-red-500 ring-[3px] ring-red-500/30 shadow-[0_0_10px_rgba(239,68,68,0.65)]',
+        inactiveColor: 'bg-red-500/70 group-hover:bg-red-500 group-hover:ring-[3px] group-hover:ring-red-500/30',
+        pingColor: 'bg-red-500/25 border border-red-500/40'
       },
       { 
         id: 'product-news', 
         label: isEnglish ? 'News (Press, Product)' : '뉴스(보도자료,제품소식)',
-        activeColor: 'bg-brand-green shadow-green-glow ring-2 ring-green-400',
-        inactiveColor: 'bg-brand-green/60 hover:bg-brand-green',
-        pingColor: 'bg-brand-green/25 border border-brand-green/35'
+        activeColor: 'bg-brand-green ring-[3px] ring-brand-green/30 shadow-[0_0_10px_rgba(0,126,58,0.65)]',
+        inactiveColor: 'bg-brand-green/70 group-hover:bg-brand-green group-hover:ring-[3px] group-hover:ring-brand-green/30',
+        pingColor: 'bg-brand-green/25 border border-brand-green/40'
       }
     ];
     if (hideProducts) {
@@ -49,29 +49,35 @@ export default function ScrollNav({ hideProducts = false }: { hideProducts?: boo
 
   useEffect(() => {
     const handleScroll = () => {
-      const scrollPosition = window.scrollY + window.innerHeight / 2;
+      if (window.scrollY < 80) {
+        setActiveSection('hero');
+        return;
+      }
+
+      const threshold = window.innerHeight * 0.42;
+      let current = sections[0].id;
 
       for (const section of sections) {
         const el = document.getElementById(section.id);
-        if (el) {
-          const top = el.offsetTop;
-          const height = el.offsetHeight;
-          if (scrollPosition >= top && scrollPosition < top + height) {
-            setActiveSection(section.id);
-            break;
-          }
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= threshold) {
+          current = section.id;
         }
       }
+
+      setActiveSection(current);
     };
 
-    window.addEventListener('scroll', handleScroll);
-    // run once initially
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
     handleScroll();
 
     return () => {
       window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
     };
-  }, []);
+  }, [sections]);
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
@@ -82,14 +88,20 @@ export default function ScrollNav({ hideProducts = false }: { hideProducts?: boo
       }
       
       let targetTop: number;
-      if (id === 'products') {
+      const elTop = el.getBoundingClientRect().top + window.scrollY;
+      if (id === 'core-business') {
+        // 주요 사업영역(320vh 스크롤 애니메이션) 클릭 시 Core Business가 완전히 펼쳐진 지점으로 부드럽게 이동
+        targetTop = elTop + Math.max(0, el.offsetHeight - window.innerHeight) * 0.68;
+      } else if (id === 'products') {
         // 제품리스트 섹션(320vh 스크롤 애니메이션) 클릭 시, 
         // 텍스트/알약 줌 애니메이션이 완료되어 제품 리스트가 완전히 보이는 지점으로 부드럽게 이동
-        const elTop = el.getBoundingClientRect().top + window.pageYOffset;
-        targetTop = elTop + (el.offsetHeight - window.innerHeight) * 0.92;
+        targetTop = elTop + Math.max(0, el.offsetHeight - window.innerHeight) * 0.92;
+      } else if (el.dataset.stickyTop) {
+        const stickyTop = Number(el.dataset.stickyTop) || 120;
+        targetTop = Math.max(0, elTop - stickyTop + 16);
       } else {
-        const headerOffset = 140;
-        targetTop = el.getBoundingClientRect().top + window.pageYOffset - headerOffset;
+        const headerOffset = 120;
+        targetTop = Math.max(0, elTop - headerOffset);
       }
 
       window.scrollTo({
@@ -126,12 +138,12 @@ export default function ScrollNav({ hideProducts = false }: { hideProducts?: boo
               {isActive && (
                 <span className={`absolute w-6 h-6 rounded-full animate-ping duration-1000 pointer-events-none left-0 top-0 ${section.pingColor}`} />
               )}
-              {/* Core dot with customized colors */}
+              {/* Core dot with identical 10px -> 14px pixel diameter and 30% matching halo across all dots */}
               <span 
-                className={`w-2.5 h-2.5 rounded-full transition-all duration-350 ${
+                className={`rounded-full transition-all duration-300 ${
                   isActive 
-                    ? `${section.activeColor} scale-125`
-                    : `${section.inactiveColor} hover:scale-110`
+                    ? `w-3.5 h-3.5 ${section.activeColor}`
+                    : `w-2.5 h-2.5 group-hover:w-3.5 group-hover:h-3.5 ${section.inactiveColor}`
                 }`}
               />
             </button>

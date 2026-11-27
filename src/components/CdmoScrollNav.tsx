@@ -14,44 +14,45 @@ export default function CdmoScrollNav() {
         id: 'cdmo-intro',
         label: 'CDMO',
         activeColor:
-          'bg-white border-2 border-gray-400 shadow-[0_0_12px_rgba(255,255,255,0.9)] ring-2 ring-gray-400/50',
-        inactiveColor: 'bg-white/70 border border-gray-400/60 shadow-2xs hover:bg-white',
-        pingColor: 'bg-white/40 border border-gray-300',
+          'bg-white border-2 border-gray-500 ring-[3px] ring-gray-400/30 shadow-[0_0_10px_rgba(107,114,128,0.45)]',
+        inactiveColor:
+          'bg-white border-[1.5px] border-gray-400 group-hover:border-2 group-hover:border-gray-500 group-hover:ring-[3px] group-hover:ring-gray-400/30',
+        pingColor: 'bg-gray-400/25 border border-gray-400/40',
       },
       {
         id: 'cdmo-global',
         label: isEnglish ? 'Global Expansion' : '전략적 글로벌 확장',
-        activeColor: 'bg-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.9)] ring-2 ring-amber-300',
-        inactiveColor: 'bg-amber-400/60 hover:bg-amber-400',
-        pingColor: 'bg-amber-400/30 border border-amber-300',
+        activeColor: 'bg-amber-400 ring-[3px] ring-amber-400/30 shadow-[0_0_10px_rgba(251,191,36,0.65)]',
+        inactiveColor: 'bg-amber-400/70 group-hover:bg-amber-400 group-hover:ring-[3px] group-hover:ring-amber-400/30',
+        pingColor: 'bg-amber-400/25 border border-amber-400/40',
       },
       {
         id: 'cdmo-solution',
         label: 'CDMO PROCESS',
-        activeColor: 'bg-orange-500 shadow-[0_0_12px_rgba(249,115,22,0.85)] ring-2 ring-orange-400',
-        inactiveColor: 'bg-orange-500/60 hover:bg-orange-500',
-        pingColor: 'bg-orange-500/30 border border-orange-400',
+        activeColor: 'bg-orange-500 ring-[3px] ring-orange-500/30 shadow-[0_0_10px_rgba(249,115,22,0.65)]',
+        inactiveColor: 'bg-orange-500/70 group-hover:bg-orange-500 group-hover:ring-[3px] group-hover:ring-orange-500/30',
+        pingColor: 'bg-orange-500/25 border border-orange-500/40',
       },
       {
         id: 'cdmo-develop',
         label: 'What We Develop',
-        activeColor: 'bg-red-500 shadow-[0_0_12px_rgba(239,68,68,0.9)] ring-2 ring-red-400',
-        inactiveColor: 'bg-red-500/60 hover:bg-red-500',
-        pingColor: 'bg-red-500/30 border border-red-400',
+        activeColor: 'bg-red-500 ring-[3px] ring-red-500/30 shadow-[0_0_10px_rgba(239,68,68,0.65)]',
+        inactiveColor: 'bg-red-500/70 group-hover:bg-red-500 group-hover:ring-[3px] group-hover:ring-red-500/30',
+        pingColor: 'bg-red-500/25 border border-red-500/40',
       },
       {
         id: 'cdmo-why',
         label: 'WHY DASAN',
-        activeColor: 'bg-brand-green shadow-green-glow ring-2 ring-green-400',
-        inactiveColor: 'bg-brand-green/60 hover:bg-brand-green',
-        pingColor: 'bg-brand-green/25 border border-brand-green/35',
+        activeColor: 'bg-brand-green ring-[3px] ring-brand-green/30 shadow-[0_0_10px_rgba(0,126,58,0.65)]',
+        inactiveColor: 'bg-brand-green/70 group-hover:bg-brand-green group-hover:ring-[3px] group-hover:ring-brand-green/30',
+        pingColor: 'bg-brand-green/25 border border-brand-green/40',
       },
       {
         id: 'cdmo-facility',
         label: 'Manufacturing Facility',
-        activeColor: 'bg-sky-500 shadow-[0_0_12px_rgba(14,165,233,0.85)] ring-2 ring-sky-400',
-        inactiveColor: 'bg-sky-500/60 hover:bg-sky-500',
-        pingColor: 'bg-sky-500/30 border border-sky-400',
+        activeColor: 'bg-sky-500 ring-[3px] ring-sky-500/30 shadow-[0_0_10px_rgba(14,165,233,0.65)]',
+        inactiveColor: 'bg-sky-500/70 group-hover:bg-sky-500 group-hover:ring-[3px] group-hover:ring-sky-500/30',
+        pingColor: 'bg-sky-500/25 border border-sky-500/40',
       },
     ],
     [isEnglish]
@@ -108,7 +109,13 @@ export default function CdmoScrollNav() {
     const getTargetTop = () => {
       const el = document.getElementById(id);
       if (!el) return null;
-      const headerOffset = id === 'cdmo-global' ? 110 : 120;
+      const stickyTopAttr = el.dataset.stickyTop;
+      if (stickyTopAttr) {
+        const stickyTop = Number(stickyTopAttr) || 120;
+        // Land cleanly into the pinned catch position (+16px) so the section sits framed & active
+        return Math.max(0, el.getBoundingClientRect().top + window.scrollY - stickyTop + 16);
+      }
+      const headerOffset = id === 'cdmo-global' ? 104 : 120;
       return Math.max(0, el.getBoundingClientRect().top + window.scrollY - headerOffset);
     };
 
@@ -154,12 +161,12 @@ export default function CdmoScrollNav() {
                   className={`absolute w-6 h-6 rounded-full animate-ping duration-1000 pointer-events-none left-0 top-0 ${section.pingColor}`}
                 />
               )}
-              {/* Core dot with customized colors */}
+              {/* Core dot with identical 10px -> 14px pixel diameter and 30% matching halo across all 6 sections */}
               <span
-                className={`w-2.5 h-2.5 rounded-full transition-all duration-350 ${
+                className={`rounded-full transition-all duration-300 ${
                   isActive
-                    ? `${section.activeColor} scale-125`
-                    : `${section.inactiveColor} hover:scale-110`
+                    ? `w-3.5 h-3.5 ${section.activeColor}`
+                    : `w-2.5 h-2.5 group-hover:w-3.5 group-hover:h-3.5 ${section.inactiveColor}`
                 }`}
               />
             </button>

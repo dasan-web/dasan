@@ -276,11 +276,10 @@ function CountryFlagPin({
 }
 
 const INITIAL_MELT_MASK =
-  'linear-gradient(180deg, rgba(0,0,0,1) -35%, rgba(0,0,0,0) 0%)';
+  'linear-gradient(0deg, rgba(0,0,0,1) -35%, rgba(0,0,0,0) 0%)';
 const INITIAL_MELT_STYLE: React.CSSProperties = {
   opacity: 0,
-  transform: 'translateY(-18px) scaleY(1.1)',
-  filter: 'blur(9px)',
+  transform: 'translateY(38px)',
   maskImage: INITIAL_MELT_MASK,
   WebkitMaskImage: INITIAL_MELT_MASK,
 };
@@ -288,7 +287,7 @@ const INITIAL_MELT_STYLE: React.CSSProperties = {
 function MeltingTextLine({
   active,
   delayMs = 0,
-  durationMs = 1400,
+  durationMs = 1150,
   className = '',
   children,
 }: {
@@ -308,8 +307,7 @@ function MeltingTextLine({
     if (!active) {
       setDone(false);
       el.style.opacity = '0';
-      el.style.transform = 'translateY(-18px) scaleY(1.1)';
-      el.style.filter = 'blur(9px)';
+      el.style.transform = 'translateY(38px)';
       el.style.maskImage = INITIAL_MELT_MASK;
       el.style.webkitMaskImage = INITIAL_MELT_MASK;
       return;
@@ -324,29 +322,25 @@ function MeltingTextLine({
         return;
       }
       const t = Math.min(1, (now - startAt) / durationMs);
-      const eased = 1 - Math.pow(1 - t, 2.3);
+      const eased = 1 - Math.pow(1 - t, 2.8);
 
       if (t >= 1) {
         el.style.opacity = '1';
         el.style.transform = 'none';
-        el.style.filter = 'none';
         el.style.maskImage = 'none';
         el.style.webkitMaskImage = 'none';
         setDone(true);
         return;
       }
 
-      const opacity = Math.min(1, eased * 1.35);
-      const ty = -18 * (1 - eased);
-      const sy = 1 + 0.1 * (1 - eased);
-      const blurPx = 9 * Math.pow(1 - eased, 1.35);
+      const opacity = Math.min(1, eased * 1.25);
+      const ty = 38 * (1 - eased);
       const inner = (-35 + eased * 145).toFixed(2);
       const outer = (eased * 145).toFixed(2);
-      const grad = `linear-gradient(180deg, rgba(0,0,0,1) ${inner}%, rgba(0,0,0,0) ${outer}%)`;
+      const grad = `linear-gradient(0deg, rgba(0,0,0,1) ${inner}%, rgba(0,0,0,0) ${outer}%)`;
 
       el.style.opacity = opacity.toFixed(3);
-      el.style.transform = `translateY(${ty.toFixed(2)}px) scaleY(${sy.toFixed(4)})`;
-      el.style.filter = `blur(${blurPx.toFixed(2)}px)`;
+      el.style.transform = `translateY(${ty.toFixed(2)}px)`;
       el.style.maskImage = grad;
       el.style.webkitMaskImage = grad;
 
@@ -361,7 +355,7 @@ function MeltingTextLine({
     <div
       ref={elRef}
       style={done ? undefined : INITIAL_MELT_STYLE}
-      className={`origin-top will-change-[transform,opacity,filter,mask-image] ${className}`}
+      className={`origin-bottom will-change-[transform,opacity,mask-image] ${className}`}
     >
       {children}
     </div>
@@ -699,18 +693,16 @@ export default function StrategicGlobalExpansion({
 
   return (
     <section id="cdmo-global" className="w-full max-w-[1580px] mx-auto my-16 md:my-20 font-pretendard">
-      {/* Title Header: 1st '전략적 글로벌 확장' melts gently downward -> 2nd subtitle melts gently downward */}
+      {/* Title Header: '전략적 글로벌 확장' & subtitle rise smoothly together from bottom to top */}
       <div
         ref={titleGroupRef}
         className="text-center max-w-4xl mx-auto mb-8 md:mb-10 px-4"
       >
-        <MeltingTextLine active={titleActive} delayMs={0} durationMs={1350}>
+        <MeltingTextLine active={titleActive} delayMs={0} durationMs={1150}>
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight leading-tight">
             전략적 글로벌 확장
           </h2>
-        </MeltingTextLine>
-        <MeltingTextLine active={titleActive} delayMs={620} durationMs={1350} className="mt-3">
-          <p className="text-sm sm:text-base md:text-lg font-semibold text-[#107038] tracking-tight">
+          <p className="mt-3 text-sm sm:text-base md:text-lg font-semibold text-[#107038] tracking-tight">
             국가별 규제 및 시장 특성을 반영한 맞춤형 글로벌 진출 전략
           </p>
         </MeltingTextLine>

@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X, Globe, Search, ChevronDown, ChevronRight } from 'lucide-react';
-import { motion, useScroll, useSpring } from 'framer-motion';
+import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
 import { navigationData } from '@/lib/navigation';
 
 export default function Header() {
@@ -28,6 +28,7 @@ export default function Header() {
   const [activeMobileMajor, setActiveMobileMajor] = useState<string | null>(null);
   const [activeGrand, setActiveGrand] = useState<string | null>(null);
   const [hoveredGrand, setHoveredGrand] = useState<string | null>(null);
+  const [isEngPopupOpen, setIsEngPopupOpen] = useState(false);
 
   const [hiddenSlugs, setHiddenSlugs] = useState<string[]>(['business/finished/pharmacy', 'about/location']);
 
@@ -106,11 +107,19 @@ export default function Header() {
     };
   }, [activeGrand]);
 
+  // Close ENG updating popup on Escape key
+  useEffect(() => {
+    if (!isEngPopupOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsEngPopupOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isEngPopupOpen]);
+
   const handleEnglishClick = (e: React.MouseEvent) => {
     e.preventDefault();
-    if (!isEnglish) {
-      window.location.href = `/en${pathname === '/' ? '' : pathname}`;
-    }
+    setIsEngPopupOpen(true);
   };
 
   const handleKoreanClick = (e: React.MouseEvent) => {
@@ -474,7 +483,7 @@ export default function Header() {
                 handleEnglishClick(e);
                 setIsMobileMenuOpen(false);
               }}
-              className="flex items-center justify-center space-x-2 w-full py-2.5 rounded-lg border border-gray-200 text-gray-700 hover:border-brand-green hover:text-brand-green text-sm font-semibold transition-colors bg-white"
+              className="flex items-center justify-center space-x-2 w-full py-2.5 rounded-lg border border-gray-200 text-gray-700 hover:border-brand-green hover:text-brand-green text-sm font-semibold transition-colors bg-white cursor-pointer"
             >
               <Globe size={16} />
               <span>English / 영문 홈페이지</span>
@@ -482,6 +491,63 @@ export default function Header() {
           </div>
         </div>
       </div>
+
+      {/* ENG Button Updating Notice Popup Modal */}
+      <AnimatePresence>
+        {isEngPopupOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            onClick={() => setIsEngPopupOpen(false)}
+            className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/45 backdrop-blur-xs font-pretendard"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="eng-updating-title"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: 10 }}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-sm rounded-2xl bg-white border border-slate-200/90 shadow-2xl p-7 text-center"
+            >
+              <button
+                type="button"
+                onClick={() => setIsEngPopupOpen(false)}
+                aria-label="닫기"
+                className="absolute top-3.5 right-3.5 p-1.5 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer"
+              >
+                <X size={18} />
+              </button>
+
+              <div className="w-12 h-12 rounded-full bg-brand-green/10 text-brand-green mx-auto mb-4 flex items-center justify-center">
+                <Globe size={24} strokeWidth={2} />
+              </div>
+
+              <h3
+                id="eng-updating-title"
+                className="text-lg font-extrabold text-gray-900 tracking-tight"
+              >
+                업데이트중입니다.
+              </h3>
+              <p className="text-sm text-gray-500 mt-2 leading-relaxed">
+                영문 홈페이지는 현재 준비 중입니다.
+              </p>
+
+              <button
+                type="button"
+                onClick={() => setIsEngPopupOpen(false)}
+                className="mt-6 w-full py-2.5 rounded-xl bg-brand-green hover:bg-brand-green-dark text-white text-sm font-bold transition-colors cursor-pointer shadow-xs"
+              >
+                확인
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

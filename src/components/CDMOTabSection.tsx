@@ -18,6 +18,7 @@ import {
 } from './MultiStraGraphics';
 import ManufacturingFacilityCard from './ManufacturingFacilityCard';
 import CdmoTextReveal from './CdmoTextReveal';
+import CdmoStickyCatch from './CdmoStickyCatch';
 
 interface TabItem {
   id: string;
@@ -302,7 +303,13 @@ const INITIAL_CORE_BOX_STYLE: React.CSSProperties = {
   WebkitMaskImage: INITIAL_DIAGONAL_MASK,
 };
 
-export default function CDMOTabSection({ data }: { data?: BusinessCdmoData }) {
+export default function CDMOTabSection({
+  data,
+  isPreview = false,
+}: {
+  data?: BusinessCdmoData;
+  isPreview?: boolean;
+}) {
   const pathname = usePathname();
   const isEnglish = pathname?.startsWith('/en');
   const basePath = isEnglish ? '/en' : '';
@@ -449,9 +456,9 @@ export default function CDMOTabSection({ data }: { data?: BusinessCdmoData }) {
   return (
     <div className="w-full pt-2 pb-0 mt-16 sm:mt-20 md:mt-24 mb-0">
       <div className="w-full max-w-full mx-auto px-4 md:px-0">
-        {/* What We Develop Section Header */}
-        <div id="cdmo-develop" className="w-full">
-        <CdmoTextReveal y={32} duration={0.85} className="mb-8 text-left">
+        {/* Section 4 (Dot 4): What We Develop & CORE Technology with gentle sticky catch */}
+        <CdmoStickyCatch id="cdmo-develop" holdVh={0.68} minTop={90} maxTop={116} disabled={isPreview}>
+        <CdmoTextReveal y={32} duration={0.85} className="mb-6 text-left">
           <h3 className="text-[32px] md:text-[38px] font-black text-gray-900 tracking-tight mb-2">
             {whatWeDevelopTitle}
           </h3>
@@ -615,11 +622,18 @@ export default function CDMOTabSection({ data }: { data?: BusinessCdmoData }) {
             </div>
           </div>
         </div>
-        </div>
+        </CdmoStickyCatch>
 
-        {/* WHY DASAN Section Header */}
-        <div id="cdmo-why" className="w-full">
-        <CdmoTextReveal y={32} duration={0.85} className="mt-16 sm:mt-20 md:mt-24 mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        {/* Section 5 (Dot 5): WHY DASAN with gentle sticky catch */}
+        <CdmoStickyCatch
+          id="cdmo-why"
+          holdVh={0.75}
+          minTop={104}
+          maxTop={200}
+          disabled={isPreview}
+          className="mt-16 sm:mt-20 md:mt-24"
+        >
+        <CdmoTextReveal y={32} duration={0.85} className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="text-left">
             <h3 className="text-[32px] md:text-[38px] font-black text-gray-900 tracking-tight mb-2">
               {whyDasanTitle}
@@ -687,12 +701,19 @@ export default function CDMOTabSection({ data }: { data?: BusinessCdmoData }) {
             );
           })}
         </CdmoTextReveal>
-        </div>
+        </CdmoStickyCatch>
 
-        {/* Manufacturing Facility Showcase Card (그림 1 스타일 + 그림 3 내용) */}
-        <div id="cdmo-facility" className="w-full">
+        {/* Section 6 (Dot 6): Manufacturing Facility Showcase Card with gentle sticky catch */}
+        <CdmoStickyCatch
+          id="cdmo-facility"
+          holdVh={0.75}
+          minTop={98}
+          maxTop={180}
+          disabled={isPreview}
+          className="mt-16 sm:mt-20 md:mt-24 mb-8"
+        >
           <ManufacturingFacilityCard />
-        </div>
+        </CdmoStickyCatch>
       </div>
     </div>
   );

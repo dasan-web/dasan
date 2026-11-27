@@ -377,7 +377,7 @@ export default function ManufacturingFacilityCard() {
   const slide = FACILITY_SLIDES[currentSlide];
 
   return (
-    <section className="mt-16 sm:mt-20 md:mt-24 mb-8 w-full">
+    <section className="w-full">
       {/* Section Header (matching What We Develop / WHY DASAN) */}
       <CdmoTextReveal y={32} duration={0.8} className="mb-6 sm:mb-8 text-left">
         <h3 className="text-[32px] md:text-[38px] font-black text-gray-900 tracking-tight">

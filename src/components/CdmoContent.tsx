@@ -15,6 +15,7 @@ import CDMOTabSection from '@/components/CDMOTabSection';
 import StrategicGlobalExpansion from '@/components/StrategicGlobalExpansion';
 import CdmoTextReveal from '@/components/CdmoTextReveal';
 import CdmoScrollNav from '@/components/CdmoScrollNav';
+import CdmoStickyCatch from '@/components/CdmoStickyCatch';
 import { parseBusinessCdmoData } from '@/lib/businessCdmo';
 
 interface CdmoContentProps {
@@ -61,9 +62,11 @@ export default function CdmoContent({ dbContent, isPreview = false }: CdmoConten
       {/* Strategic Global Expansion Section (그림 2 & 그림 3 국가별 애니메이션 맵) */}
       <StrategicGlobalExpansion videoExpanded={isPreview ? true : isVideoExpanded} />
 
-      <div id="cdmo-solution" className="mt-24 w-full max-w-full mx-auto px-4 md:px-0 pb-20">
+      <div className="mt-24 w-full max-w-full mx-auto px-4 md:px-0 pb-20">
+        {/* Section 3 (Dot 3): One-stop CDMO Solution & CDMO PROCESS with gentle sticky catch */}
+        <CdmoStickyCatch id="cdmo-solution" holdVh={0.75} disabled={isPreview}>
         {/* Header Section */}
-        <CdmoTextReveal y={38} duration={0.9} className="flex flex-col space-y-6 mb-24 sm:mb-28">
+        <CdmoTextReveal y={38} duration={0.9} className="flex flex-col space-y-6 mb-16 sm:mb-20">
           <h2 className="text-[36px] sm:text-[42px] md:text-[48px] font-black text-[#111] leading-[1.25] tracking-tight">
             {data.title}
           </h2>
@@ -165,9 +168,10 @@ export default function CdmoContent({ dbContent, isPreview = false }: CdmoConten
             );
           })}
         </CdmoTextReveal>
+        </CdmoStickyCatch>
 
         {/* Interactive WHY DASAN & Detailed Tab Section */}
-        <CDMOTabSection data={data} />
+        <CDMOTabSection data={data} isPreview={isPreview} />
       </div>
 
       {/* Right-side floating dot section navigator (matching main home page ScrollNav) */}
