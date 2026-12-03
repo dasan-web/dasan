@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { usePathname } from 'next/navigation';
+import { prepareCdmoForNavScroll } from '@/lib/cdmoScrollCatch';
 
 export default function CdmoScrollNav() {
   const pathname = usePathname();
@@ -102,9 +103,12 @@ export default function CdmoScrollNav() {
     }
 
     if (id === 'cdmo-intro') {
+      prepareCdmoForNavScroll(900);
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
+
+    prepareCdmoForNavScroll(900);
 
     const getTargetTop = () => {
       const el = document.getElementById(id);

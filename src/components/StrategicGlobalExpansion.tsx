@@ -1,18 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
-import Image from 'next/image';
-import CdmoTextReveal from './CdmoTextReveal';
-import { 
-  Globe2, 
-  MapPin, 
-  ArrowRight, 
-  CheckCircle2, 
-  Building2, 
-  Sparkles,
-  TrendingUp,
-  Layers
-} from 'lucide-react';
+import { registerCdmoCatch } from '@/lib/cdmoScrollCatch';
 
 interface CountryTarget {
   id: string;
@@ -71,6 +60,13 @@ const HQ_POINT = {
   y: 36.7,
 };
 
+// Map SVG viewBox is "0 -16 1000 520" so northern Russia (minY = -11.2) and southern tip (maxY = 498.3) are never clipped
+const MAP_VIEWBOX_MIN_Y = -16;
+const MAP_VIEWBOX_HEIGHT = 520;
+const toMapTopPct = (origYPct: number) =>
+  ((origYPct * 5 - MAP_VIEWBOX_MIN_Y) / MAP_VIEWBOX_HEIGHT) * 100;
+const HQ_TOP_PCT = toMapTopPct(HQ_POINT.y).toFixed(3);
+
 interface PrecomputedArc {
   id: string;
   startX: number;
@@ -84,6 +80,16 @@ interface PrecomputedArc {
   flightDur: number;
 }
 
+// Custom quadratic control points for South/Southeast Asian destinations so each arc fans gracefully
+// through open space (without passing behind neighboring pins) and enters each pin tip from the right
+const SE_ASIA_CUSTOM_MID: Record<string, { midX: number; midY: number }> = {
+  bd: { midX: 372, midY: 224 },
+  tw: { midX: 426, midY: 216 },
+  vn: { midX: 438, midY: 244 },
+  my: { midX: 452, midY: 272 },
+  id: { midX: 472, midY: 284 },
+};
+
 // Precompute exact quadratic Bezier trajectory geometry & Stage 4 launch timing for all 28 countries
 const COUNTRY_ARCS: PrecomputedArc[] = GLOBAL_COUNTRIES.map((country) => {
   const startX = HQ_POINT.x * 10;
@@ -91,17 +97,20 @@ const COUNTRY_ARCS: PrecomputedArc[] = GLOBAL_COUNTRIES.map((country) => {
   const endX = country.x * 10;
   const endY = country.y * 5;
 
-  const midX = (startX + endX) / 2;
+  const customMid = SE_ASIA_CUSTOM_MID[country.id];
+  const midX = customMid ? customMid.midX : (startX + endX) / 2;
   const isSouthAmerica = country.x > 80 && country.y > 55;
-  const midY = isSouthAmerica
+  const midY = customMid
+    ? customMid.midY
+    : isSouthAmerica
     ? Math.max(startY, endY) + Math.abs(startX - endX) * 0.14
     : Math.min(startY, endY) - Math.abs(startX - endX) * 0.22;
 
   const dx = endX - midX;
   const dy = endY - midY;
   const tangentLen = Math.hypot(dx, dy) || 1;
-  // Pull endpoint back just before the pointed tip of each destination teardrop pin
-  const pullback = Math.min(4.5, tangentLen * 0.22);
+  // Pull endpoint back cleanly outside the pointed tip of each destination teardrop pin so the arrowhead stays crisp & unobstructed
+  const pullback = customMid ? Math.min(5.5, tangentLen * 0.22) : Math.min(4.5, tangentLen * 0.22);
   const adjEndX = endX - (dx / tangentLen) * pullback;
   const adjEndY = endY - (dy / tangentLen) * pullback;
 
@@ -124,8 +133,8 @@ const COUNTRY_ARCS: PrecomputedArc[] = GLOBAL_COUNTRIES.map((country) => {
 
 const INITIAL_WORLD_STYLE: React.CSSProperties = {
   opacity: 0,
-  maskImage: `radial-gradient(circle farthest-corner at ${HQ_POINT.x}% ${HQ_POINT.y}%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 100%)`,
-  WebkitMaskImage: `radial-gradient(circle farthest-corner at ${HQ_POINT.x}% ${HQ_POINT.y}%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 100%)`,
+  maskImage: `radial-gradient(circle farthest-corner at ${HQ_POINT.x}% ${HQ_TOP_PCT}%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 100%)`,
+  WebkitMaskImage: `radial-gradient(circle farthest-corner at ${HQ_POINT.x}% ${HQ_TOP_PCT}%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 100%)`,
   transform: 'scale(0.985)',
 };
 
@@ -362,17 +371,28 @@ function MeltingTextLine({
   );
 }
 
+// Uniform desktop sticky offset across all CDMO sections (96px fixed header + 40px clean top gap)
+const CDMO_STICKY_TOP_DESKTOP = 136;
+const CDMO_STICKY_TOP_MOBILE = 112;
+
 export default function StrategicGlobalExpansion({
   videoExpanded = true,
+  isPreview = false,
+  title = '전략적 글로벌 확장',
+  subtitle = '국가별 규제 및 시장 특성을 반영한 맞춤형 글로벌 진출 전략',
 }: {
   videoExpanded?: boolean;
+  isPreview?: boolean;
+  title?: string;
+  subtitle?: string;
 } = {}) {
   const [hoveredCountry, setHoveredCountry] = useState<CountryTarget | null>(null);
   const [selectedCountryId, setSelectedCountryId] = useState<string | null>(null);
-  const [revealDone, setRevealDone] = useState(false);
-  const [videoExpandedReady, setVideoExpandedReady] = useState(videoExpanded);
-  const [titleActive, setTitleActive] = useState(false);
+  const [revealDone, setRevealDone] = useState(isPreview);
+  const [videoExpandedReady, setVideoExpandedReady] = useState(isPreview || videoExpanded);
+  const [titleActive, setTitleActive] = useState(isPreview);
   const filteredCountries = GLOBAL_COUNTRIES;
+  const sectionRef = useRef<HTMLElement>(null);
   const titleGroupRef = useRef<HTMLDivElement>(null);
   const runwayRef = useRef<HTMLDivElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
@@ -382,9 +402,10 @@ export default function StrategicGlobalExpansion({
   const flagRevealRefs = useRef<(HTMLDivElement | null)[]>([]);
   const dasanLogoRef = useRef<HTMLDivElement>(null);
   const koreaFlagRef = useRef<HTMLSpanElement>(null);
-  const targetProgressRef = useRef(0);
-  const currentProgressRef = useRef(0);
-  const revealDoneRef = useRef(false);
+  const targetProgressRef = useRef(isPreview ? 1 : 0);
+  const currentProgressRef = useRef(isPreview ? 1 : 0);
+  const revealDoneRef = useRef(isPreview);
+  const expandedModeRef = useRef(!isPreview);
 
   const activeCountryId = hoveredCountry?.id || selectedCountryId;
 
@@ -431,7 +452,7 @@ export default function StrategicGlobalExpansion({
         const mp = Math.max(0, Math.min(1, (v - 0.24) / 0.34));
         if (mp <= 0.001) {
           worldEl.style.opacity = '0';
-          const closed = `radial-gradient(circle farthest-corner at ${HQ_POINT.x}% ${HQ_POINT.y}%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 100%)`;
+          const closed = `radial-gradient(circle farthest-corner at ${HQ_POINT.x}% ${HQ_TOP_PCT}%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 100%)`;
           worldEl.style.maskImage = closed;
           worldEl.style.webkitMaskImage = closed;
           worldEl.style.transform = 'scale(0.985)';
@@ -439,7 +460,7 @@ export default function StrategicGlobalExpansion({
           const worldOpacity = Math.min(1, mp / 0.16);
           const inner = (-18 + mp * 126).toFixed(2);
           const outer = (mp * 124).toFixed(2);
-          const grad = `radial-gradient(circle farthest-corner at ${HQ_POINT.x}% ${HQ_POINT.y}%, rgba(0,0,0,1) ${inner}%, rgba(0,0,0,0) ${outer}%)`;
+          const grad = `radial-gradient(circle farthest-corner at ${HQ_POINT.x}% ${HQ_TOP_PCT}%, rgba(0,0,0,1) ${inner}%, rgba(0,0,0,0) ${outer}%)`;
           worldEl.style.opacity = worldOpacity.toFixed(3);
           worldEl.style.maskImage = grad;
           worldEl.style.webkitMaskImage = grad;
@@ -532,6 +553,11 @@ export default function StrategicGlobalExpansion({
 
   // Gate title visibility until top ScrollVideo finishes expanding to full screen (0.6s transition)
   useEffect(() => {
+    if (isPreview) {
+      setVideoExpandedReady(true);
+      setTitleActive(true);
+      return;
+    }
     if (!videoExpanded) {
       setVideoExpandedReady(false);
       setTitleActive(false);
@@ -542,10 +568,14 @@ export default function StrategicGlobalExpansion({
       setVideoExpandedReady(true);
     }, 620);
     return () => window.clearTimeout(timer);
-  }, [videoExpanded, videoExpandedReady]);
+  }, [videoExpanded, videoExpandedReady, isPreview]);
 
   // Trigger sequential downward melting title reveal ONLY after top video has expanded to full screen
   useEffect(() => {
+    if (isPreview) {
+      setTitleActive(true);
+      return;
+    }
     if (!videoExpandedReady) {
       setTitleActive(false);
       return;
@@ -570,7 +600,7 @@ export default function StrategicGlobalExpansion({
       window.removeEventListener('scroll', checkTitle);
       window.removeEventListener('resize', checkTitle);
     };
-  }, [titleActive, videoExpandedReady]);
+  }, [titleActive, videoExpandedReady, isPreview]);
 
   // Re-sync imperative DOM styles synchronously before paint when revealDone toggles (prevents 1-frame blink on reverse scroll)
   useLayoutEffect(() => {
@@ -590,47 +620,129 @@ export default function StrategicGlobalExpansion({
     return () => document.removeEventListener('click', handleOutsideClick);
   }, [selectedCountryId]);
 
-  // Dynamically size the sticky scroll runway to exact (mapHeight + travelDistance) with zero trailing gap
+  // Dynamically size the sticky scroll runway (downward scroll catches; upward scroll collapses atomically with 0px jump)
   useEffect(() => {
+    const section = sectionRef.current;
     const runway = runwayRef.current;
     const sticky = stickyRef.current;
     if (!runway || !sticky) return;
 
-    const updateRunwayHeight = () => {
-      const stickyH = sticky.offsetHeight;
-      const travel =
-        window.innerWidth >= 1024
-          ? Math.round(window.innerHeight * 1.85)
-          : Math.round(window.innerHeight * 1.2);
-      runway.style.height = `${stickyH + travel}px`;
+    if (isPreview) {
+      expandedModeRef.current = false;
+      runway.style.height = '';
+      sticky.style.position = 'static';
+      targetProgressRef.current = 1;
+      currentProgressRef.current = 1;
+      revealDoneRef.current = true;
+      setRevealDone(true);
+      applyVisualState(1);
+      return;
+    }
+
+    const getStickyTop = () =>
+      window.innerWidth >= 1024 ? CDMO_STICKY_TOP_DESKTOP : CDMO_STICKY_TOP_MOBILE;
+
+    const computeRawProgress = () => {
+      if (!expandedModeRef.current) return 1;
+      const runwayRect = runway.getBoundingClientRect();
+      const maxTravel = Math.max(1, runwayRect.height - sticky.offsetHeight);
+      const scrolled = getStickyTop() - runwayRect.top;
+      return Math.max(0, Math.min(1, scrolled / (maxTravel * 0.88)));
     };
 
+    const applyMode = (expanded: boolean) => {
+      expandedModeRef.current = expanded;
+      const isDesktop = window.innerWidth >= 1024;
+      const stickyTop = getStickyTop();
+      if (section) {
+        section.dataset.stickyTop = String(stickyTop);
+      }
+
+      if (!expanded) {
+        runway.style.height = '';
+        sticky.style.position = 'static';
+        targetProgressRef.current = 1;
+        currentProgressRef.current = 1;
+        applyVisualState(1);
+        if (!revealDoneRef.current) {
+          revealDoneRef.current = true;
+          setRevealDone(true);
+        }
+        return;
+      }
+
+      sticky.style.position = '';
+      const stickyH = sticky.offsetHeight;
+      const travel = isDesktop
+        ? Math.round(window.innerHeight * 1.85)
+        : Math.round(window.innerHeight * 1.2);
+      runway.style.height = `${stickyH + travel}px`;
+
+      const nextProgress = computeRawProgress();
+      targetProgressRef.current = nextProgress;
+      currentProgressRef.current = nextProgress;
+      applyVisualState(nextProgress);
+      const done = nextProgress >= 0.995;
+      if (done !== revealDoneRef.current) {
+        revealDoneRef.current = done;
+        setRevealDone(done);
+      }
+    };
+
+    const updateRunwayHeight = () => {
+      applyMode(expandedModeRef.current);
+    };
+
+    expandedModeRef.current = true;
     updateRunwayHeight();
+
+    const unregister = registerCdmoCatch({
+      id: 'cdmo-global',
+      getRunway: () => runwayRef.current,
+      getSticky: () => stickyRef.current,
+      getStickyTop,
+      // Only re-arm the 4-stage map animation once the section is back below the viewport
+      // so reversing direction mid-map never flashes the completed map blank
+      getReexpandMinTop: () => Math.round(window.innerHeight * 0.72),
+      applyMode,
+      isExpanded: () => expandedModeRef.current,
+    });
+
     const ro = new ResizeObserver(updateRunwayHeight);
     ro.observe(sticky);
     window.addEventListener('resize', updateRunwayHeight, { passive: true });
     return () => {
+      unregister();
       ro.disconnect();
       window.removeEventListener('resize', updateRunwayHeight);
     };
-  }, []);
+  }, [isPreview]);
 
-  // Pin map via CSS sticky while scrolling through runway; smoothly damp 3-stage reveal at 60fps
+  // Pin title + map together via CSS sticky at uniform top gap; smoothly damp 4-stage reveal at 60fps
   useEffect(() => {
-    const STICKY_TOP = 84;
-    const PRE_LEAD = 160; // Let DASAN logo start gently emerging right as the map card approaches the sticky top
+    if (isPreview) {
+      targetProgressRef.current = 1;
+      currentProgressRef.current = 1;
+      revealDoneRef.current = true;
+      setRevealDone(true);
+      applyVisualState(1);
+      return;
+    }
     let rafId = 0;
 
     const computeTarget = () => {
+      if (!expandedModeRef.current) return 1;
       const runway = runwayRef.current;
       const sticky = stickyRef.current;
       if (!runway || !sticky) return 0;
+      const stickyTop =
+        window.innerWidth >= 1024 ? CDMO_STICKY_TOP_DESKTOP : CDMO_STICKY_TOP_MOBILE;
       const runwayRect = runway.getBoundingClientRect();
       const maxTravel = Math.max(1, runwayRect.height - sticky.offsetHeight);
-      const scrolled = STICKY_TOP - runwayRect.top;
-      // Map [-PRE_LEAD, maxTravel * 0.88] -> [0, 1] so DASAN logo greets you smoothly,
-      // then Taegeukgi appears while pinned, then the full world map unfolds before releasing!
-      const raw = (scrolled + PRE_LEAD) / (maxTravel * 0.88 + PRE_LEAD);
+      const scrolled = stickyTop - runwayRect.top;
+      // Begin map reveal right when the title + map block catches at stickyTop (uniform 40px below header),
+      // so the catch point frames '전략적 글로벌 확장' cleanly before DASAN logo -> Taegeukgi -> World Map -> Arrows unfold
+      const raw = scrolled / (maxTravel * 0.88);
       return Math.max(0, Math.min(1, raw));
     };
 
@@ -689,33 +801,64 @@ export default function StrategicGlobalExpansion({
       window.removeEventListener('resize', onScroll);
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [isPreview]);
 
   return (
-    <section id="cdmo-global" className="w-full max-w-[1580px] mx-auto my-16 md:my-20 font-pretendard">
-      {/* Title Header: '전략적 글로벌 확장' & subtitle rise smoothly together from bottom to top */}
-      <div
-        ref={titleGroupRef}
-        className="text-center max-w-4xl mx-auto mb-8 md:mb-10 px-4"
-      >
-        <MeltingTextLine active={titleActive} delayMs={0} durationMs={1150}>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight leading-tight">
-            전략적 글로벌 확장
-          </h2>
-          <p className="mt-3 text-sm sm:text-base md:text-lg font-semibold text-[#107038] tracking-tight">
-            국가별 규제 및 시장 특성을 반영한 맞춤형 글로벌 진출 전략
-          </p>
-        </MeltingTextLine>
-      </div>
-
-      {/* Sticky Scroll Runway: Keeps map fixed on screen while 1) DASAN Logo -> 2) Taegeukgi -> 3) World Map -> 4) Arrows & Flags reveal */}
+    <section
+      ref={sectionRef}
+      id={isPreview ? undefined : 'cdmo-global'}
+      data-sticky-top={CDMO_STICKY_TOP_DESKTOP}
+      style={{ overflowAnchor: 'none' }}
+      className={
+        isPreview
+          ? 'w-full mx-auto mt-8 mb-8 font-pretendard'
+          : 'w-full max-w-[1580px] mx-auto mt-28 lg:mt-44 mb-16 md:mb-20 font-pretendard'
+      }
+    >
+      {/* Sticky Scroll Runway: Keeps Title + Map fixed together at uniform 40px below header while 1) DASAN Logo -> 2) Taegeukgi -> 3) World Map -> 4) Arrows & Flags reveal */}
       <div ref={runwayRef} className="relative w-full">
         <div
           ref={stickyRef}
-          className="sticky top-[84px] w-full bg-white p-0 overflow-hidden"
+          className={
+            isPreview
+              ? 'relative w-full bg-white p-0'
+              : 'sticky top-[112px] lg:top-[136px] w-full bg-white p-0'
+          }
         >
-          {/* Map Canvas Aspect Ratio Box (2:1 ratio matching 1000x500 SVG) */}
-          <div className="relative w-full aspect-[2/1]">
+          {/* Title Header: '전략적 글로벌 확장' & subtitle rise smoothly together from bottom to top */}
+          <div
+            ref={titleGroupRef}
+            className="text-center max-w-4xl mx-auto mb-4 md:mb-5 px-4"
+          >
+            {isPreview ? (
+              <div>
+                <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight leading-tight">
+                  {title}
+                </h2>
+                <p className="mt-2.5 sm:mt-3 text-sm sm:text-base md:text-lg font-semibold text-[#107038] tracking-tight">
+                  {subtitle}
+                </p>
+              </div>
+            ) : (
+              <MeltingTextLine active={titleActive} delayMs={0} durationMs={1150}>
+                <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight leading-tight">
+                  {title}
+                </h2>
+                <p className="mt-2.5 sm:mt-3 text-sm sm:text-base md:text-lg font-semibold text-[#107038] tracking-tight">
+                  {subtitle}
+                </p>
+              </MeltingTextLine>
+            )}
+          </div>
+
+          {/* Map Canvas Aspect Ratio Box (1000:520 ratio matching "0 -16 1000 520" SVG so northern Russia is completely unclipped) */}
+          <div
+            className={
+              isPreview
+                ? 'relative w-full mx-auto overflow-hidden aspect-[1000/520]'
+                : 'relative w-full mx-auto overflow-hidden aspect-[1000/520] lg:max-w-[clamp(640px,calc((100vh-260px)*1000/520),1580px)]'
+            }
+          >
             {/* Shared SVG gradients for all 29 teardrop map pins (1x1 opacity-0 ensures cross-browser url(#id) resolution) */}
             <svg className="absolute w-px h-px opacity-0 pointer-events-none overflow-hidden" aria-hidden="true">
               <defs>
@@ -740,7 +883,7 @@ export default function StrategicGlobalExpansion({
             >
               {/* Real Pacific-Centered Political World Map SVG (그림 2 스타일) */}
               <img
-                src="/world-map-pacific.svg?v=5"
+                src="/world-map-pacific.svg?v=6"
                 alt="Global Expansion World Map"
                 className="absolute inset-0 w-full h-full object-fill pointer-events-none select-none"
               />
@@ -751,7 +894,7 @@ export default function StrategicGlobalExpansion({
               ref={arrowsLayerRef}
               style={revealDone ? undefined : INITIAL_ARROWS_STYLE}
               className="absolute inset-0 w-full h-full pointer-events-none select-none z-[15]"
-              viewBox="0 0 1000 500"
+              viewBox="0 -16 1000 520"
               preserveAspectRatio="none"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
@@ -764,29 +907,36 @@ export default function StrategicGlobalExpansion({
                 .dasan-arc-flow {
                   animation: dasanDashFlow 2.4s linear infinite;
                 }
+                @keyframes dasanPinRipple {
+                  0% { transform: scale(0.85); opacity: 0.8; }
+                  75%, 100% { transform: scale(1.6); opacity: 0; }
+                }
+                .dasan-pin-ripple {
+                  animation: dasanPinRipple 1.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+                }
               `}</style>
               <defs>
                 <marker
                   id="dasan-arrow-default"
-                  markerWidth="7"
-                  markerHeight="7"
-                  refX="5.5"
-                  refY="3.5"
+                  markerWidth="8"
+                  markerHeight="8"
+                  refX="6.2"
+                  refY="4"
                   orient="auto"
                   markerUnits="userSpaceOnUse"
                 >
-                  <path d="M 0 0.8 L 6 3.5 L 0 6.2 L 1.4 3.5 Z" fill="#f97316" />
+                  <path d="M 0 0.9 L 7 4 L 0 7.1 L 1.6 4 Z" fill="#f97316" />
                 </marker>
                 <marker
                   id="dasan-arrow-active"
-                  markerWidth="8.5"
-                  markerHeight="8.5"
-                  refX="6.5"
-                  refY="4.25"
+                  markerWidth="9.5"
+                  markerHeight="9.5"
+                  refX="7.2"
+                  refY="4.75"
                   orient="auto"
                   markerUnits="userSpaceOnUse"
                 >
-                  <path d="M 0 1 L 7.5 4.25 L 0 7.5 L 1.8 4.25 Z" fill="#ea580c" />
+                  <path d="M 0 1 L 8.2 4.75 L 0 8.5 L 1.9 4.75 Z" fill="#ea580c" />
                 </marker>
               </defs>
               <g fill="none">
@@ -802,9 +952,9 @@ export default function StrategicGlobalExpansion({
                       d={revealDone ? arc.fullD : undefined}
                       className="dasan-arc-flow transition-opacity duration-300"
                       stroke={isActive ? '#ea580c' : '#f97316'}
-                      strokeWidth={isActive ? 2.2 : 1.35}
+                      strokeWidth={isActive ? 2.2 : 1.45}
                       strokeDasharray="4 3"
-                      opacity={isActive ? 0.95 : activeCountryId ? 0.14 : 0.32}
+                      opacity={isActive ? 0.95 : activeCountryId ? 0.16 : 0.55}
                       markerEnd={isActive ? 'url(#dasan-arrow-active)' : 'url(#dasan-arrow-default)'}
                     />
                   );
@@ -830,7 +980,7 @@ export default function StrategicGlobalExpansion({
                       ? 'z-10 opacity-45 hover:opacity-100 hover:z-30 hover:scale-120'
                       : 'z-10 hover:z-30 hover:scale-120'
                   }`}
-                  style={{ left: `${country.x}%`, top: `${country.y}%` }}
+                  style={{ left: `${country.x}%`, top: `${toMapTopPct(country.y)}%` }}
                   onMouseEnter={() => setHoveredCountry(country)}
                   onMouseLeave={() => setHoveredCountry(null)}
                 >
@@ -841,9 +991,9 @@ export default function StrategicGlobalExpansion({
                     style={revealDone ? undefined : INITIAL_COUNTRY_FLAG_STYLE}
                     className="relative flex flex-col items-center justify-end origin-bottom will-change-[transform,opacity]"
                   >
-                    {/* Subtle ground radar ripple right at the pin tip when selected */}
+                    {/* Compact red radar ripple right at the pin tip when selected */}
                     {isSelected && (
-                      <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-2 rounded-full bg-[#107038]/35 animate-ping pointer-events-none" />
+                      <span className="absolute -bottom-0.5 left-0 right-0 mx-auto w-2.5 h-1.5 rounded-full bg-red-500/70 pointer-events-none dasan-pin-ripple" />
                     )}
 
                     {/* Premium Teardrop Flag Pin */}
@@ -873,7 +1023,7 @@ export default function StrategicGlobalExpansion({
             {/* Dedicated Korea HQ Layer (Unmasked): Stage 1 DASAN Logo -> Stage 2 Taegeukgi Teardrop Pin */}
             <div 
               className="absolute z-20 -translate-x-1/2 -translate-y-full pointer-events-auto"
-              style={{ left: `${HQ_POINT.x}%`, top: `${HQ_POINT.y}%` }}
+              style={{ left: `${HQ_POINT.x}%`, top: `${HQ_TOP_PCT}%` }}
             >
               <div className="relative group flex flex-col items-center">
                 {/* Stage 1: DASAN Logo appears FIRST (gray-bordered badge + sharp vector Pharmaceutical subtext) */}
@@ -942,155 +1092,6 @@ export default function StrategicGlobalExpansion({
           </div>
         </div>
       </div>
-
-      {/* Bottom 2 Featured Strategic Expansion Cards (Click to select Japan / China on map above) */}
-      <CdmoTextReveal y={36} duration={0.85} className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 w-full max-w-[1160px] mx-auto mt-4 sm:mt-5">
-        {/* Card 1: Japan CDMO Business */}
-        <button
-          type="button"
-          data-global-interactive="true"
-          onClick={() => handleToggleCountry('jp')}
-          aria-pressed={selectedCountryId === 'jp'}
-          className={`w-full items-stretch rounded-2xl border p-4 sm:p-5 flex flex-col justify-between text-left transition-all duration-300 cursor-pointer ${
-            selectedCountryId === 'jp'
-              ? 'border-slate-400 bg-[#f8fafc] ring-2 ring-slate-300/50 shadow-md -translate-y-0.5 opacity-100'
-              : selectedCountryId === 'cn'
-              ? 'border-slate-200/80 bg-transparent shadow-sm opacity-55 hover:opacity-95 hover:border-slate-300'
-              : 'border-slate-200/80 bg-transparent shadow-sm hover:border-slate-300 hover:bg-slate-50/40 hover:shadow-md'
-          }`}
-        >
-          {/* Top Header with Teardrop Japan Flag Pin (matching map pin style) */}
-          <div className="mx-auto w-full max-w-[460px] flex items-center justify-center gap-3 h-12 sm:h-[52px]">
-            <CountryFlagPin
-              code="jp"
-              name="일본"
-              variant={selectedCountryId === 'jp' ? 'active' : 'default'}
-              sizeClass="w-[34px] h-[42.5px] sm:w-[38px] sm:h-[47.5px]"
-            />
-            <h3 className="text-lg sm:text-[21px] font-bold text-gray-900 tracking-tight text-center">
-              CDMO Business
-            </h3>
-          </div>
-
-          {/* Center Description */}
-          <p className="text-center text-sm sm:text-[15.5px] font-medium text-gray-900 leading-snug my-4 px-2">
-            Collaboration on development,
-            <br />
-            manufacturing, and commercialization of
-            <br />
-            enteric pellet-based products
-          </p>
-
-          {/* Inner Bottom Box (shares parent card background seamlessly) */}
-          <div className="bg-transparent rounded-xl px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
-            <div className="flex-1 flex flex-col items-center text-center">
-              <img
-                src="/logo-pmda.png"
-                alt="PMDA"
-                className="h-8 sm:h-9 w-auto object-contain mb-1.5 mix-blend-multiply"
-              />
-              <p className="text-xs sm:text-[13.5px] text-gray-800 leading-snug font-medium">
-                PMDA On-site Inspection
-                <br />
-                Completed – Plant 1 <span className="text-gray-600">(2026)</span>
-              </p>
-            </div>
-
-            <div
-              className={`w-8 h-8 rounded-full border flex items-center justify-center shrink-0 transition-colors duration-200 ${
-                selectedCountryId === 'jp'
-                  ? 'bg-[#7f8c8d] text-white border-[#7f8c8d]'
-                  : 'bg-white text-[#7f8c8d] border-slate-300'
-              }`}
-            >
-              <ArrowRight size={18} strokeWidth={2.5} />
-            </div>
-
-            <div className="flex-1 text-center">
-              <p className="text-xs sm:text-[14.5px] font-bold text-gray-900 underline underline-offset-2 leading-snug">
-                Expanding
-                <br />
-                CDMO Opportunities
-                <br />
-                through Partnership
-              </p>
-            </div>
-          </div>
-        </button>
-
-        {/* Card 2: Anhui Heryi Dasan Pharmaceutical (China) */}
-        <button
-          type="button"
-          data-global-interactive="true"
-          onClick={() => handleToggleCountry('cn')}
-          aria-pressed={selectedCountryId === 'cn'}
-          className={`w-full items-stretch rounded-2xl border p-4 sm:p-5 flex flex-col justify-between text-left transition-all duration-300 cursor-pointer ${
-            selectedCountryId === 'cn'
-              ? 'border-slate-400 bg-[#f8fafc] ring-2 ring-slate-300/50 shadow-md -translate-y-0.5 opacity-100'
-              : selectedCountryId === 'jp'
-              ? 'border-slate-200/80 bg-transparent shadow-sm opacity-55 hover:opacity-95 hover:border-slate-300'
-              : 'border-slate-200/80 bg-transparent shadow-sm hover:border-slate-300 hover:bg-slate-50/40 hover:shadow-md'
-          }`}
-        >
-          {/* Top Header with Teardrop China Flag Pin (matching map pin style) */}
-          <div className="mx-auto w-full max-w-[460px] flex items-center justify-center gap-3 h-12 sm:h-[52px]">
-            <CountryFlagPin
-              code="cn"
-              name="중국"
-              variant={selectedCountryId === 'cn' ? 'active' : 'default'}
-              sizeClass="w-[34px] h-[42.5px] sm:w-[38px] sm:h-[47.5px]"
-            />
-            <h3 className="text-base sm:text-[20px] font-bold text-gray-900 tracking-tight text-center">
-              Anhui Heryi Dasan Pharmaceutical
-            </h3>
-          </div>
-
-          {/* Center Description */}
-          <p className="text-center text-sm sm:text-[15.5px] font-medium text-gray-900 leading-snug my-4 px-2">
-            Approvals obtained for 23 products in
-            <br />
-            domestic and international markets
-          </p>
-
-          {/* Inner Bottom Box (shares parent card background seamlessly) */}
-          <div className="bg-transparent rounded-xl px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
-            <div className="flex-1 flex flex-col items-center text-center">
-              <img
-                src="/logo-heryi.png"
-                alt="Heryi Pharma"
-                className="h-8 sm:h-9 w-auto object-contain mb-1.5 mix-blend-multiply"
-              />
-              <p className="text-xs sm:text-[13px] text-gray-800 leading-snug font-medium">
-                Establishment of
-                <br />
-                Heryi Dasan Pharmaceutical Co., Ltd.
-                <br />
-                <span className="text-[11px] text-gray-600">(2023)</span>
-              </p>
-            </div>
-
-            <div
-              className={`w-8 h-8 rounded-full border flex items-center justify-center shrink-0 transition-colors duration-200 ${
-                selectedCountryId === 'cn'
-                  ? 'bg-[#7f8c8d] text-white border-[#7f8c8d]'
-                  : 'bg-white text-[#7f8c8d] border-slate-300'
-              }`}
-            >
-              <ArrowRight size={18} strokeWidth={2.5} />
-            </div>
-
-            <div className="flex-1 text-center">
-              <p className="text-xs sm:text-[14.5px] font-bold text-gray-900 underline underline-offset-2 leading-snug">
-                Establishing overseas
-                <br />
-                manufacturing base
-                <br />
-                in China
-              </p>
-            </div>
-          </div>
-        </button>
-      </CdmoTextReveal>
     </section>
   );
 }

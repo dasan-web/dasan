@@ -250,7 +250,7 @@ function TechBlockItem({
       data-multistra-card="true"
       onClick={onSelect}
       aria-pressed={isSelected}
-      className={`w-full h-full text-left flex flex-col justify-between space-y-2.5 rounded-2xl p-3.5 sm:p-4 border transition-all duration-300 cursor-pointer ${
+      className={`w-full h-full text-left flex flex-col justify-between gap-1 rounded-2xl px-3 py-1.5 sm:px-3 sm:py-1.5 2xl:px-3 2xl:py-1.5 border transition-all duration-300 cursor-pointer ${
         isSelected
           ? 'border-slate-400 bg-[#f8fafc] ring-2 ring-slate-300/50 shadow-md -translate-y-0.5 opacity-100'
           : isDimmed
@@ -258,11 +258,11 @@ function TechBlockItem({
           : 'border-slate-200/80 bg-white hover:border-slate-300 hover:bg-slate-50/50 hover:shadow-sm'
       }`}
     >
-      {/* Top Row: Crisp Vector Hex Icon + Number Badge + Text */}
-      <div className="flex items-start gap-3 sm:gap-3.5 w-full">
+      {/* Top Content: Hex Icon on left, Title + Subtitle + Bullets aligned cleanly on right */}
+      <div className="flex items-start gap-2 w-full">
         <div className="relative shrink-0">
           <span
-            className={`absolute -top-1.5 -left-1.5 z-10 w-5.5 h-5.5 rounded-full flex items-center justify-center text-xs font-extrabold leading-none shadow-xs transition-colors duration-200 ${
+            className={`absolute -top-1 -left-1 z-10 w-4 h-4 2xl:w-4.5 2xl:h-4.5 rounded-full flex items-center justify-center text-[10px] font-extrabold leading-none shadow-xs transition-colors duration-200 ${
               isSelected
                 ? 'bg-[#007e3a] text-white ring-2 ring-white'
                 : 'bg-white text-[#007e3a] border-[1.5px] border-[#007e3a]'
@@ -273,13 +273,13 @@ function TechBlockItem({
           <block.IconComponent />
         </div>
         <div className="min-w-0 flex-1 text-left">
-          <h4 className="text-[15px] sm:text-base font-extrabold text-[#007e3a] leading-snug tracking-tight">
+          <h4 className="text-base 2xl:text-lg font-extrabold text-[#007e3a] leading-tight tracking-tight">
             {block.title}
           </h4>
-          <p className="text-xs sm:text-[12.5px] font-bold text-gray-800 mt-0.5 mb-1">
+          <p className="text-xs sm:text-[13px] 2xl:text-sm font-bold text-gray-800 mt-0.5 mb-0.5 leading-tight">
             {block.subtitle}
           </p>
-          <div className="space-y-0.5 text-[11.5px] sm:text-[12.5px] text-gray-600 leading-[1.45] font-medium">
+          <div className="space-y-0 text-xs xl:text-[12.5px] 2xl:text-[13px] text-gray-700 leading-tight tracking-tight font-medium">
             {block.bullets.map((line, i) => (
               <p key={i} className="break-words">{line}</p>
             ))}
@@ -288,7 +288,7 @@ function TechBlockItem({
       </div>
 
       {/* Bottom Crisp Vector Process Diagram */}
-      <div className="flex items-center justify-center sm:justify-start pl-1 pt-0.5 w-full">
+      <div className="flex items-center justify-center sm:justify-start pl-0.5 pt-0.5 w-full">
         <block.DiagramComponent />
       </div>
     </button>
@@ -306,29 +306,46 @@ const INITIAL_CORE_BOX_STYLE: React.CSSProperties = {
 export default function CDMOTabSection({
   data,
   isPreview = false,
+  activeFacilitySlide,
 }: {
   data?: BusinessCdmoData;
   isPreview?: boolean;
+  activeFacilitySlide?: number;
 }) {
   const pathname = usePathname();
   const isEnglish = pathname?.startsWith('/en');
   const basePath = isEnglish ? '/en' : '';
   const [selectedTechId, setSelectedTechId] = useState<string | null>(null);
   const [selectedWhyId, setSelectedWhyId] = useState<string | null>(null);
-  const [coreRevealed, setCoreRevealed] = useState(false);
-  const [coreRevealDone, setCoreRevealDone] = useState(false);
+  const [coreRevealed, setCoreRevealed] = useState(isPreview);
+  const [coreRevealDone, setCoreRevealDone] = useState(isPreview);
+  const developHeaderRef = useRef<HTMLDivElement>(null);
   const coreBoxRef = useRef<HTMLDivElement>(null);
 
-  // Trigger diagonal top-left -> bottom-right reveal when CORE Technology box enters viewport
+  // Trigger diagonal top-left -> bottom-right reveal right when "What We Develop" catches at top=136px on desktop
   useEffect(() => {
+    if (isPreview) {
+      setCoreRevealed(true);
+      setCoreRevealDone(true);
+      return;
+    }
+
     const checkCorePos = () => {
-      const el = coreBoxRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
+      const headerEl = developHeaderRef.current;
+      const boxEl = coreBoxRef.current;
+      if (!headerEl || !boxEl) return;
+
+      const headerRect = headerEl.getBoundingClientRect();
+      const boxRect = boxEl.getBoundingClientRect();
       const vh = window.innerHeight;
-      if (!coreRevealed && rect.top <= vh * 0.8 && rect.bottom >= 0) {
+      const isDesktop = window.innerWidth >= 1024;
+      // On desktop, wait until "What We Develop" reaches its sticky catch position (top=136px, +12px tolerance)
+      const triggerTop = isDesktop ? 148 : vh * 0.85;
+      const checkTop = isDesktop ? headerRect.top : boxRect.top;
+
+      if (!coreRevealed && checkTop <= triggerTop && boxRect.bottom >= 0) {
         setCoreRevealed(true);
-      } else if (coreRevealed && rect.top > vh + 80) {
+      } else if (coreRevealed && headerRect.top > vh + 40) {
         setCoreRevealed(false);
       }
     };
@@ -340,12 +357,19 @@ export default function CDMOTabSection({
       window.removeEventListener('scroll', checkCorePos);
       window.removeEventListener('resize', checkCorePos);
     };
-  }, [coreRevealed]);
+  }, [coreRevealed, isPreview]);
 
-  // Smooth 60fps diagonal 135deg reveal starting from top-left corner over 2.4s
+  // Smooth 60fps diagonal 135deg reveal starting from top-left corner over 1.8s
   useEffect(() => {
     const el = coreBoxRef.current;
     if (!el) return;
+
+    if (isPreview) {
+      el.style.opacity = '1';
+      el.style.maskImage = 'none';
+      el.style.webkitMaskImage = 'none';
+      return;
+    }
 
     if (!coreRevealed) {
       setCoreRevealDone(false);
@@ -356,7 +380,7 @@ export default function CDMOTabSection({
     }
 
     let rafId = 0;
-    const durationMs = 2400;
+    const durationMs = 1800;
     const startTime = performance.now();
 
     const step = (now: number) => {
@@ -385,7 +409,7 @@ export default function CDMOTabSection({
 
     rafId = requestAnimationFrame(step);
     return () => cancelAnimationFrame(rafId);
-  }, [coreRevealed]);
+  }, [coreRevealed, isPreview]);
 
   useEffect(() => {
     if (selectedTechId === null && selectedWhyId === null) return;
@@ -402,7 +426,39 @@ export default function CDMOTabSection({
     return () => document.removeEventListener('click', handleOutsideClick);
   }, [selectedTechId, selectedWhyId]);
 
-  const allBlocks = [...LEFT_TECH_BLOCKS, ...RIGHT_TECH_BLOCKS];
+  const mergedLeftBlocks: MultiStraBlock[] = LEFT_TECH_BLOCKS.map((def, idx) => {
+    const custom = data?.multiStraBlocks?.[idx];
+    if (!custom) return def;
+    return {
+      ...def,
+      title: custom.title ?? def.title,
+      subtitle: custom.subtitle ?? def.subtitle,
+      bullets: Array.isArray(custom.bullets) ? custom.bullets : def.bullets,
+    };
+  });
+
+  const mergedRightBlocks: MultiStraBlock[] = RIGHT_TECH_BLOCKS.map((def, idx) => {
+    const custom = data?.multiStraBlocks?.[idx + 2];
+    if (!custom) return def;
+    return {
+      ...def,
+      title: custom.title ?? def.title,
+      subtitle: custom.subtitle ?? def.subtitle,
+      bullets: Array.isArray(custom.bullets) ? custom.bullets : def.bullets,
+    };
+  });
+
+  const mergedApplicationCards = APPLICATION_CARDS.map((def, idx) => {
+    const custom = data?.applicationCards?.[idx];
+    if (!custom) return { ...def, cardKey: def.title as 'CoMor' | 'MTab' | 'Ensolity' };
+    return {
+      cardKey: def.title as 'CoMor' | 'MTab' | 'Ensolity',
+      title: custom.title ?? def.title,
+      items: Array.isArray(custom.items) ? custom.items : def.items,
+    };
+  });
+
+  const allBlocks = [...mergedLeftBlocks, ...mergedRightBlocks];
   const selectedBlockObj = allBlocks.find((b) => b.id === selectedTechId) || null;
   const activeCardKey: 'CoMor' | 'MTab' | 'Ensolity' | null =
     selectedTechId === 'ensolity-all'
@@ -413,12 +469,12 @@ export default function CDMOTabSection({
     setSelectedTechId((prev) => (prev === id ? null : id));
   };
 
-  const handleCardClick = (cardTitle: string) => {
-    if (cardTitle === 'CoMor') {
+  const handleCardClick = (cardKey: 'CoMor' | 'MTab' | 'Ensolity') => {
+    if (cardKey === 'CoMor') {
       setSelectedTechId((prev) => (prev === 'comor' ? null : 'comor'));
-    } else if (cardTitle === 'MTab') {
+    } else if (cardKey === 'MTab') {
       setSelectedTechId((prev) => (prev === 'mtab' ? null : 'mtab'));
-    } else if (cardTitle === 'Ensolity') {
+    } else if (cardKey === 'Ensolity') {
       setSelectedTechId((prev) =>
         prev === 'ensolity-all' || prev === 'ensolity-1' || prev === 'ensolity-2'
           ? null
@@ -438,51 +494,59 @@ export default function CDMOTabSection({
     if (!customTab) return defTab;
     return {
       ...defTab,
-      badge: customTab.badge || defTab.badge,
-      cardTitle: customTab.cardTitle || defTab.cardTitle,
-      cardDesc: customTab.cardDesc || defTab.cardDesc,
-      sectionTitle: customTab.sectionTitle || defTab.sectionTitle,
+      badge: customTab.badge ?? defTab.badge,
+      cardTitle: customTab.cardTitle ?? defTab.cardTitle,
+      cardDesc: customTab.cardDesc ?? defTab.cardDesc,
+      sectionTitle: customTab.sectionTitle ?? defTab.sectionTitle,
       groups: Array.isArray(customTab.groups) && customTab.groups.length > 0 ? customTab.groups : defTab.groups,
     };
   });
 
-  const whatWeDevelopTitle = data?.whatWeDevelopTitle || 'What We Develop';
-  const whatWeDevelopDesc = data?.whatWeDevelopDesc || '다양한 의약품 개발 및 생산 경험을 바탕으로 고객의 제품 특성에 맞는 CDMO 솔루션을 제공합니다.';
-  const whyDasanTitle = data?.whyDasanTitle || 'WHY DASAN';
-  const whyDasanDesc = data?.whyDasanDesc || '개발부터 생산까지, 의약품의 가치를 완성하는 파트너';
-  const whyDasanBtnText = data?.whyDasanBtnText || (isEnglish ? 'Business Sales Inquiry' : '비즈니스 영업 문의하기');
+  const whatWeDevelopTitle = data?.whatWeDevelopTitle ?? 'What We Develop';
+  const whatWeDevelopDesc = data?.whatWeDevelopDesc ?? '다양한 유동층 과립 설비와 풍부한 생산 경험을 바탕으로 고객의 제품 특성에 맞는 최적의 CDMO 솔루션을 제공합니다.';
+  const coreTechHeadline = data?.coreTechHeadline ?? 'CORE Technology : Multi-Stra™ (Multi-Structure of Layer technology)';
+  const applicationHeadline = data?.applicationHeadline ?? 'Application in pharmaceutical formulation';
+  const whyDasanTitle = data?.whyDasanTitle ?? 'WHY DASAN';
+  const whyDasanDesc = data?.whyDasanDesc ?? '개발부터 생산까지, 의약품의 가치를 완성하는 파트너';
+  const whyDasanBtnText = data?.whyDasanBtnText ?? (isEnglish ? 'Business Sales Inquiry' : '비즈니스 영업 문의하기');
   const whyDasanBtnLink = data?.whyDasanBtnLink || `${basePath}/contact/inquiry/sales`;
 
   return (
-    <div className="w-full pt-2 pb-0 mt-16 sm:mt-20 md:mt-24 mb-0">
-      <div className="w-full max-w-full mx-auto px-4 md:px-0">
-        {/* Section 4 (Dot 4): What We Develop & CORE Technology with gentle sticky catch */}
-        <CdmoStickyCatch id="cdmo-develop" holdVh={0.68} minTop={90} maxTop={116} disabled={isPreview}>
-        <CdmoTextReveal y={32} duration={0.85} className="mb-6 text-left">
-          <h3 className="text-[32px] md:text-[38px] font-black text-gray-900 tracking-tight mb-2">
-            {whatWeDevelopTitle}
-          </h3>
-          <p className="text-[17px] md:text-[18.5px] text-gray-600 font-medium break-keep">
-            {whatWeDevelopDesc}
-          </p>
-        </CdmoTextReveal>
+    <div className={isPreview ? 'w-full pt-2 pb-0 mt-10 mb-0' : 'w-full pt-2 pb-0 mt-16 sm:mt-20 md:mt-24 mb-0'}>
+      <div className={isPreview ? 'w-full max-w-full mx-auto px-0' : 'w-full max-w-full mx-auto px-4 md:px-0'}>
+        {/* Section 4 (Dot 4): What We Develop & CORE Technology with downward-only sticky catch (40px below header, balanced 1-page viewport fit) */}
+        <CdmoStickyCatch id="cdmo-develop" holdVh={0.78} minTop={136} maxTop={136} downOnly disabled={isPreview}>
+        <div ref={developHeaderRef}>
+          <CdmoTextReveal immediate={isPreview} y={32} duration={0.85} className="mb-4 text-left">
+            <h3 className="text-2xl md:text-[32px] font-black text-gray-900 tracking-tight leading-tight mb-0.5">
+              {whatWeDevelopTitle}
+            </h3>
+            <p className="text-sm md:text-base text-gray-600 font-medium leading-snug break-keep">
+              {whatWeDevelopDesc}
+            </p>
+          </CdmoTextReveal>
+        </div>
 
         {/* CORE Technology : Multi-Stra™ Section (좌측 상단 모서리부터 대각선으로 서서히 등장) */}
         <div
           ref={coreBoxRef}
           style={coreRevealDone ? undefined : INITIAL_CORE_BOX_STYLE}
-          className="w-full max-w-[1540px] mx-auto bg-white px-2 py-2 sm:px-4 sm:py-3 mb-2 will-change-[opacity,mask-image]"
+          className={
+            isPreview
+              ? 'w-full mx-auto bg-white px-0 py-0 mb-0'
+              : 'w-full 2xl:w-[86%] max-w-[1440px] mx-auto bg-white px-0 py-0 mb-0 will-change-[opacity,mask-image]'
+          }
         >
           {/* Top Headline */}
-          <h4 className="text-lg sm:text-xl md:text-[23px] font-black text-gray-900 tracking-tight mb-5 text-left">
-            CORE Technology : Multi-Stra™ (Multi-Structure of Layer technology)
+          <h4 className="text-lg 2xl:text-xl font-black text-gray-900 tracking-tight mb-3 text-left leading-tight">
+            {coreTechHeadline}
           </h4>
 
-          {/* Main 3-Column Layout: Exact 1:1:1 columns & gaps matching bottom 3 Application cards */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5 items-stretch">
+          {/* Main 3-Column Layout: Exact 1:1:1 columns & gaps matching bottom CoMor / MTab / Ensolity cards */}
+          <div className={isPreview ? 'cdmo-preview-multistra-grid' : 'grid grid-cols-1 lg:grid-cols-3 gap-3 2xl:gap-4 items-stretch'}>
             {/* Left Column (Equal-height 2 stacked cards aligned flush with CoMor below) */}
-            <div className="grid grid-cols-1 grid-rows-2 gap-4 h-full">
-              {LEFT_TECH_BLOCKS.map((block) => (
+            <div className="grid grid-cols-1 grid-rows-2 gap-3.5 lg:gap-5 2xl:gap-5 h-full">
+              {mergedLeftBlocks.map((block) => (
                 <TechBlockItem
                   key={block.id}
                   block={block}
@@ -494,13 +558,13 @@ export default function CDMOTabSection({
             </div>
 
             {/* Center Column: Clockwise Rotating Multi-Stra® Ring - Click to reset selection */}
-            <div className="flex items-center justify-center py-1 lg:py-0 h-full">
+            <div className="flex items-center justify-center py-0.5 lg:py-0 h-full">
               <button
                 type="button"
                 onClick={() => setSelectedTechId(null)}
                 title="선택 해제 (전체 보기)"
                 aria-label="선택 해제 (전체 보기)"
-                className="relative w-full max-w-[270px] sm:max-w-[320px] lg:max-w-[380px] xl:max-w-[420px] aspect-square flex items-center justify-center rounded-full cursor-pointer focus:outline-none"
+                className="multistra-ring relative w-full aspect-square flex items-center justify-center rounded-full cursor-pointer focus:outline-none"
               >
                 <motion.svg
                   viewBox="5 5 190 190"
@@ -534,7 +598,7 @@ export default function CDMOTabSection({
                 </motion.svg>
 
                 {/* Stationary Center Multi-Stra® Crisp Vector/HTML Typography (dead-centered) */}
-                <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex items-baseline whitespace-nowrap text-[26px] sm:text-[31px] lg:text-[35px] xl:text-[40px] font-black text-[#007e3a] tracking-tight leading-none pointer-events-none select-none">
+                <span className="multistra-ring-label absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex items-baseline whitespace-nowrap text-xl sm:text-2xl xl:text-3xl font-black text-[#007e3a] tracking-tight leading-none pointer-events-none select-none">
                   Multi- Stra
                   <sup className="text-[0.52em] font-extrabold ml-0.5 -top-[0.42em] relative">®</sup>
                 </span>
@@ -542,8 +606,8 @@ export default function CDMOTabSection({
             </div>
 
             {/* Right Column (Equal-height 2 stacked cards aligned flush with Ensolity below) */}
-            <div className="grid grid-cols-1 grid-rows-2 gap-4 h-full">
-              {RIGHT_TECH_BLOCKS.map((block) => (
+            <div className="grid grid-cols-1 grid-rows-2 gap-3.5 lg:gap-5 2xl:gap-5 h-full">
+              {mergedRightBlocks.map((block) => (
                 <TechBlockItem
                   key={block.id}
                   block={block}
@@ -556,21 +620,23 @@ export default function CDMOTabSection({
           </div>
 
           {/* Bottom Section: Application in pharmaceutical formulation (3 Green Cards) */}
-          <div className="mt-4">
-            <h5 className="text-center text-[15px] sm:text-base font-extrabold text-gray-900 mb-3 tracking-tight">
-              Application in pharmaceutical formulation
-            </h5>
+          <div className="mt-0">
+            <div className="py-1.5 lg:py-0 lg:h-5 2xl:h-5 flex items-center justify-center">
+              <h5 className="text-center text-sm 2xl:text-[15px] font-extrabold text-gray-900 leading-none tracking-tight">
+                {applicationHeadline}
+              </h5>
+            </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 items-stretch">
-              {APPLICATION_CARDS.map((card) => {
-                const isCardSelected = activeCardKey === card.title;
+            <div className={isPreview ? 'cdmo-preview-app-grid' : 'grid grid-cols-1 md:grid-cols-3 gap-3 2xl:gap-4 items-stretch'}>
+              {mergedApplicationCards.map((card, cardIdx) => {
+                const isCardSelected = activeCardKey === card.cardKey;
                 const isCardDimmed = activeCardKey !== null && !isCardSelected;
                 return (
                   <button
-                    key={card.title}
+                    key={`${card.cardKey}-${cardIdx}`}
                     type="button"
                     data-multistra-card="true"
-                    onClick={() => handleCardClick(card.title)}
+                    onClick={() => handleCardClick(card.cardKey)}
                     aria-pressed={isCardSelected}
                     className={`flex flex-col h-full rounded-2xl overflow-hidden border text-left transition-all duration-300 cursor-pointer ${
                       isCardSelected
@@ -582,24 +648,24 @@ export default function CDMOTabSection({
                   >
                     {/* Seamless Integrated Title Header */}
                     <div
-                      className={`w-full px-5 py-2.5 border-b border-slate-200/80 transition-colors duration-200 ${
+                      className={`w-full px-3.5 py-1 border-b border-slate-200/80 transition-colors duration-200 ${
                         isCardSelected ? 'bg-[#f8fafc]' : 'bg-white'
                       }`}
                     >
-                      <span className="text-base sm:text-[18.5px] font-black text-[#007e3a] tracking-tight">
+                      <span className="text-base 2xl:text-lg font-black text-[#007e3a] tracking-tight leading-tight">
                         {card.title}
                       </span>
                     </div>
 
                     {/* Card Body: White bg + Black text by default -> Green bg + White text when selected */}
                     <div
-                      className={`w-full flex-1 px-5 py-3.5 min-h-[144px] flex flex-col justify-center transition-colors duration-300 ${
+                      className={`w-full flex-1 px-3.5 py-1.5 flex flex-col justify-center transition-colors duration-300 ${
                         isCardSelected
                           ? 'bg-[#007e3a] text-white'
                           : 'bg-white text-gray-900'
                       }`}
                     >
-                      <ul className="space-y-1.5 text-xs sm:text-[13px] font-medium leading-[1.4]">
+                      <ul className="space-y-0.5 text-[13px] 2xl:text-sm font-medium leading-tight">
                         {card.items.map((item, idx) => (
                           <li key={idx} className="flex items-center justify-between gap-3">
                             <span className="truncate">{item.name}</span>
@@ -624,16 +690,17 @@ export default function CDMOTabSection({
         </div>
         </CdmoStickyCatch>
 
-        {/* Section 5 (Dot 5): WHY DASAN with gentle sticky catch */}
+        {/* Section 5 (Dot 5): WHY DASAN with downward-only sticky catch (40px below header) */}
         <CdmoStickyCatch
           id="cdmo-why"
           holdVh={0.75}
-          minTop={104}
-          maxTop={200}
+          minTop={136}
+          maxTop={136}
+          downOnly
           disabled={isPreview}
-          className="mt-16 sm:mt-20 md:mt-24"
+          className={isPreview ? 'mt-12' : 'mt-16 sm:mt-20 md:mt-24'}
         >
-        <CdmoTextReveal y={32} duration={0.85} className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <CdmoTextReveal immediate={isPreview} y={32} duration={0.85} className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="text-left">
             <h3 className="text-[32px] md:text-[38px] font-black text-gray-900 tracking-tight mb-2">
               {whyDasanTitle}
@@ -652,7 +719,13 @@ export default function CDMOTabSection({
         </CdmoTextReveal>
 
         {/* 4 Informational Cards with Click Selection & Hover Effects */}
-        <CdmoTextReveal y={36} delay={0.08} duration={0.85} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-4.5 xl:gap-5">
+        <CdmoTextReveal
+          immediate={isPreview}
+          y={36}
+          delay={0.08}
+          duration={0.85}
+          className={isPreview ? 'cdmo-preview-why-grid' : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-4.5 xl:gap-5'}
+        >
           {mergedTabs.map((tab) => {
             const Icon = tab.icon;
             const isWhySelected = selectedWhyId === tab.id;
@@ -703,16 +776,21 @@ export default function CDMOTabSection({
         </CdmoTextReveal>
         </CdmoStickyCatch>
 
-        {/* Section 6 (Dot 6): Manufacturing Facility Showcase Card with gentle sticky catch */}
+        {/* Section 6 (Dot 6): Manufacturing Facility Showcase Card with downward-only sticky catch (40px below header) */}
         <CdmoStickyCatch
           id="cdmo-facility"
           holdVh={0.75}
-          minTop={98}
-          maxTop={180}
+          minTop={136}
+          maxTop={136}
+          downOnly
           disabled={isPreview}
-          className="mt-16 sm:mt-20 md:mt-24 mb-8"
+          className={isPreview ? 'mt-12 mb-4' : 'mt-16 sm:mt-20 md:mt-24 mb-8'}
         >
-          <ManufacturingFacilityCard />
+          <ManufacturingFacilityCard
+            facilityData={data?.facility}
+            isPreview={isPreview}
+            controlledSlideIndex={activeFacilitySlide}
+          />
         </CdmoStickyCatch>
       </div>
     </div>

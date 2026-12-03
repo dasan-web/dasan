@@ -367,7 +367,7 @@ export default function MainProductNews({ initialItems, initialPressNews }: Main
 
   return (
     <>
-    <CdmoStickyCatch id="product-news" holdVh={0.78} minTop={96} maxTop={156} className="bg-white">
+    <CdmoStickyCatch id="product-news" holdVh={0.78} minTop={96} maxTop={156} downOnly className="bg-white">
     <section className="scroll-mt-36 md:scroll-mt-40 pt-4 pb-10 md:pt-6 md:pb-12 bg-white relative font-pretendard">
       {/* Anchor for #press-release so direct links still scroll here */}
       <div id="press-release" className="absolute -top-36 left-0 pointer-events-none" />

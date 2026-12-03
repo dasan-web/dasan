@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useRef, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ChevronLeft, ChevronRight, ArrowRight, Pill } from 'lucide-react';
 import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
+import { registerCdmoCatch } from '@/lib/cdmoScrollCatch';
 
 export interface ProductItem {
   id: number;
@@ -94,6 +95,50 @@ export default function MainProductShowcase({ initialProducts }: MainProductShow
   const [startIndex, setStartIndex] = useState(0);
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const stickyRef = useRef<HTMLDivElement>(null);
+  const sloganLayerRef = useRef<HTMLDivElement>(null);
+  const productsLayerRef = useRef<HTMLDivElement>(null);
+  const expandedModeRef = useRef(true);
+
+  // Downward-only sticky catch: collapse 320vh runway cleanly on upward scroll while keeping Product List visible
+  useEffect(() => {
+    const applyMode = (expanded: boolean) => {
+      expandedModeRef.current = expanded;
+      const container = containerRef.current;
+      const sticky = stickyRef.current;
+      const sloganEl = sloganLayerRef.current;
+      const productsEl = productsLayerRef.current;
+      if (!container || !sticky) return;
+
+      if (!expanded) {
+        container.style.height = '100vh';
+        sticky.style.position = 'static';
+        sloganEl?.classList.add('sticky-upward-hidden');
+        productsEl?.classList.add('sticky-upward-revealed');
+        return;
+      }
+
+      container.style.height = '';
+      sticky.style.position = '';
+      sloganEl?.classList.remove('sticky-upward-hidden');
+      productsEl?.classList.remove('sticky-upward-revealed');
+    };
+
+    expandedModeRef.current = true;
+    const unregister = registerCdmoCatch({
+      id: 'products',
+      getRunway: () => containerRef.current,
+      getSticky: () => stickyRef.current,
+      getStickyTop: () => 0,
+      getReexpandMinTop: () => Math.round(window.innerHeight * 0.72),
+      applyMode,
+      isExpanded: () => expandedModeRef.current,
+    });
+
+    return () => {
+      unregister();
+    };
+  }, []);
 
   // Raw Scroll Progress
   const { scrollYProgress } = useScroll({
@@ -180,15 +225,16 @@ export default function MainProductShowcase({ initialProducts }: MainProductShow
     <section 
       id="products" 
       ref={containerRef}
+      style={{ overflowAnchor: 'none' }}
       className="relative h-[320vh] font-pretendard select-none bg-white"
     >
       {/* Sticky Fullscreen Stage */}
-      <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-center items-center">
+      <div ref={stickyRef} className="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-center items-center">
         
         {/* ========================================================================= */}
         {/* 1. SCROLL-EXPANDING HEXAGON & 3-LINE SLOGAN LAYER */}
         {/* ========================================================================= */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-20 px-6">
+        <div ref={sloganLayerRef} className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-20 px-6">
           
           {/* Main Slogan: 3-Tier Layout with Symmetrically Balanced Vertical Spacing (Mobile to 4K Responsive) */}
           <div 
@@ -259,6 +305,7 @@ export default function MainProductShowcase({ initialProducts }: MainProductShow
         {/* 2. REVEALED PRODUCTS SHOWCASE SECTION */}
         {/* ========================================================================= */}
         <motion.div
+          ref={productsLayerRef}
           style={{ 
             opacity: productsOpacity, 
             y: productsY,

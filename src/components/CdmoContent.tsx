@@ -21,9 +21,10 @@ import { parseBusinessCdmoData } from '@/lib/businessCdmo';
 interface CdmoContentProps {
   dbContent?: string | null;
   isPreview?: boolean;
+  activeFacilitySlide?: number;
 }
 
-export default function CdmoContent({ dbContent, isPreview = false }: CdmoContentProps) {
+export default function CdmoContent({ dbContent, isPreview = false, activeFacilitySlide }: CdmoContentProps) {
   const data = parseBusinessCdmoData(dbContent);
   const [selectedStepIdx, setSelectedStepIdx] = useState<number | null>(null);
   const [isVideoExpanded, setIsVideoExpanded] = useState(false);
@@ -50,23 +51,34 @@ export default function CdmoContent({ dbContent, isPreview = false }: CdmoConten
 
   return (
     <>
-      <div id="cdmo-intro" className="mb-16 sm:mb-20 mt-4">
+      <div id={isPreview ? undefined : 'cdmo-intro'} className={isPreview ? 'mb-8 mt-2' : 'mb-16 sm:mb-20'}>
         <ScrollVideo
           src="/CDMO_219.mp4?v=clean"
           poster="/poster_cdmo.jpg?v=clean"
           isPreview={isPreview}
+          stickyExpand={!isPreview}
+          heroTitle={isPreview ? undefined : 'CDMO'}
           onExpandChange={setIsVideoExpanded}
         />
       </div>
       
+      <div className={isPreview ? 'w-full' : 'w-full px-2 sm:px-4 md:px-6 lg:px-8 max-w-[1800px] mx-auto'}>
       {/* Strategic Global Expansion Section (그림 2 & 그림 3 국가별 애니메이션 맵) */}
-      <StrategicGlobalExpansion videoExpanded={isPreview ? true : isVideoExpanded} />
+      <StrategicGlobalExpansion
+        videoExpanded={isPreview ? true : isVideoExpanded}
+        isPreview={isPreview}
+        title={data.globalTitle}
+        subtitle={data.globalDesc}
+      />
 
-      <div className="mt-24 w-full max-w-full mx-auto px-4 md:px-0 pb-20">
-        {/* Section 3 (Dot 3): One-stop CDMO Solution & CDMO PROCESS with gentle sticky catch */}
-        <CdmoStickyCatch id="cdmo-solution" holdVh={0.75} disabled={isPreview}>
+      <div
+        style={{ overflowAnchor: 'none' }}
+        className={isPreview ? 'mt-10 w-full max-w-full mx-auto px-2 pb-8' : 'mt-24 w-full max-w-full mx-auto px-4 md:px-0 pb-20'}
+      >
+        {/* Section 3 (Dot 3): One-stop CDMO Solution & CDMO PROCESS with downward-only sticky catch (40px below header) */}
+        <CdmoStickyCatch id="cdmo-solution" holdVh={0.75} minTop={136} maxTop={136} downOnly disabled={isPreview}>
         {/* Header Section */}
-        <CdmoTextReveal y={38} duration={0.9} className="flex flex-col space-y-6 mb-16 sm:mb-20">
+        <CdmoTextReveal immediate={isPreview} y={38} duration={0.9} className={isPreview ? 'flex flex-col space-y-4 mb-10' : 'flex flex-col space-y-6 mb-16 sm:mb-20'}>
           <h2 className="text-[36px] sm:text-[42px] md:text-[48px] font-black text-[#111] leading-[1.25] tracking-tight">
             {data.title}
           </h2>
@@ -78,14 +90,24 @@ export default function CdmoContent({ dbContent, isPreview = false }: CdmoConten
         </CdmoTextReveal>
 
         {/* Quality / Process Title */}
-        <CdmoTextReveal y={32} duration={0.8} className="mb-7">
+        <CdmoTextReveal immediate={isPreview} y={32} duration={0.8} className="mb-7">
           <h3 className="text-[28px] md:text-[32px] font-black text-gray-900 tracking-tight">
             {data.processTitle}
           </h3>
         </CdmoTextReveal>
 
         {/* Process Flow (5 Steps) with Arrow Connectors */}
-        <CdmoTextReveal y={36} delay={0.1} duration={0.85} className="flex flex-col lg:flex-row items-center lg:items-stretch justify-between gap-3 pt-2">
+        <CdmoTextReveal
+          immediate={isPreview}
+          y={36}
+          delay={0.1}
+          duration={0.85}
+          className={
+            isPreview
+              ? 'cdmo-preview-steps'
+              : 'flex flex-col lg:flex-row items-center lg:items-stretch justify-between gap-3 pt-2'
+          }
+        >
           {data.steps.map((stepItem, idx) => {
             const getIcon = () => {
               if (stepItem.title.includes('개발')) return FlaskConical;
@@ -111,7 +133,9 @@ export default function CdmoContent({ dbContent, isPreview = false }: CdmoConten
                   data-process-step-card="true"
                   onClick={() => setSelectedStepIdx((prev) => (prev === idx ? null : idx))}
                   aria-pressed={isStepSelected}
-                  className={`flex-1 w-full text-left border rounded-2xl p-4 sm:p-5 lg:px-2.5 lg:py-5 xl:px-4 xl:py-6 flex flex-col justify-between transition-all duration-300 group cursor-pointer select-none ${
+                  className={`flex-1 w-full text-left border rounded-2xl ${
+                    isPreview ? 'p-4' : 'p-4 sm:p-5 lg:px-2.5 lg:py-5 xl:px-4 xl:py-6'
+                  } flex flex-col justify-between transition-all duration-300 group cursor-pointer select-none ${
                     isStepSelected
                       ? 'bg-[#f8fafc] border-slate-400 ring-2 ring-slate-300/50 shadow-md -translate-y-0.5'
                       : 'bg-white border-slate-200/90 hover:border-slate-400 hover:-translate-y-1 hover:shadow-md'
@@ -136,14 +160,26 @@ export default function CdmoContent({ dbContent, isPreview = false }: CdmoConten
                         }`}
                       />
                     </div>
-                    <h4 className="text-[17px] sm:text-[18px] lg:text-[13px] xl:text-[14.5px] 2xl:text-[17px] font-bold text-gray-900 mb-2.5 tracking-tight lg:tracking-tighter xl:tracking-tight leading-snug">
+                    <h4
+                      className={
+                        isPreview
+                          ? 'text-[15px] font-bold text-gray-900 mb-2 tracking-tight leading-snug'
+                          : 'text-[17px] sm:text-[18px] lg:text-[13px] xl:text-[14.5px] 2xl:text-[17px] font-bold text-gray-900 mb-2.5 tracking-tight lg:tracking-tighter xl:tracking-tight leading-snug'
+                      }
+                    >
                       {formattedTitle.split('\n').map((line, lineIdx) => (
-                        <span key={lineIdx} className="block whitespace-nowrap">
+                        <span key={lineIdx} className={isPreview ? 'block break-keep' : 'block whitespace-nowrap'}>
                           {line}
                         </span>
                       ))}
                     </h4>
-                    <p className="text-[13.5px] sm:text-[14px] lg:text-[12.5px] xl:text-[13.5px] 2xl:text-[14px] text-gray-600 leading-[1.65] break-keep font-normal whitespace-pre-line">
+                    <p
+                      className={
+                        isPreview
+                          ? 'text-[13px] text-gray-600 leading-[1.6] break-keep font-normal whitespace-pre-line'
+                          : 'text-[13.5px] sm:text-[14px] lg:text-[12.5px] xl:text-[13.5px] 2xl:text-[14px] text-gray-600 leading-[1.65] break-keep font-normal whitespace-pre-line'
+                      }
+                    >
                       {stepItem.desc}
                     </p>
                   </div>
@@ -151,7 +187,7 @@ export default function CdmoContent({ dbContent, isPreview = false }: CdmoConten
 
                 {/* Arrow to Next Step */}
                 {!isLast && (
-                  <div className="flex items-center justify-center py-1 lg:py-0 px-0.5 shrink-0">
+                  <div className={isPreview ? 'flex items-center justify-center p-0.5 shrink-0' : 'flex items-center justify-center py-1 lg:py-0 px-0.5 shrink-0'}>
                     <div
                       className={`w-8 h-8 rounded-full border flex items-center justify-center transition-all duration-200 hover:scale-110 ${
                         isStepSelected
@@ -159,8 +195,16 @@ export default function CdmoContent({ dbContent, isPreview = false }: CdmoConten
                           : 'bg-white text-[#7f8c8d] border-slate-300'
                       }`}
                     >
-                      <ArrowRight size={17} strokeWidth={2.5} className="hidden lg:block" />
-                      <ArrowDown size={17} strokeWidth={2.5} className="block lg:hidden" />
+                      <ArrowRight
+                        size={17}
+                        strokeWidth={2.5}
+                        className={isPreview ? 'cdmo-preview-arrow-right' : 'hidden lg:block'}
+                      />
+                      <ArrowDown
+                        size={17}
+                        strokeWidth={2.5}
+                        className={isPreview ? 'cdmo-preview-arrow-down' : 'block lg:hidden'}
+                      />
                     </div>
                   </div>
                 )}
@@ -171,7 +215,8 @@ export default function CdmoContent({ dbContent, isPreview = false }: CdmoConten
         </CdmoStickyCatch>
 
         {/* Interactive WHY DASAN & Detailed Tab Section */}
-        <CDMOTabSection data={data} isPreview={isPreview} />
+        <CDMOTabSection data={data} isPreview={isPreview} activeFacilitySlide={activeFacilitySlide} />
+      </div>
       </div>
 
       {/* Right-side floating dot section navigator (matching main home page ScrollNav) */}

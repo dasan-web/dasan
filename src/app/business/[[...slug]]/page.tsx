@@ -177,9 +177,20 @@ export default async function BusinessCatchAllPage({ params }: Params) {
     }
   };
 
+  // CDMO renders a full-bleed pinned scroll-to-expand hero stage right from scrollY=0 (no z-index stacking trap)
+  if (isCdmo) {
+    return (
+      <div className="relative bg-white pb-10 min-h-screen">
+        <div className="w-full">
+          {renderContent()}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="relative bg-white pt-10 md:pt-14 pb-10 min-h-screen">
-      <div className={`relative z-10 w-full ${currentPath.startsWith('/business/cdmo') || currentPath.startsWith('/business/api') ? 'px-2 sm:px-4 md:px-6 lg:px-8 max-w-[1800px] mx-auto' : 'px-6 md:px-16 lg:px-24'} mt-4`}>
+      <div className={`relative z-10 w-full ${currentPath.startsWith('/business/api') ? 'px-2 sm:px-4 md:px-6 lg:px-8 max-w-[1800px] mx-auto' : 'px-6 md:px-16 lg:px-24'} mt-4`}>
 
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-12">
           
@@ -231,17 +242,15 @@ export default async function BusinessCatchAllPage({ params }: Params) {
           <div className="lg:col-span-5 space-y-8 flex flex-col items-center w-full">
             {/* Header - Centered for symmetry */}
             <div className="pb-8 w-full text-center flex flex-col items-center">
-              {!isCdmo && (
-                <div className="flex items-center justify-center space-x-2 text-xs font-bold uppercase tracking-widest text-brand-green mb-3">
-                  <span>{targetGrand?.name}</span>
-                  {activeMajor && activeMajor.toLowerCase() !== targetGrand?.name?.toLowerCase() && (
-                    <>
-                      <span className="text-gray-300">/</span>
-                      <span className="text-gray-400">{activeMajor}</span>
-                    </>
-                  )}
-                </div>
-              )}
+              <div className="flex items-center justify-center space-x-2 text-xs font-bold uppercase tracking-widest text-brand-green mb-3">
+                <span>{targetGrand?.name}</span>
+                {activeMajor && activeMajor.toLowerCase() !== targetGrand?.name?.toLowerCase() && (
+                  <>
+                    <span className="text-gray-300">/</span>
+                    <span className="text-gray-400">{activeMajor}</span>
+                  </>
+                )}
+              </div>
               
               <h2 className="text-3xl md:text-4xl font-black text-brand-blue tracking-tight text-center mb-6">{activeTitle}</h2>
 
@@ -250,7 +259,7 @@ export default async function BusinessCatchAllPage({ params }: Params) {
             </div>
 
             {/* Dynamic Content - Width centered and bounded for clean layout */}
-            <div className={`w-full ${currentPath.startsWith('/business/api') || currentPath.startsWith('/business/cdmo') ? 'max-w-full' : 'max-w-5xl'}`}>
+            <div className={`w-full ${currentPath.startsWith('/business/api') ? 'max-w-full' : 'max-w-5xl'}`}>
               {renderContent()}
             </div>
           </div>

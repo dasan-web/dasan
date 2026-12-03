@@ -452,90 +452,89 @@ export default function PhilosophyGraphic() {
               onMouseLeave={() => setActiveNode(null)}
               onClick={() => setActiveNode(activeNode === idx ? null : idx)}
             >
-              {/* 3D Perspective Container */}
+              {/* 3D Perspective Container (Dual-Face Flip: hovered back face settles to rotateY(0deg) / transform: none for razor-sharp native text) */}
               <div
                 className="relative w-[58px] sm:w-[88px] md:w-[112px] lg:w-[148px] xl:w-[164px] h-[66px] sm:h-[96px] md:h-[120px] lg:h-[146px] xl:h-[158px] select-none"
                 style={{ perspective: 1200 }}
               >
-                {/* 3D Flipping Card Body: Flips from Left to Right (rotateY: 0 -> 180) */}
+                {/* 1. FRONT FACE (그림 1: 상단은 불투명 화이트로 물줄기 투과 완벽 차단, 하단은 반투명 글래스 유지) */}
                 <motion.div
-                  className="w-full h-full relative"
+                  className="absolute inset-0 w-full h-full rounded-xl sm:rounded-2xl md:rounded-[1.15rem] bg-gradient-to-b from-white from-35% via-white/85 via-60% to-white/50 backdrop-blur-[1px] border-2 border-slate-300/80 shadow-lg flex flex-col items-center justify-center gap-0.5 sm:gap-1 md:gap-1.5 p-1 sm:p-1.5 md:p-2 text-center overflow-hidden transition-colors"
                   style={{
-                    transformStyle: 'preserve-3d',
+                    backfaceVisibility: 'hidden',
+                    WebkitBackfaceVisibility: 'hidden',
+                    zIndex: isHovered ? 1 : 2,
                   }}
                   initial={false}
                   animate={{
                     rotateY: isHovered ? 180 : 0,
-                    scale: isHovered ? 1.05 : 1.0,
                   }}
                   transition={{
-                    duration: 1.1,
+                    duration: 0.75,
                     ease: [0.4, 0.0, 0.2, 1],
                   }}
                 >
-                  {/* 1. FRONT FACE (그림 1: 상단은 불투명 화이트로 물줄기 투과 완벽 차단, 하단은 반투명 글래스 유지) */}
-                  <div
-                    className="absolute inset-0 w-full h-full rounded-xl sm:rounded-2xl md:rounded-[1.15rem] bg-gradient-to-b from-white from-35% via-white/85 via-60% to-white/50 backdrop-blur-[1px] border-2 border-slate-300/80 shadow-lg flex flex-col items-center justify-center gap-0.5 sm:gap-1 md:gap-1.5 p-1 sm:p-1.5 md:p-2 text-center overflow-hidden transition-colors"
-                    style={{
-                      backfaceVisibility: 'hidden',
-                      WebkitBackfaceVisibility: 'hidden',
-                      transform: 'rotateY(0deg)',
-                    }}
-                  >
-                    {/* Card Top: Title with subtle protective white glow */}
-                    <div className="flex flex-col items-center w-full">
-                      <h4
-                        className={`font-black text-gray-950 leading-tight tracking-tight whitespace-nowrap drop-shadow-[0_1px_2px_rgba(255,255,255,0.95)] ${
-                          isEnglish
-                            ? 'text-[7px] sm:text-[9px] md:text-[11px] lg:text-[13px] xl:text-[14.5px]'
-                            : 'text-[9px] sm:text-[12.5px] md:text-[15px] lg:text-[17px] xl:text-[19px]'
-                        }`}
-                      >
-                        {step.title}
-                      </h4>
-                    </div>
-
-                    {/* Card Center: Icon with subtle protective white glow */}
-                    <div className="text-[#16a34a] flex items-center justify-center drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]">
-                      <Icon className="w-3.5 h-3.5 sm:w-5.5 sm:h-5.5 md:w-6.5 md:h-6.5 lg:w-7.5 lg:h-7.5 xl:w-9 xl:h-9 stroke-[2.2]" />
-                    </div>
-                  </div>
-
-                  {/* 2. BACK FACE (그림 2: 선명한 에메랄드 그린 배경, 고대비 순백색 텍스트, 흐림 없는 또렷한 가독성) */}
-                  <div
-                    className="absolute inset-0 w-full h-full rounded-xl sm:rounded-2xl md:rounded-[1.15rem] bg-[#19934c] border-2 sm:border-[3px] border-[#137a3d] shadow-xl shadow-emerald-950/30 flex flex-col items-center justify-center p-1 sm:p-1.5 md:p-2 text-center overflow-hidden"
-                    style={{
-                      backfaceVisibility: 'hidden',
-                      WebkitBackfaceVisibility: 'hidden',
-                      transform: 'rotateY(180deg) translateZ(1px)',
-                    }}
-                  >
-                    {/* Title in Crisp Pure White */}
+                  {/* Card Top: Title with subtle protective white glow */}
+                  <div className="flex flex-col items-center w-full">
                     <h4
-                      className={`text-white font-black leading-tight tracking-tight mb-1 sm:mb-1.5 md:mb-2 text-center whitespace-nowrap ${
+                      className={`font-black text-gray-950 leading-tight tracking-tight whitespace-nowrap drop-shadow-[0_1px_2px_rgba(255,255,255,0.95)] ${
                         isEnglish
-                          ? 'text-[7.5px] sm:text-[9.5px] md:text-[11px] lg:text-[13px] xl:text-[14.5px]'
-                          : 'text-[9px] sm:text-[12px] md:text-[14px] lg:text-[16px] xl:text-[18px]'
+                          ? 'text-[7px] sm:text-[9px] md:text-[11px] lg:text-[13px] xl:text-[14.5px]'
+                          : 'text-[9px] sm:text-[12.5px] md:text-[15px] lg:text-[17px] xl:text-[19px]'
                       }`}
                     >
                       {step.title}
                     </h4>
+                  </div>
 
-                    {/* Description in Crisp Extrabold White - Clean & Legible */}
-                    <div className="w-full text-center px-1 sm:px-1.5 md:px-2 space-y-0.5 sm:space-y-1">
-                      {step.descLines.map((line, lIdx) => (
-                        <p
-                          key={lIdx}
-                          className={`text-white font-extrabold leading-tight whitespace-nowrap tracking-tighter text-center ${
-                            isEnglish
-                              ? 'text-[5.5px] sm:text-[7px] md:text-[8px] lg:text-[9.5px] xl:text-[10.5px]'
-                              : 'text-[6px] sm:text-[7.5px] md:text-[9px] lg:text-[10.5px] xl:text-[11.5px]'
-                          }`}
-                        >
-                          {line}
-                        </p>
-                      ))}
-                    </div>
+                  {/* Card Center: Icon with subtle protective white glow */}
+                  <div className="text-[#16a34a] flex items-center justify-center drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]">
+                    <Icon className="w-3.5 h-3.5 sm:w-5.5 sm:h-5.5 md:w-6.5 md:h-6.5 lg:w-7.5 lg:h-7.5 xl:w-9 xl:h-9 stroke-[2.2]" />
+                  </div>
+                </motion.div>
+
+                {/* 2. BACK FACE (그림 2: 깊은 에메랄드 그린 고대비 배경 + transform: none 안착으로 흐림 없는 초선명 텍스트) */}
+                <motion.div
+                  className="absolute inset-0 w-full h-full rounded-xl sm:rounded-2xl md:rounded-[1.15rem] bg-[#147a3f] border-2 sm:border-[3px] border-[#0f5e30] shadow-xl shadow-emerald-950/30 flex flex-col items-center justify-center p-1.5 sm:p-2 md:p-2.5 text-center overflow-hidden"
+                  style={{
+                    backfaceVisibility: 'hidden',
+                    WebkitBackfaceVisibility: 'hidden',
+                    zIndex: isHovered ? 2 : 1,
+                  }}
+                  initial={false}
+                  animate={{
+                    rotateY: isHovered ? 0 : -180,
+                  }}
+                  transition={{
+                    duration: 0.75,
+                    ease: [0.4, 0.0, 0.2, 1],
+                  }}
+                >
+                  {/* Title in Crisp Pure White */}
+                  <h4
+                    className={`text-white font-extrabold leading-tight tracking-tight mb-1.5 sm:mb-2 md:mb-2.5 text-center whitespace-nowrap [text-rendering:optimizeLegibility] ${
+                      isEnglish
+                        ? 'text-[7.5px] sm:text-[9.5px] md:text-[11px] lg:text-[13px] xl:text-[14.5px]'
+                        : 'text-[9.5px] sm:text-[12.5px] md:text-[14.5px] lg:text-[16.5px] xl:text-[18px]'
+                    }`}
+                  >
+                    {step.title}
+                  </h4>
+
+                  {/* Description in High-Contrast Crisp White - Zero 3D Blur */}
+                  <div className="w-full text-center px-1 sm:px-1.5 space-y-0.5 sm:space-y-1">
+                    {step.descLines.map((line, lIdx) => (
+                      <p
+                        key={lIdx}
+                        className={`text-white font-semibold leading-[1.35] whitespace-nowrap tracking-[-0.02em] text-center [text-rendering:optimizeLegibility] ${
+                          isEnglish
+                            ? 'text-[5.5px] sm:text-[7px] md:text-[8px] lg:text-[9.5px] xl:text-[10.5px]'
+                            : 'text-[6.5px] sm:text-[8px] md:text-[9.5px] lg:text-[11.5px] xl:text-[12.5px]'
+                        }`}
+                      >
+                        {line}
+                      </p>
+                    ))}
                   </div>
                 </motion.div>
               </div>

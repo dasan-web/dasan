@@ -10,17 +10,160 @@ export interface RdActivitiesTechItem {
   badgeColor: string;
 }
 
+export interface RdHistoryEvent {
+  year: string;
+  details: string[];
+}
+
+export interface RdHistoryEra {
+  eraTitle: string;
+  eraSubtitle: string;
+  events: RdHistoryEvent[];
+}
+
 export interface RdActivitiesData {
   heroTitle: string;
   platformTitle: string;
   platformDesc: string;
+  platformBullets: string[];
   techList: RdActivitiesTechItem[];
+  historyTitle: string;
+  historySubtitle: string;
+  historyEras: RdHistoryEra[];
 }
+
+export const DEFAULT_RD_PLATFORM_BULLETS: string[] = [
+  '**가용화·서방화 제제 연구:** 난용성 약물의 생체이용률 개선 및 방출제어 기술 적용',
+  '**복합제·특수 제형 개발:** 만성질환 다제 복합제, 고미 차폐 입자, 건조시럽 제제화',
+  '**핵심 특허 및 허가:** 원료 제조공정·결정형 및 완제 조성물 특허 등록과 식약처 품목허가 입증',
+];
+
+export const DEFAULT_RD_HISTORY_ERAS: RdHistoryEra[] = [
+  {
+    eraTitle: '2023 ~ 2026',
+    eraSubtitle: '혁신 도약기',
+    events: [
+      {
+        year: '2026',
+        details: [
+          '2026.11 리피웰정 145mg(페노피브레이트, 이상지질혈증 치료제) 품목허가 완료',
+          '2026.10 프리투스건조시럽(프란루카스트수화물, 소아용 호흡기 치료제) 품목허가 완료',
+          '2026.03 생체 이용률이 개선된 페노피브레이트 약학 조성물 특허 등록 (등록번호 10-2940722)',
+          '2026.02 글루타치온이 포집된 이중 캡슐 구조체 및 제조방법 특허 등록 (등록번호 10-2932491)',
+        ],
+      },
+      {
+        year: '2025',
+        details: [
+          '2025.12 사쿠비트릴·발사르탄 헤미칼슘 이나트륨 수화물 혼합 공결정 제조방법 특허 등록 (등록번호 10-2905791)',
+          '2025.09 고순도 무정형 테고프라잔 제조방법 특허 등록 (등록번호 10-2866076)',
+          '2025.06 펠루비프로펜(소염진통제) 생물학적 동등성 입증 완료',
+        ],
+      },
+      {
+        year: '2024',
+        details: [
+          '2024.11 프리투스정(프란루카스트수화물) 생물학적 동등성 입증 및 품목허가 완료',
+          '2024.06 페노피브레이트콜린(이상지질혈증 치료제) 특허 회피 및 생물학적 동등성 입증',
+        ],
+      },
+      {
+        year: '2023',
+        details: [
+          '2023.07 데커시놀((+)-Decursinol) 신규 제조방법 특허 등록 (등록번호 10-2556971)',
+        ],
+      },
+    ],
+  },
+  {
+    eraTitle: '2021 ~ 2022',
+    eraSubtitle: '고도화기',
+    events: [
+      {
+        year: '2022',
+        details: [
+          '2022.01 (R)-2-((4-아미노페네틸)아미노)-1-페닐에탄올 신규 제조방법 특허 등록 (등록번호 10-2350458)',
+        ],
+      },
+      {
+        year: '2021',
+        details: [
+          '2021.01 브이토젯정 10/40mg(에제티미브·아토르바스타틴) 생물학적 동등성 입증',
+        ],
+      },
+    ],
+  },
+  {
+    eraTitle: '2013 ~ 2020',
+    eraSubtitle: '성장기',
+    events: [
+      {
+        year: '2020',
+        details: [
+          '2020.07 3-아미노-피페리딘 화합물 신규 제조방법 특허 등록 (등록번호 10-2131107)',
+        ],
+      },
+      {
+        year: '2018',
+        details: [
+          '2018.07 미라베그론 신규 염 및 제조방법 특허 등록 (등록번호 10-1877834)',
+          '2018.02 3,3-비스-[비스-(2-메톡시페닐)포스파닐메틸]-1,5-디옥시-스파이로[5,5]운데칸 유도체 제조방법 특허 등록 (등록번호 10-1832850)',
+        ],
+      },
+      {
+        year: '2017',
+        details: [
+          '2017.09 항바이러스성 화합물 특허 등록 (등록번호 10-1785475)',
+          '2017.06 다비가트란 에텍실레이트 제조방법 특허 등록 (등록번호 10-1754779)',
+          '2017.05 실로도신 합성 중간체 제조방법 특허 등록 (등록번호 10-1744046)',
+          '2017.04 실로도신 및 결정형 제조방법 특허 등록 (등록번호 10-1733084, 10-1725061)',
+          '2017.01 실로도신 결정형 제조방법 특허 등록 (등록번호 10-1694262)',
+        ],
+      },
+      {
+        year: '2013~20',
+        details: [
+          '세비텐션정 10/40mg(암로디핀·올메사르탄) 생물학적 동등성 입증 및 저함량(5/20, 5/40mg) 비교용출 확립',
+          '트윈액트정 80/5mg(텔미사르탄·암로디핀) 생물학적 동등성 입증 및 저함량(40/5, 40/10mg) 비교용출 확립',
+          '디멘도네정 10mg(도네페질염산염) 생물학적 동등성 입증',
+          '굿트라셋정(트라마돌·아세트아미노펜) 생물학적 동등성 입증',
+        ],
+      },
+    ],
+  },
+  {
+    eraTitle: '2008 ~ 2012',
+    eraSubtitle: '기반 구축기',
+    events: [
+      {
+        year: '2011',
+        details: [
+          '2011.11 라록시펜 함유 고체분산체 특허 등록 (등록번호 10-1088709)',
+          '2011.08 발포성 층을 포함하는 다층 정제 특허 등록 (등록번호 10-1057640)',
+        ],
+      },
+      {
+        year: '2009',
+        details: [
+          '2009 프리텐션정 80mg(텔미사르탄) 생물학적 동등성 입증 및 품목허가 완료',
+          '2009 다산아데포비어정 10mg(아데포비어디피복실) 생물학적 동등성 입증 및 품목허가 완료',
+        ],
+      },
+      {
+        year: '2008',
+        details: [
+          '2008.11 고미가 차폐된 염산 도네페질 함유 입자 및 약학 조성물 특허 등록 (등록번호 10-0867639)',
+        ],
+      },
+    ],
+  },
+];
 
 export const DEFAULT_RD_ACTIVITIES_DATA: RdActivitiesData = {
   heroTitle: '다산제약은 차별화된 DDS(약물전달시스템) 설계를 통해 \nMulti-Stra™ 라는 특화된 핵심보유기술을 완성해 나가고 있습니다.',
-  platformTitle: '혁신 제제 플랫폼 Multi-Stra™ 기반의 의약품 개발',
-  platformDesc: '다산제약은 5대 핵심 플랫폼 기술을 유기적으로 융합하여 원료의약품의 한계를 극복하고, 환자의 복약 순응도와 치료 효과를 극대화하는 고부가가치 개량신약 개발을 지속하고 있습니다.',
+  platformTitle: '환자 맞춤형 제형 설계와 독자 특허 기술로 의약품의 가치를 높입니다.',
+  platformDesc: '다산제약은 고난도 제제 기술 개발을 통해 시장 경쟁력을 갖춘 의약품 파이프라인을 지속적으로 확보하고 있습니다.',
+  platformBullets: DEFAULT_RD_PLATFORM_BULLETS,
   techList: [
     {
       id: 'A',
@@ -77,7 +220,10 @@ export const DEFAULT_RD_ACTIVITIES_DATA: RdActivitiesData = {
       tags: ['비정질(Amorphous) 분자 분산', '초포화 상태 흡수 증가', '난용성 약물 생체이용률 개선'],
       badgeColor: 'bg-teal-700 text-white'
     }
-  ]
+  ],
+  historyTitle: '연구 활동 연혁',
+  historySubtitle: '원천기술 특허 등록부터 생물학적 동등성 입증, 품목허가까지 다산제약의 연구활동 발자취입니다.',
+  historyEras: DEFAULT_RD_HISTORY_ERAS,
 };
 
 export function parseRdActivitiesData(raw: string | null | undefined): RdActivitiesData {
@@ -92,12 +238,20 @@ export function parseRdActivitiesData(raw: string | null | undefined): RdActivit
     try {
       const parsed = JSON.parse(trimmed);
       return {
-        heroTitle: parsed.heroTitle || DEFAULT_RD_ACTIVITIES_DATA.heroTitle,
-        platformTitle: parsed.platformTitle || DEFAULT_RD_ACTIVITIES_DATA.platformTitle,
-        platformDesc: parsed.platformDesc || DEFAULT_RD_ACTIVITIES_DATA.platformDesc,
+        heroTitle: typeof parsed.heroTitle === 'string' ? parsed.heroTitle : DEFAULT_RD_ACTIVITIES_DATA.heroTitle,
+        platformTitle: typeof parsed.platformTitle === 'string' ? parsed.platformTitle : DEFAULT_RD_ACTIVITIES_DATA.platformTitle,
+        platformDesc: typeof parsed.platformDesc === 'string' ? parsed.platformDesc : DEFAULT_RD_ACTIVITIES_DATA.platformDesc,
+        platformBullets: Array.isArray(parsed.platformBullets)
+          ? parsed.platformBullets.map((item: any) => String(item))
+          : [...DEFAULT_RD_PLATFORM_BULLETS],
         techList: Array.isArray(parsed.techList) && parsed.techList.length > 0
           ? parsed.techList
-          : DEFAULT_RD_ACTIVITIES_DATA.techList
+          : DEFAULT_RD_ACTIVITIES_DATA.techList,
+        historyTitle: typeof parsed.historyTitle === 'string' ? parsed.historyTitle : DEFAULT_RD_ACTIVITIES_DATA.historyTitle,
+        historySubtitle: typeof parsed.historySubtitle === 'string' ? parsed.historySubtitle : DEFAULT_RD_ACTIVITIES_DATA.historySubtitle,
+        historyEras: Array.isArray(parsed.historyEras) && parsed.historyEras.length > 0
+          ? parsed.historyEras
+          : JSON.parse(JSON.stringify(DEFAULT_RD_HISTORY_ERAS)),
       };
     } catch (e) {
       // Fall through to plain text parsing

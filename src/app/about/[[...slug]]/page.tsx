@@ -11,7 +11,6 @@ import GlobalFacilitiesMap from '@/components/GlobalFacilitiesMap';
 import PressList from '@/components/PressList';
 import HistoryAccordion from '@/components/HistoryAccordion';
 import DetailedFinancialTables from '@/components/DetailedFinancialTables';
-import ExcelDownloadButton from '@/components/ExcelDownloadButton';
 import CIDownloadButton from '@/components/CIDownloadButton';
 import PrimaryCIDownloadButton from '@/components/PrimaryCIDownloadButton';
 import ScrollVideo from '@/components/ScrollVideo';
@@ -314,16 +313,29 @@ export default async function AboutCatchAllPage({ params }: Params) {
 
         return (
           <>
-            {/* 영상 위 슬로건 */}
-            <div className="w-full text-center pt-2 sm:pt-4 pb-8 sm:pb-10 animate-fade-in-up">
-              <p className="text-3xl md:text-4xl font-pretendard font-medium text-gray-700 tracking-tight break-keep leading-snug">
-                우리는 <strong className="font-extrabold text-gray-950">생명연장</strong>이라는 고귀한 사명을 바탕으로 인류가 <strong className="font-extrabold text-gray-950">행복한 세상</strong>을 만든다.
-              </p>
-            </div>
+            {/* 상단 고정(Sticky) 스크롤 확대 영상 영역 (첫 화면 고정 상태에서 스크롤 시 제자리 확대) */}
+            <ScrollVideo stickyExpand={true}>
+              <div className="w-full max-w-[1760px] mx-auto flex flex-col items-center">
+                <div className="flex items-center justify-center space-x-2 text-xs font-bold uppercase tracking-widest text-brand-green mb-2">
+                  <span>{grandAbout?.name}</span>
+                  <span className="text-gray-300">/</span>
+                  <span className="text-gray-400">{activeMajor}</span>
+                </div>
+                <h2 className="text-3xl md:text-4xl font-black text-gray-900 tracking-tight text-center mb-4">
+                  {activeTitle}
+                </h2>
+                <SubmenuTabBar
+                  subMenus={activeMajorObj?.subMenus || []}
+                  currentPath={currentPath}
+                />
+                <p className="mt-7 sm:mt-9 text-2xl sm:text-3xl md:text-4xl font-pretendard font-medium text-gray-700 tracking-tight break-keep leading-snug">
+                  우리는 <strong className="font-extrabold text-gray-950">생명연장</strong>이라는 고귀한 사명을 바탕으로 인류가 <strong className="font-extrabold text-gray-950">행복한 세상</strong>을 만든다.
+                </p>
+              </div>
+            </ScrollVideo>
 
-            {/* 상단 영상 영역 (스크롤 애니메이션 적용). 상위 컨테이너의 애니메이션(transform) 제약을 벗어나 z-index가 정상 작동하게 분리합니다. */}
-            <ScrollVideo />
-
+            <div className="w-full px-2 sm:px-4 md:px-6 lg:px-8 max-w-[1800px] mx-auto">
+            <div className="w-full max-w-[1760px] mx-auto">
             <div className="space-y-16 mt-8 sm:mt-12">
 
             {/* 1. Intro Summary */}
@@ -460,6 +472,8 @@ export default async function AboutCatchAllPage({ params }: Params) {
             </div>
           </div>
 
+          </div>
+          </div>
           </div>
           </>
         );
@@ -1598,38 +1612,28 @@ export default async function AboutCatchAllPage({ params }: Params) {
 
         return (
           <div className="space-y-6 animate-fade-in-up bg-white p-6 rounded-xl shadow-none">
-            <div className="flex items-center justify-between flex-wrap gap-4 pb-2 border-b border-gray-100">
-              <div className="flex items-center space-x-2 sm:space-x-3 text-brand-green">
-                <LineChart size={22} className="flex-shrink-0" />
-                <h4 className="text-xs sm:text-base md:text-lg font-bold whitespace-nowrap tracking-tight leading-tight">{title}</h4>
+            <div className={currentPath === '/about/ir/announcement' ? 'w-full max-w-[750px] mx-auto space-y-6' : 'space-y-6'}>
+              <div className="flex items-center justify-between flex-wrap gap-4 pb-2 border-b border-gray-100">
+                <div className="flex items-center space-x-2 sm:space-x-3 text-brand-green">
+                  <LineChart size={22} className="flex-shrink-0" />
+                  <h4 className="text-xs sm:text-base md:text-lg font-bold whitespace-nowrap tracking-tight leading-tight">{title}</h4>
+                </div>
               </div>
-              
-              {currentPath === '/about/ir/financial' && (
-                <ExcelDownloadButton
-                  financialHeaders={financialHeaders}
-                  salesRow={salesRow}
-                  profitRow={profitRow}
-                  consolidatedBS={consolidatedBS}
-                  separateBS={separateBS}
-                  consolidatedIS={consolidatedIS}
-                  separateIS={separateIS}
-                />
-              )}
-            </div>
-            <div className="space-y-3">
-              <p className="text-gray-600 text-[13px] sm:text-sm tracking-tight leading-[1.8] break-keep whitespace-pre-line mt-1">{desc.replace(/\.\s+/g, '.\n')}</p>
+              <div className="space-y-3">
+                <p className="text-gray-600 text-[13px] sm:text-sm tracking-tight leading-[1.8] break-keep whitespace-pre-line mt-1">{desc.replace(/\.\s+/g, '.\n')}</p>
+              </div>
             </div>
             
             {currentPath === '/about/ir/announcement' ? (
               <div className="w-full py-4 bg-white">
                 <div className="w-full overflow-x-auto [scrollbar-width:thin] pb-3">
-                  <div className="min-w-[650px] max-w-[715px] h-[745px] mx-auto border border-gray-150 rounded-2xl overflow-hidden shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
+                  <div className="min-w-[750px] max-w-[750px] h-[800px] mx-auto border border-gray-150 rounded-2xl overflow-hidden shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
                     <iframe
                       src={dartUrl}
                       name="IR"
-                      scrolling="yes"
+                      scrolling="no"
                       frameBorder="0"
-                      className="w-full h-full"
+                      className="w-full h-full border-0 overflow-hidden"
                       allowFullScreen
                     />
                   </div>
@@ -1732,6 +1736,17 @@ export default async function AboutCatchAllPage({ params }: Params) {
         );
     }
   };
+
+  if (currentPath === '/about/intro') {
+    const introContent = await renderContent(dbContent, competenciesContent, visionContent, valuesContent, philosophyContent, cultureContent);
+    return (
+      <div className="relative bg-white pb-16 md:pb-24 min-h-screen overflow-x-clip">
+        <div className="w-full">
+          {introContent}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="relative bg-white pt-16 md:pt-24 pb-16 md:pb-24 min-h-screen overflow-x-clip">

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence, useScroll, useTransform, useSpring } from 'framer-motion';
 import { ArrowRight, ArrowUp, ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import { registerCdmoCatch } from '@/lib/cdmoScrollCatch';
 
 interface ActionLink {
   label: string;
@@ -242,6 +243,50 @@ export default function CoreBusinessSection() {
   };
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const stickyRef = useRef<HTMLDivElement>(null);
+  const sloganLayerRef = useRef<HTMLDivElement>(null);
+  const contentLayerRef = useRef<HTMLDivElement>(null);
+  const expandedModeRef = useRef(true);
+
+  // Downward-only sticky catch: collapse 320vh runway cleanly on upward scroll while keeping Core Business visible
+  useEffect(() => {
+    const applyMode = (expanded: boolean) => {
+      expandedModeRef.current = expanded;
+      const container = containerRef.current;
+      const sticky = stickyRef.current;
+      const sloganEl = sloganLayerRef.current;
+      const contentEl = contentLayerRef.current;
+      if (!container || !sticky) return;
+
+      if (!expanded) {
+        container.style.height = 'calc(100vh - 6rem)';
+        sticky.style.position = 'static';
+        sloganEl?.classList.add('sticky-upward-hidden');
+        contentEl?.classList.add('sticky-upward-revealed');
+        return;
+      }
+
+      container.style.height = '';
+      sticky.style.position = '';
+      sloganEl?.classList.remove('sticky-upward-hidden');
+      contentEl?.classList.remove('sticky-upward-revealed');
+    };
+
+    expandedModeRef.current = true;
+    const unregister = registerCdmoCatch({
+      id: 'core-business',
+      getRunway: () => containerRef.current,
+      getSticky: () => stickyRef.current,
+      getStickyTop: () => 96,
+      getReexpandMinTop: () => Math.round(window.innerHeight * 0.72),
+      applyMode,
+      isExpanded: () => expandedModeRef.current,
+    });
+
+    return () => {
+      unregister();
+    };
+  }, []);
 
   // Raw Scroll Progress
   const { scrollYProgress } = useScroll({
@@ -305,15 +350,16 @@ export default function CoreBusinessSection() {
     <section 
       id="core-business" 
       ref={containerRef}
+      style={{ overflowAnchor: 'none' }}
       className="relative h-[320vh] font-pretendard select-none bg-white"
     >
       {/* Sticky Stage: Positioned directly below Header (Header is h-24 = 96px) so content is never clipped */}
-      <div className="sticky top-24 h-[calc(100vh-6rem)] w-full overflow-hidden flex flex-col justify-center items-center">
+      <div ref={stickyRef} className="sticky top-24 h-[calc(100vh-6rem)] w-full overflow-hidden flex flex-col justify-center items-center">
         
         {/* ========================================================================= */}
         {/* 1. SCROLL-EXPANDING HEXAGON & 3-LINE SLOGAN LAYER (그림 1) */}
         {/* ========================================================================= */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-20 px-6">
+        <div ref={sloganLayerRef} className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-20 px-6">
           <div className="flex flex-col items-center text-center max-w-4xl 2xl:max-w-6xl 3xl:max-w-7xl w-full">
             {/* 1. 기술과 혁신으로 */}
             <motion.h3 
@@ -358,6 +404,7 @@ export default function CoreBusinessSection() {
         {/* 2. REVEALED CORE BUSINESS SECTION (그림 2) */}
         {/* ========================================================================= */}
         <motion.div
+          ref={contentLayerRef}
           style={{ 
             opacity: contentOpacity, 
             y: contentY,

@@ -1,32 +1,14 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ChevronRight, ChevronLeft, Pause, Play } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import CdmoTextReveal from './CdmoTextReveal';
-
-interface EquipmentColumn {
-  id: string;
-  scale: string;
-  model: string;
-  typeLine1: string;
-  typeLine2: string;
-  capacity: string;
-  isHighlighted?: boolean;
-}
-
-interface FacilitySlide {
-  id: string;
-  image: string;
-  imageAlt: string;
-  tag: string;
-  title: string;
-  subtitle: string;
-  group1Title: string;
-  group2Title: string;
-  columns: EquipmentColumn[];
-  showFluidBedDiagram?: boolean;
-}
+import {
+  CdmoFacilityData,
+  CdmoFacilitySlide,
+  DEFAULT_FACILITY_DATA,
+  DEFAULT_FACILITY_SLIDES,
+} from '@/lib/businessCdmo';
 
 /** Razor-sharp vector SVG diagram of Fluid Bed Processor (INPUT -> COATING -> OUTPUT + Dual Coating Liquid) */
 function FluidBedProcessDiagram() {
@@ -94,7 +76,6 @@ function FluidBedProcessDiagram() {
         d="M 14 40 H 114 L 101 102 C 100 105 97 107 93 107 H 35 C 31 107 28 105 27 102 Z"
         fill="url(#fbFunnelGrad)"
       />
-      {/* Subtle top rim highlight */}
       <line x1="15" y1="41" x2="113" y2="41" stroke="#8de08f" strokeWidth="1.2" opacity="0.8" />
 
       {/* Funnel Header Label */}
@@ -122,10 +103,8 @@ function FluidBedProcessDiagram() {
 
       {/* Circular Fluidizing Arrows around COATING */}
       <g fill="none" stroke="#ffffff" strokeWidth="2.1" strokeLinecap="round" opacity="0.92">
-        {/* Left arc going up-right */}
         <path d="M 45 96 A 19 15 0 0 1 48 73" />
         <path d="M 43 72 L 50 72.5 L 47.5 78.5" strokeWidth="1.9" strokeLinejoin="round" />
-        {/* Right arc going down-left */}
         <path d="M 83 74 A 19 15 0 0 1 80 97" />
         <path d="M 85 98 L 78 97.5 L 80.5 91.5" strokeWidth="1.9" strokeLinejoin="round" />
       </g>
@@ -197,7 +176,6 @@ function FluidBedProcessDiagram() {
         fill="url(#fbOutputCylGrad)"
       />
       <ellipse cx="64" cy="129" rx="44" ry="7" fill="url(#fbOutputLidGrad)" />
-      {/* Re-draw orange arrow tip slightly overlapping cylinder top lid for 3D depth */}
       <path
         d="M 55 116 H 73 V 118 H 80 L 64 128 L 48 118 H 55 Z"
         fill="url(#fbOrangeArrow)"
@@ -217,147 +195,51 @@ function FluidBedProcessDiagram() {
   );
 }
 
-const FACILITY_SLIDES: FacilitySlide[] = [
-  {
-    id: 'fluid-bed',
-    image: '/facility-glatt.png',
-    imageAlt: 'Glatt Multi Function Fluidized Bed System',
-    tag: 'Fluid Bed System',
-    title: 'Equipped with Fluid Bed System of Various Sizes',
-    subtitle: 'Key Equipment / Multi Function Fluidized bed system',
-    group1Title: 'GPCG / Glatt, Germany',
-    group2Title: 'PFB / PTK, Korea',
-    showFluidBedDiagram: true,
-    columns: [
-      {
-        id: 'gpcg-300',
-        scale: 'Commercial',
-        model: 'GPCG-300',
-        typeLine1: 'Dual',
-        typeLine2: '(Top & Bottom)',
-        capacity: '1,200L/782L',
-        isHighlighted: true,
-      },
-      {
-        id: 'gpcg-120',
-        scale: 'Commercial',
-        model: 'GPCG-120',
-        typeLine1: 'Dual',
-        typeLine2: '(Top & Bottom)',
-        capacity: '420L/370L',
-        isHighlighted: true,
-      },
-      {
-        id: 'pfb-300',
-        scale: 'Commercial',
-        model: 'PFB300',
-        typeLine1: 'Single',
-        typeLine2: '(Top)',
-        capacity: '1250L',
-      },
-      {
-        id: 'pfb-60',
-        scale: 'Commercial',
-        model: 'PFB60',
-        typeLine1: 'Dual',
-        typeLine2: '(Top & Bottom)',
-        capacity: '250L&100L/250L',
-      },
-      {
-        id: 'gpcg-1',
-        scale: 'Pilot/Commercial',
-        model: 'GPCG-1',
-        typeLine1: 'Dual',
-        typeLine2: '(Top & Bottom)',
-        capacity: '65L/78L',
-      },
-    ],
-  },
-];
+function renderMultiline(value: string) {
+  const lines = (value || '').split('\n');
+  if (lines.length <= 1) return value;
+  return (
+    <>
+      <div>{lines[0]}</div>
+      {lines.slice(1).map((line, i) => (
+        <div key={i} className="text-[12px] sm:text-[13px] font-bold leading-snug mt-0.5">
+          {line}
+        </div>
+      ))}
+    </>
+  );
+}
 
-const INITIAL_TOP_DOWN_MASK =
-  'linear-gradient(180deg, rgba(0,0,0,1) -24%, rgba(0,0,0,0) 0%)';
-const INITIAL_CARD_STYLE: React.CSSProperties = {
-  opacity: 0,
-  maskImage: INITIAL_TOP_DOWN_MASK,
-  WebkitMaskImage: INITIAL_TOP_DOWN_MASK,
-};
-
-export default function ManufacturingFacilityCard() {
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(true);
+export default function ManufacturingFacilityCard({
+  facilityData,
+  isPreview = false,
+  controlledSlideIndex,
+}: {
+  facilityData?: CdmoFacilityData;
+  isPreview?: boolean;
+  controlledSlideIndex?: number;
+} = {}) {
+  const [currentSlide, setCurrentSlide] = useState(controlledSlideIndex ?? 0);
+  const [isPlaying, setIsPlaying] = useState(!isPreview);
   const [isHovered, setIsHovered] = useState(false);
   const [progressKey, setProgressKey] = useState(0);
-  const [cardRevealed, setCardRevealed] = useState(false);
-  const [cardRevealDone, setCardRevealDone] = useState(false);
-  const cardRevealRef = useRef<HTMLDivElement>(null);
 
-  // Trigger smooth top-to-bottom reveal when card enters viewport
   useEffect(() => {
-    const checkPos = () => {
-      const el = cardRevealRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const vh = window.innerHeight;
-      if (!cardRevealed && rect.top <= vh * 0.84 && rect.bottom >= 0) {
-        setCardRevealed(true);
-      } else if (cardRevealed && rect.top > vh + 80) {
-        setCardRevealed(false);
-      }
-    };
-
-    checkPos();
-    window.addEventListener('scroll', checkPos, { passive: true });
-    window.addEventListener('resize', checkPos, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', checkPos);
-      window.removeEventListener('resize', checkPos);
-    };
-  }, [cardRevealed]);
-
-  // Smooth 60fps top-to-bottom (180deg) feathered reveal over 2.2s
-  useEffect(() => {
-    const el = cardRevealRef.current;
-    if (!el) return;
-
-    if (!cardRevealed) {
-      setCardRevealDone(false);
-      el.style.opacity = '0';
-      el.style.maskImage = INITIAL_TOP_DOWN_MASK;
-      el.style.webkitMaskImage = INITIAL_TOP_DOWN_MASK;
-      return;
+    if (typeof controlledSlideIndex === 'number') {
+      setCurrentSlide(controlledSlideIndex);
+      setProgressKey((prev) => prev + 1);
     }
+  }, [controlledSlideIndex]);
 
-    let rafId = 0;
-    const durationMs = 2200;
-    const startTime = performance.now();
+  const resolvedFacility = facilityData || DEFAULT_FACILITY_DATA;
+  const resolvedSlides: CdmoFacilitySlide[] =
+    Array.isArray(resolvedFacility.slides) && resolvedFacility.slides.length > 0
+      ? resolvedFacility.slides
+      : DEFAULT_FACILITY_SLIDES;
 
-    const step = (now: number) => {
-      const t = Math.min(1, (now - startTime) / durationMs);
-      const eased = -(Math.cos(Math.PI * t) - 1) / 2;
-
-      if (t >= 1) {
-        el.style.opacity = '1';
-        el.style.maskImage = 'none';
-        el.style.webkitMaskImage = 'none';
-        setCardRevealDone(true);
-        return;
-      }
-
-      const opacity = Math.min(1, eased / 0.12);
-      const inner = (-24 + eased * 126).toFixed(2);
-      const outer = (eased * 126).toFixed(2);
-      const grad = `linear-gradient(180deg, rgba(0,0,0,1) ${inner}%, rgba(0,0,0,0) ${outer}%)`;
-      el.style.opacity = opacity.toFixed(3);
-      el.style.maskImage = grad;
-      el.style.webkitMaskImage = grad;
-
-      rafId = requestAnimationFrame(step);
-    };
-
-    rafId = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(rafId);
-  }, [cardRevealed]);
+  const safeIndex = currentSlide < resolvedSlides.length ? currentSlide : 0;
+  const slide = resolvedSlides[safeIndex] || resolvedSlides[0];
+  const hasPhoto = Boolean(slide.image);
 
   const goToSlide = (index: number) => {
     setCurrentSlide(index);
@@ -365,50 +247,59 @@ export default function ManufacturingFacilityCard() {
   };
 
   const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % FACILITY_SLIDES.length);
+    setCurrentSlide((prev) => (prev + 1) % resolvedSlides.length);
     setProgressKey((prev) => prev + 1);
   };
 
   const prevSlide = () => {
-    setCurrentSlide((prev) => (prev - 1 + FACILITY_SLIDES.length) % FACILITY_SLIDES.length);
+    setCurrentSlide((prev) => (prev - 1 + resolvedSlides.length) % resolvedSlides.length);
     setProgressKey((prev) => prev + 1);
   };
 
-  const slide = FACILITY_SLIDES[currentSlide];
-
   return (
     <section className="w-full">
-      {/* Section Header (matching What We Develop / WHY DASAN) */}
-      <CdmoTextReveal y={32} duration={0.8} className="mb-6 sm:mb-8 text-left">
+      {/* Section Header */}
+      <div className="mb-6 sm:mb-8 flex items-end justify-between gap-4 text-left">
         <h3 className="text-[32px] md:text-[38px] font-black text-gray-900 tracking-tight">
-          Manufacturing Facility
+          {resolvedFacility.sectionTitle ?? 'Manufacturing Facility'}
         </h3>
-      </CdmoTextReveal>
+        {resolvedSlides.length > 1 && (
+          <span className="text-xs sm:text-sm font-bold text-slate-500 tabular-nums pb-1">
+            <span className="text-[#046A38] font-extrabold">
+              {String(safeIndex + 1).padStart(2, '0')}
+            </span>
+            <span className="mx-1 text-slate-300">/</span>
+            <span>{String(resolvedSlides.length).padStart(2, '0')}</span>
+          </span>
+        )}
+      </div>
 
-      {/* Main Showcase Card Wrapper (상단 경계선부터 아래로 서서히 등장) */}
+      {/* Main Showcase Card Wrapper */}
       <div
-        ref={cardRevealRef}
-        style={cardRevealDone ? undefined : INITIAL_CARD_STYLE}
-        className="relative will-change-[opacity,mask-image]"
+        className="relative"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
-        {/* Left/Right Navigation Arrows (shown when multiple slides exist) */}
-        {FACILITY_SLIDES.length > 1 && (
+        {/* Left/Right Navigation Arrows */}
+        {resolvedSlides.length > 1 && (
           <>
             <button
               type="button"
               onClick={prevSlide}
-              aria-label="Previous slide"
-              className="hidden xl:flex absolute -left-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white border border-gray-200 shadow-md items-center justify-center text-gray-600 hover:text-brand-green hover:border-brand-green transition-colors cursor-pointer"
+              aria-label="이전 설비 페이지"
+              className={`hidden md:flex absolute ${
+                isPreview ? 'left-2.5' : '-left-5'
+              } top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/95 border border-gray-200 shadow-md items-center justify-center text-gray-600 hover:text-[#046A38] hover:border-[#046A38] hover:scale-105 transition-all cursor-pointer`}
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
             <button
               type="button"
               onClick={nextSlide}
-              aria-label="Next slide"
-              className="hidden xl:flex absolute -right-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white border border-gray-200 shadow-md items-center justify-center text-gray-600 hover:text-brand-green hover:border-brand-green transition-colors cursor-pointer"
+              aria-label="다음 설비 페이지"
+              className={`hidden md:flex absolute ${
+                isPreview ? 'right-2.5' : '-right-5'
+              } top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/95 border border-gray-200 shadow-md items-center justify-center text-gray-600 hover:text-[#046A38] hover:border-[#046A38] hover:scale-105 transition-all cursor-pointer`}
             >
               <ChevronRight className="w-5 h-5" />
             </button>
@@ -420,32 +311,68 @@ export default function ManufacturingFacilityCard() {
           <AnimatePresence mode="wait">
             <motion.div
               key={slide.id}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3, ease: 'easeInOut' }}
-              className="grid grid-cols-1 lg:grid-cols-12 w-full items-stretch"
+              initial={{ opacity: 0, x: 12 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -12 }}
+              transition={{ duration: 0.25, ease: 'easeOut' }}
+              className={
+                hasPhoto
+                  ? isPreview
+                    ? 'cdmo-preview-facility-grid'
+                    : 'grid grid-cols-1 lg:grid-cols-12 w-full items-stretch lg:min-h-[568px]'
+                  : isPreview
+                  ? 'w-full min-h-[380px] flex flex-col justify-center'
+                  : 'w-full lg:min-h-[568px] flex flex-col justify-center'
+              }
             >
-              {/* Right Column (Desktop): Pure White Background + Full-Height Equipment Photo */}
-              <div className="lg:col-span-3 lg:order-2 relative bg-white min-h-[380px] sm:min-h-[440px] lg:min-h-[460px] flex items-center justify-center p-2 border-b lg:border-b-0 lg:border-l border-gray-100 overflow-hidden">
-                <img
-                  src={slide.image}
-                  alt={slide.imageAlt}
-                  className="h-[360px] sm:h-[420px] lg:h-[calc(100%-12px)] lg:absolute lg:inset-y-1.5 lg:left-1/2 lg:-translate-x-1/2 w-auto max-w-[92%] object-contain"
-                />
-              </div>
+              {/* Right Column (Slide 1 Equipment Photo) */}
+              {hasPhoto && (
+                <div
+                  className={
+                    isPreview
+                      ? 'cdmo-preview-facility-photo relative bg-white min-h-[260px] flex items-center justify-center p-2 border-b border-gray-100 overflow-hidden'
+                      : 'lg:col-span-3 lg:order-2 relative bg-white min-h-[360px] sm:min-h-[420px] lg:min-h-[568px] flex items-center justify-center p-2 border-b lg:border-b-0 lg:border-l border-gray-100 overflow-hidden'
+                  }
+                >
+                  <img
+                    src={slide.image}
+                    alt={slide.imageAlt || slide.title}
+                    className={
+                      isPreview
+                        ? 'h-[240px] w-auto max-w-[92%] object-contain'
+                        : 'h-[340px] sm:h-[400px] lg:h-[calc(100%-12px)] lg:absolute lg:inset-y-1.5 lg:left-1/2 lg:-translate-x-1/2 w-auto max-w-[92%] object-contain'
+                    }
+                  />
+                </div>
+              )}
 
-              {/* Left Column (Desktop): Structured Content & Spec Table */}
-              <div className="lg:col-span-9 lg:order-1 py-6 sm:py-8 lg:py-9 px-5 sm:px-8 lg:px-10 xl:px-12 flex flex-col justify-center bg-white">
-                {/* Heading Block + Crisp Process Diagram on Top Right (그림 1 빨간 박스 위치) */}
-                <div className="mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              {/* Content & Spec Table Column */}
+              <div
+                className={
+                  hasPhoto
+                    ? isPreview
+                      ? 'cdmo-preview-facility-body py-6 px-5 sm:px-7 flex flex-col justify-center bg-white min-w-0'
+                      : 'lg:col-span-9 lg:order-1 py-6 sm:py-8 lg:py-9 px-5 sm:px-8 lg:px-10 xl:px-12 flex flex-col justify-center bg-white'
+                    : isPreview
+                    ? 'w-full py-7 px-5 sm:px-8 flex flex-col justify-center bg-white min-w-0'
+                    : 'w-full py-8 sm:py-10 lg:py-11 px-6 sm:px-10 lg:px-14 xl:px-16 flex flex-col justify-center bg-white'
+                }
+              >
+                {/* Heading Block + Optional Process Diagram (Slide 1) */}
+                <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="min-w-0">
-                    <h3 className="text-2xl sm:text-[26px] lg:text-[29px] xl:text-[32px] font-black text-brand-blue tracking-tight leading-tight mb-2.5 break-keep">
+                    <h4 className="text-2xl sm:text-[26px] lg:text-[28px] xl:text-[31px] font-extrabold text-[#046A38] tracking-tight leading-tight mb-2 break-keep">
                       {slide.title}
-                    </h3>
+                    </h4>
 
-                    <p className="inline-flex items-center gap-1.5 text-sm sm:text-[15px] text-gray-600 font-semibold italic">
-                      <ChevronRight className="w-4 h-4 text-brand-green shrink-0 stroke-[2.5]" />
+                    <p className="inline-flex items-center gap-2 text-sm sm:text-[15.5px] text-slate-600 font-medium italic">
+                      <svg
+                        viewBox="0 0 8 10"
+                        className="w-2.5 h-3 shrink-0 fill-[#0f172a]"
+                        aria-hidden="true"
+                      >
+                        <polygon points="0,0 8,5 0,10" />
+                      </svg>
                       <span>{slide.subtitle}</span>
                     </p>
                   </div>
@@ -457,133 +384,50 @@ export default function ManufacturingFacilityCard() {
                   )}
                 </div>
 
-                {/* Specification Table */}
+                {/* Specification Table (Clean 4-Row Layout) */}
                 <div className="w-full overflow-x-auto">
-                  <table className="w-full min-w-[600px] border-collapse text-center">
+                  <table className="w-full min-w-[540px] border-collapse text-center table-fixed">
                     <thead>
                       <tr>
-                        <th className="w-[15%] pb-2.5" />
+                        <th className="w-[22%] pb-3" />
                         <th
-                          colSpan={2}
-                          className="pb-2.5 text-xs sm:text-[13.5px] font-extrabold tracking-tight text-gray-800"
+                          colSpan={slide.columns.length}
+                          className="pb-3 text-sm sm:text-[16px] font-extrabold tracking-tight text-slate-800"
                         >
-                          {slide.group1Title}
+                          {slide.tableHeader}
                         </th>
-                        <th
-                          colSpan={2}
-                          className="pb-2.5 text-xs sm:text-[13.5px] font-extrabold tracking-tight text-gray-800"
-                        >
-                          {slide.group2Title}
-                        </th>
-                        <th className="pb-2.5" />
                       </tr>
                     </thead>
-                    <tbody className="text-xs sm:text-[13.5px]">
-                      {/* Row 1: Scale */}
-                      <tr className="border-t border-gray-300">
-                        <th className="py-3.5 px-2 font-extrabold text-gray-900 bg-white">
-                          Scale
-                        </th>
-                        {slide.columns.map((col, idx) => {
-                          const isGlattLeft = idx === 0;
-                          const isGlattRight = idx === 1;
-                          const isGlatt = Boolean(col.isHighlighted);
-                          return (
-                            <td
-                              key={col.id}
-                              className={`py-3.5 px-2 ${
-                                isGlatt
-                                  ? 'font-extrabold text-gray-900 bg-[#f6fbf7] border-t-2 border-t-[#007e3a]'
-                                  : 'font-bold text-gray-800'
-                              } ${isGlattLeft ? 'border-l-2 border-l-[#007e3a]' : ''} ${
-                                isGlattRight ? 'border-r-2 border-r-[#007e3a]' : ''
-                              }`}
-                            >
-                              {col.scale}
-                            </td>
-                          );
-                        })}
-                      </tr>
+                    <tbody className="text-[13px] sm:text-[14.5px]">
+                      {slide.rowLabels.map((rowLabel, rowIdx) => {
+                        const isAltBg = rowIdx === 1 || rowIdx === 3;
+                        const isGreenRow = rowIdx === 1;
+                        const isFirstRow = rowIdx === 0;
+                        const isLastRow = rowIdx === slide.rowLabels.length - 1;
 
-                      {/* Row 2: Model */}
-                      <tr className="border-t border-gray-200 bg-gray-100/90">
-                        <th className="py-3.5 px-2 font-extrabold text-gray-900">
-                          Model
-                        </th>
-                        {slide.columns.map((col, idx) => {
-                          const isGlattLeft = idx === 0;
-                          const isGlattRight = idx === 1;
-                          const isGlatt = Boolean(col.isHighlighted);
-                          return (
-                            <td
-                              key={col.id}
-                              className={`py-3.5 px-2 ${
-                                isGlatt
-                                  ? 'font-extrabold text-[#007e3a] bg-[#ebf6ee]'
-                                  : 'font-semibold text-gray-800'
-                              } ${isGlattLeft ? 'border-l-2 border-l-[#007e3a]' : ''} ${
-                                isGlattRight ? 'border-r-2 border-r-[#007e3a]' : ''
-                              }`}
-                            >
-                              {col.model}
-                            </td>
-                          );
-                        })}
-                      </tr>
-
-                      {/* Row 3: Type */}
-                      <tr className="border-t border-gray-200 bg-white">
-                        <th className="py-3.5 px-2 font-extrabold text-gray-900">
-                          Type
-                        </th>
-                        {slide.columns.map((col, idx) => {
-                          const isGlattLeft = idx === 0;
-                          const isGlattRight = idx === 1;
-                          const isGlatt = Boolean(col.isHighlighted);
-                          return (
-                            <td
-                              key={col.id}
-                              className={`py-3.5 px-2 leading-snug ${
-                                isGlatt
-                                  ? 'font-extrabold text-gray-900 bg-[#f6fbf7]'
-                                  : 'font-medium text-gray-700'
-                              } ${isGlattLeft ? 'border-l-2 border-l-[#007e3a]' : ''} ${
-                                isGlattRight ? 'border-r-2 border-r-[#007e3a]' : ''
-                              }`}
-                            >
-                              <div>{col.typeLine1}</div>
-                              <div className="text-[11.5px] sm:text-[12.5px]">{col.typeLine2}</div>
-                            </td>
-                          );
-                        })}
-                      </tr>
-
-                      {/* Row 4: Capacity (Top/Bottom) */}
-                      <tr className="border-t border-b border-gray-300 bg-white">
-                        <th className="py-3.5 px-2 font-extrabold text-gray-900 leading-snug">
-                          <div>Capacity</div>
-                          <div className="text-[11.5px] sm:text-[12.5px]">(Top/Bottom)</div>
-                        </th>
-                        {slide.columns.map((col, idx) => {
-                          const isGlattLeft = idx === 0;
-                          const isGlattRight = idx === 1;
-                          const isGlatt = Boolean(col.isHighlighted);
-                          return (
-                            <td
-                              key={col.id}
-                              className={`py-3.5 px-2 whitespace-nowrap ${
-                                isGlatt
-                                  ? 'font-extrabold text-gray-900 bg-[#f6fbf7] border-b-2 border-b-[#007e3a]'
-                                  : 'font-semibold text-gray-800'
-                              } ${isGlattLeft ? 'border-l-2 border-l-[#007e3a]' : ''} ${
-                                isGlattRight ? 'border-r-2 border-r-[#007e3a]' : ''
-                              }`}
-                            >
-                              {col.capacity}
-                            </td>
-                          );
-                        })}
-                      </tr>
+                        return (
+                          <tr
+                            key={rowIdx}
+                            className={`${isAltBg ? 'bg-[#f3f4f6]' : 'bg-white'} ${
+                              isFirstRow ? 'border-t border-gray-300' : 'border-t border-gray-300/90'
+                            } ${isLastRow ? 'border-b border-gray-300' : ''}`}
+                          >
+                            <th className="py-4 px-3 font-extrabold text-gray-900 leading-snug">
+                              {renderMultiline(rowLabel)}
+                            </th>
+                            {slide.columns.map((col, colIdx) => (
+                              <td
+                                key={col.id || colIdx}
+                                className={`py-4 px-3 font-bold leading-snug ${
+                                  isGreenRow ? 'text-[#046A38] font-extrabold' : 'text-gray-900'
+                                }`}
+                              >
+                                {renderMultiline(col.values[rowIdx] || '')}
+                              </td>
+                            ))}
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
@@ -593,32 +437,44 @@ export default function ManufacturingFacilityCard() {
         </div>
       </div>
 
-      {/* Bottom Slider Pagination Bars & Play/Pause Controller (그림 1 동일 스타일) */}
+      {/* Bottom Slider Navigation, Pagination Progress Bars & Play/Pause Controller */}
       <div
-        className="mt-4 sm:mt-5 flex items-center justify-center gap-2.5 sm:gap-3"
+        className="mt-4 sm:mt-5 flex items-center justify-center gap-2 sm:gap-2.5 flex-wrap"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
-        {FACILITY_SLIDES.map((item, index) => {
-          const isActive = currentSlide === index;
+        {resolvedSlides.length > 1 && (
+          <button
+            type="button"
+            onClick={prevSlide}
+            aria-label="이전 페이지"
+            className="w-7 h-7 rounded-full flex items-center justify-center text-gray-500 hover:text-[#046A38] hover:bg-gray-100 transition-colors cursor-pointer"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+        )}
+
+        {resolvedSlides.map((item, index) => {
+          const isActive = safeIndex === index;
           return (
             <button
-              key={item.id}
+              key={item.id || index}
               type="button"
               onClick={() => goToSlide(index)}
-              aria-label={`Facility Slide ${index + 1}`}
+              title={`${index + 1}. ${item.title}`}
+              aria-label={`Facility Slide ${index + 1}: ${item.title}`}
               className={`h-2 rounded-full overflow-hidden transition-all duration-300 cursor-pointer relative bg-gray-200 ${
-                isActive ? 'w-10 sm:w-12' : 'w-7 sm:w-8 hover:bg-gray-300'
+                isActive ? 'w-10 sm:w-12' : 'w-6 sm:w-7 hover:bg-gray-300'
               }`}
             >
               {isActive && (
                 <div
-                  key={`facility-progress-${currentSlide}-${progressKey}`}
+                  key={`facility-progress-${safeIndex}-${progressKey}`}
                   onAnimationEnd={nextSlide}
-                  className="absolute inset-y-0 left-0 bg-brand-green rounded-full"
+                  className="absolute inset-y-0 left-0 bg-[#046A38] rounded-full"
                   style={{
                     animationName: 'coreBusinessProgress',
-                    animationDuration: '10s',
+                    animationDuration: '8s',
                     animationTimingFunction: 'linear',
                     animationFillMode: 'forwards',
                     animationPlayState: isPlaying && !isHovered ? 'running' : 'paused',
@@ -629,12 +485,23 @@ export default function ManufacturingFacilityCard() {
           );
         })}
 
+        {resolvedSlides.length > 1 && (
+          <button
+            type="button"
+            onClick={nextSlide}
+            aria-label="다음 페이지"
+            className="w-7 h-7 rounded-full flex items-center justify-center text-gray-500 hover:text-[#046A38] hover:bg-gray-100 transition-colors cursor-pointer"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        )}
+
         {/* Pause / Play Toggle Button */}
         <button
           type="button"
           onClick={() => setIsPlaying(!isPlaying)}
           aria-label={isPlaying ? 'Pause auto slide' : 'Start auto slide'}
-          className="ml-2 w-7 h-7 rounded-full flex items-center justify-center text-gray-600 hover:text-brand-green hover:bg-gray-100 transition-colors cursor-pointer"
+          className="ml-1 w-7 h-7 rounded-full flex items-center justify-center text-gray-600 hover:text-[#046A38] hover:bg-gray-100 transition-colors cursor-pointer"
         >
           {isPlaying ? (
             <Pause className="w-4 h-4 fill-current stroke-none" />

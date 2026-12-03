@@ -529,13 +529,10 @@ export default function Header() {
 
               <h3
                 id="eng-updating-title"
-                className="text-lg font-extrabold text-gray-900 tracking-tight"
+                className="text-base font-bold text-gray-900 tracking-tight leading-relaxed"
               >
-                업데이트중입니다.
-              </h3>
-              <p className="text-sm text-gray-500 mt-2 leading-relaxed">
                 영문 홈페이지는 현재 준비 중입니다.
-              </p>
+              </h3>
 
               <button
                 type="button"

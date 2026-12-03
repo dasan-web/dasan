@@ -52,9 +52,9 @@ export default function RdIntroContent({ dbContent }: RdIntroContentProps) {
       {/* ========================================================================= */}
       {/* 1. 그림 1 형식: Hero Vision & Video Banner & 중앙연구소 소개 */}
       {/* ========================================================================= */}
-      <section className="space-y-10 md:space-y-12">
+      <section>
         {/* Top Left-aligned Main Headline */}
-        <div className="text-left space-y-4 pt-2">
+        <div className="text-left space-y-3 pt-2 mb-5 md:mb-6">
           <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-[38px] font-black text-slate-900 tracking-tight leading-tight whitespace-pre-line">
             {data.heroTitle}
           </h1>
@@ -75,7 +75,7 @@ export default function RdIntroContent({ dbContent }: RdIntroContentProps) {
         </div>
 
         {/* 2-Column Central Research Institute Overview */}
-        <div className="flex flex-col lg:flex-row gap-6 lg:gap-10 pt-4 items-start w-full">
+        <div className="flex flex-col lg:flex-row gap-6 lg:gap-10 mt-10 md:mt-12 pt-4 items-start w-full">
           {/* Left Title Column - One single line (whitespace-nowrap) without fixed width limit to prevent overlap */}
           <div className="shrink-0">
             <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900 tracking-tight whitespace-nowrap">
@@ -83,117 +83,38 @@ export default function RdIntroContent({ dbContent }: RdIntroContentProps) {
             </h2>
           </div>
 
-          {/* Right Description Column (Original Texts 100% Preserved, expanded width) */}
-          <div className="flex-1 min-w-0 w-full space-y-5 text-sm sm:text-base md:text-[16.5px] text-slate-600 leading-relaxed font-normal break-keep">
-            <p className="whitespace-pre-line">
-              {data.centerDesc1}
-            </p>
-            {data.centerDesc2 && (
-              <p className="whitespace-pre-line">
-                {data.centerDesc2}
-              </p>
+          {/* Right Description Column */}
+          <div className="flex-1 min-w-0 w-full space-y-4 text-sm sm:text-base md:text-[16.5px] text-slate-700 leading-relaxed font-normal break-keep">
+            {/* Central Research Institute Highlight Statements */}
+            {Array.isArray(data.centerHighlights) && data.centerHighlights.some((line) => line.trim()) && (
+              <div className="space-y-4">
+                {data.centerHighlights.map((paragraph, idx) => {
+                  const trimmed = paragraph.trim();
+                  if (!trimmed) return null;
+                  const segments = trimmed.split(/(\*\*[^*]+\*\*)/g);
+                  return (
+                    <p key={idx} className="whitespace-pre-line">
+                      {segments.map((seg, sIdx) =>
+                        seg.startsWith('**') && seg.endsWith('**') ? (
+                          <strong key={sIdx} className="font-extrabold text-slate-900">
+                            {seg.slice(2, -2)}
+                          </strong>
+                        ) : (
+                          <React.Fragment key={sIdx}>{seg}</React.Fragment>
+                        )
+                      )}
+                    </p>
+                  );
+                })}
+              </div>
             )}
-
-            {/* Feature Highlights Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-slate-100">
-              {data.features.map((feat, idx) => (
-                <div key={idx} className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-1">
-                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-brand-green block">{feat.category}</span>
-                  <p className="font-bold text-slate-900 text-[11px] sm:text-[13px] leading-tight break-keep">{feat.title}</p>
-                  <p className="text-[10px] sm:text-[11px] text-slate-500 leading-snug break-keep whitespace-pre-line">{feat.desc}</p>
-                </div>
-              ))}
-            </div>
           </div>
         </div>
       </section>
 
 
       {/* ========================================================================= */}
-      {/* 2. 그림 2 형식: 첨단 과학의 선도 (3-Card Grid with Glass Frosted Overlays) */}
-      {/* ========================================================================= */}
-      <section className="space-y-7">
-        <div className="space-y-2">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            {data.scienceSectionTitle}
-          </h2>
-          <p className="text-sm text-slate-500 font-normal whitespace-pre-line">
-            {data.scienceSectionDesc}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-          {data.scienceCards.map((card, cIdx) => {
-            const fallbackImgs = ['/core_business_api.jpg', '/core_business_cmo.jpg', '/core_business_finished.png'];
-            const cardImg = card.image || fallbackImgs[cIdx % fallbackImgs.length];
-            return (
-              <div key={cIdx} className="group relative aspect-[4/3] sm:aspect-[16/11] rounded-[24px] sm:rounded-[30px] overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 bg-slate-100 border border-gray-100 cursor-pointer">
-                <img 
-                  src={cardImg} 
-                  alt={card.title} 
-                  className="w-full h-full object-cover object-center brightness-[1.12] contrast-[1.02]"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent pointer-events-none" />
-                
-                {/* Frosted Glass Floating Caption Overlay */}
-                <div className="absolute inset-x-2.5 bottom-2.5 sm:inset-x-3 sm:bottom-3 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl sm:rounded-2xl bg-black/40 backdrop-blur-md border border-white/25 text-white transition-all duration-400 group-hover:-translate-y-1 group-hover:bg-black/55 shadow-md">
-                  <h3 className="text-[13px] sm:text-[14px] lg:text-[14.5px] xl:text-[15px] font-bold leading-snug tracking-tight text-white drop-shadow-sm whitespace-nowrap">
-                    {card.title}
-                  </h3>
-                  <p className="text-xs sm:text-[12.5px] text-white/90 font-normal drop-shadow-xs max-h-0 opacity-0 group-hover:max-h-24 group-hover:opacity-100 group-hover:mt-1.5 transition-all duration-500 ease-out overflow-hidden leading-tight whitespace-nowrap">
-                    {card.desc}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-
-      {/* ========================================================================= */}
-      {/* 3. 그림 3 형식: 인재 육성 및 연구 인프라 (3-Card Grid with Glass Frosted Overlays) */}
-      {/* ========================================================================= */}
-      <section className="space-y-7">
-        <div className="space-y-2">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            {data.infraSectionTitle}
-          </h2>
-          <p className="text-sm text-slate-500 font-normal whitespace-pre-line">
-            {data.infraSectionDesc}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-          {data.infraCards.map((card, idx) => {
-            const fallbackImgs = ['/rd_talent_seminar.jpg', '/rd_talent_global.jpg', '/rd_infra_pilot.jpg'];
-            const cardImg = card.image || fallbackImgs[idx % fallbackImgs.length];
-            return (
-              <div key={idx} className="group relative aspect-[4/3] sm:aspect-[16/11] rounded-[24px] sm:rounded-[30px] overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 bg-slate-100 border border-gray-100 cursor-pointer">
-                <img 
-                  src={cardImg} 
-                  alt={card.title} 
-                  className="w-full h-full object-cover object-center"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
-                
-                {/* Frosted Glass Floating Caption Overlay */}
-                <div className="absolute inset-x-2.5 bottom-2.5 sm:inset-x-3 sm:bottom-3 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl sm:rounded-2xl bg-black/40 backdrop-blur-md border border-white/25 text-white transition-all duration-400 group-hover:-translate-y-1 group-hover:bg-black/55 shadow-md">
-                  <h3 className="text-[13px] sm:text-[14px] lg:text-[14.5px] xl:text-[15px] font-bold leading-snug tracking-tight text-white drop-shadow-sm whitespace-nowrap">
-                    {card.title}
-                  </h3>
-                  <p className="text-xs sm:text-[12.5px] text-white/90 font-normal drop-shadow-xs max-h-0 opacity-0 group-hover:max-h-24 group-hover:opacity-100 group-hover:mt-1.5 transition-all duration-500 ease-out overflow-hidden leading-tight whitespace-nowrap">
-                    {card.desc}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* ========================================================================= */}
-      {/* 4. 함께 만드는 혁신 (R&D Synergy) */}
+      {/* 2. 함께 만드는 혁신 (R&D Synergy) */}
       {/* ========================================================================= */}
       <section id="rd-synergy" className="space-y-6">
         <div className="relative w-full text-slate-800 py-1 sm:py-2">
@@ -275,25 +196,60 @@ export default function RdIntroContent({ dbContent }: RdIntroContentProps) {
                         </div>
 
                         {/* Description Paragraphs */}
-                        <div className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal space-y-2 break-keep">
-                          <p>{item.leadDesc}</p>
-                          <p>{item.detailDesc}</p>
-                        </div>
+                        {(() => {
+                          const hasSubFields = Array.isArray(item.subFields) && item.subFields.length > 0;
+                          const paragraphs = [item.leadDesc, item.detailDesc]
+                            .filter(Boolean)
+                            .flatMap((block) => block.split(/\n\s*\n/))
+                            .map((p) => p.trim())
+                            .filter(Boolean);
 
-                        {/* 4 Detailed Sub-Fields */}
-                        <div className="pt-3 border-t border-slate-100">
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                            {item.subFields.map((field, fIdx) => {
-                              const formattedTitle = field.title.replace(/^0([1-9]\.)/, '$1');
-                              return (
-                                <div key={fIdx} className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                                  <span className="font-bold text-brand-green block">{formattedTitle}</span>
-                                  <p className="text-[11.5px] text-slate-600 leading-relaxed">{field.desc}</p>
+                          const renderFormattedText = (text: string) =>
+                            text.split(/(\*\*[^*]+\*\*)/g).map((seg, sIdx) =>
+                              seg.startsWith('**') && seg.endsWith('**') ? (
+                                <strong key={sIdx} className="font-extrabold text-slate-900">
+                                  {seg.slice(2, -2)}
+                                </strong>
+                              ) : (
+                                <React.Fragment key={sIdx}>{seg}</React.Fragment>
+                              )
+                            );
+
+                          return (
+                            <>
+                              <div
+                                className={
+                                  hasSubFields
+                                    ? 'text-xs sm:text-sm text-slate-600 leading-relaxed font-normal space-y-2 break-keep'
+                                    : 'text-sm sm:text-[15.5px] text-slate-700 leading-[1.8] font-normal space-y-3.5 break-keep'
+                                }
+                              >
+                                {paragraphs.map((para, pIdx) => (
+                                  <p key={pIdx} className="whitespace-pre-line">
+                                    {renderFormattedText(para)}
+                                  </p>
+                                ))}
+                              </div>
+
+                              {/* 4 Detailed Sub-Fields (hidden when empty) */}
+                              {hasSubFields && (
+                                <div className="pt-3 border-t border-slate-100">
+                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                                    {item.subFields.map((field, fIdx) => {
+                                      const formattedTitle = field.title.replace(/^0([1-9]\.)/, '$1');
+                                      return (
+                                        <div key={fIdx} className="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+                                          <span className="font-bold text-brand-green block">{formattedTitle}</span>
+                                          <p className="text-[11.5px] text-slate-600 leading-relaxed">{field.desc}</p>
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
                                 </div>
-                              );
-                            })}
-                          </div>
-                        </div>
+                              )}
+                            </>
+                          );
+                        })()}
                       </div>
 
                     </div>

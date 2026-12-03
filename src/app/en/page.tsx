@@ -92,10 +92,10 @@ export default async function Home() {
   }
 
   return (
-    <div className="w-full bg-white flex flex-col">
+    <div style={{ overflowAnchor: 'none' }} className="w-full bg-white flex flex-col">
       <PopupWrapper />
-      {/* 1. Hero Banner Section (with gentle sticky scroll-catch matching CDMO) */}
-      <CdmoStickyCatch id="hero" holdVh={0.55} minTop={96} maxTop={96}>
+      {/* 1. Hero Banner Section (downward-only gentle sticky scroll-catch matching CDMO) */}
+      <CdmoStickyCatch id="hero" holdVh={0.55} minTop={96} maxTop={96} downOnly>
       <section className="relative w-full h-[90vh] md:h-[calc(100vh-96px)] overflow-hidden flex items-start pt-8 sm:pt-10 md:pt-12 lg:pt-14 bg-white select-none">
         {/* Background DNA Helix Image - Spring Mouse Parallax & Ken Burns Zoom */}
         <HeroBackground />

@@ -33,6 +33,7 @@ export interface RdIntroData {
   centerTitle: string;
   centerDesc1: string;
   centerDesc2: string;
+  centerHighlights: string[];
   features: RdIntroFeature[];
 
   // 3. 첨단 과학의 선도 (3 Cards)
@@ -51,14 +52,20 @@ export interface RdIntroData {
   divisions: RdIntroDivision[];
 }
 
+export const DEFAULT_RD_CENTER_HIGHLIGHTS: string[] = [
+  '다산제약 중앙연구소는 축적된 R&D 노하우와 글로벌 수준의 품질 기준을 바탕으로, 국내를 넘어 세계 시장에서 신뢰받는 의약품을 연구합니다.',
+  '50여 명의 석·박사급 연구 인력이 원료의약품(API) 합성부터 **Multistra® DDS 플랫폼** 기반 완제의약품 개발까지 전 과정을 수행하며, 핵심 질환군의 개량신약과 차별화된 제형 연구에 집중하고 있습니다.',
+  '글로벌 수준의 파일럿 설비와 최신 분석 인프라를 통해 연구의 완성도와 상업화 실행력을 높여갑니다.',
+];
+
 export const DEFAULT_RD_INTRO_DATA: RdIntroData = {
-  heroTitle: '다산제약은 글로벌 경쟁력을 갖춘 연구소로 거듭납니다.',
-  heroSubtitle: '연구개발(R&D)부터 판매까지의 전주기 인프라를 바탕으로 차별화된 제제 기술과 고부가가치 사업 성장성을 확보하고 있습니다.',
+  heroTitle: '다산제약은 세계 무대에서 인정받는 연구 중심 기업으로 나아갑니다.',
+  heroSubtitle: '차별화된 R&D 파이프라인과 글로벌 네트워크를 기반으로 세계 시장과 함께 성장하는 연구 파트너가 되겠습니다.',
 
   centerTitle: '중앙 연구소',
-  centerDesc1: `다산제약의 중앙연구소는 50여명의 석·박사급 연구인력을 중심으로 합성연구소와 제제연구소의 유기적인 협력체계를 구축하고 있습니다.
-유기합성 기술을 기반으로 한 원료의약품(API) 개발부터 자사의 Multistra® 기술을 활용한 특화된 약물전달시스템(DDS) 적용 완제품 개발까지의 의약품 개발 전 과정을 아우르는 종합의약품 연구개발 역량을 확보하고 있습니다.`,
-  centerDesc2: `또한 연구소 내에 30L 규모 Pilot-scale의 다목적 합성 반응 시스템과 유동층 과립제조 및 코팅이 가능한 Multilab® GPCG 시스템과 다층정 타정기 등의 제조설비와 LC-MS/MS, Differential Scanning Calorimetry, Laser Diffraction Particle Size Analyzer, Automated Flow-Through Cell Dissolution System 등의 첨단 분석 시스템을 활용하여 고도화된 의약품 연구를 수행하고 있습니다.`,
+  centerDesc1: '',
+  centerDesc2: '',
+  centerHighlights: DEFAULT_RD_CENTER_HIGHLIGHTS,
 
   features: [
     {
@@ -130,27 +137,17 @@ export const DEFAULT_RD_INTRO_DATA: RdIntroData = {
       id: 'A',
       name: '제제연구',
       subTitle: 'FORMULATION DIVISION',
-      leadDesc: '제제연구소는 의약품의 물리·화학적 특성과 약물의 방출 및 흡수 특성을 기반으로 다산제약만의 차별화된 제형 설계와 여러가지 방식의 약물전달시스템(DDS) 개발을 수행하고 있습니다.',
-      detailDesc: '당사의 보유 기술을 융합한 Multistra®는 다양한 약물의 특성과 목표하는 약효 및 방출조절 특성에 적합한 제제기술의 집약체로서 새로운 제형의 제품이나 신규 복합제, 용량 개선 개량신약, 특수 방출제어 제제 등의 다양한 고부가가치 의약품 개발에 활용되고 있으며 이를 통해 다산제약만의 제품 차별화와 경쟁력 향상에 기여하고 있습니다.',
-      subFields: [
-        { title: '1. Multistra® 기반 DDS 기술', desc: '약물의 물리·화학적 특성에 맞춰 방출속도를 정밀 제어하고 최적의 제형을 설계하여 차별화된 개량신약을 개발합니다.' },
-        { title: '2. 다양한 제형 및 복합제 개발', desc: '서로 다른 유효성분을 하나의 제형으로 구현하는 다층정 설계 및 서방화 기술로 복용 편의성을 획기적으로 개선합니다.' },
-        { title: '3. 제제설계에서 상업생산까지', desc: 'Glatt사 Multilab® GPCG 유동층 코팅 및 HATA 다층정 타정기를 활용하여 Lab Scale부터 상업생산까지 재현성을 확보합니다.' },
-        { title: '4. 과학적 분석을 통한 최적화', desc: 'HPLC, GC, DSC 열분석, 입도분석 및 Automated Dissolution 시스템을 통해 고도화된 품질특성을 검증합니다.' }
-      ]
+      leadDesc: '제제연구소는 약물의 물성과 체내 동태(PK)에 대한 깊은 이해를 바탕으로, 기존 의약품의 한계를 극복하는 차세대 제형과 고도화된 약물전달시스템(DDS)을 연구합니다.',
+      detailDesc: '당사의 핵심 제제 기술이 집약된 **Multistra® 플랫폼**은 약물별 맞춤형 방출 제어와 생체이용률 개선을 실현하며, 고난도 다층정 및 서방화 기술을 접목해 복약 순응도를 개선한 개량신약과 신규 복합제를 창출합니다.\n\nGlatt Multilab® GPCG 코팅기, HATA 다층정 타정기 등 선진 공정 설비로 연구실(Lab) 단계부터 대량 상업생산까지 일관된 공정 재현성을 구현하며, HPLC, GC, DSC, 입도분석기 및 자동 용출 시스템(Automated Dissolution) 등 자체 분석 인프라를 통해 최적의 제제 품질을 보증합니다.',
+      subFields: []
     },
     {
       id: 'B',
       name: '합성연구',
       subTitle: 'SYNTHESIS DIVISION',
-      leadDesc: '합성연구소는 유기합성 기술을 기반으로 원료의약품 및 의약품 개발에 필요한 핵심 합성기술과 공정기술을 연구합니다.',
-      detailDesc: '신약의 후보물질, 지식재산권 확보와 특허 전략을 고려한 차별화된 원료의약품(염변경, 결정형변경, Pro-drug)을 설계하고 고도화된 공정기술을 적용한 불순물 발생 억제 제품 등을 개발하고 상용화하는 최적의 합성공정 개발 체계를 구축하고 있습니다.',
-      subFields: [
-        { title: '1. 프로세스 디자인 (Process Design)', desc: '신규 후보물질의 합성경로 설계부터 공정 최적화, Scale-up 및 기술이전에 이르기까지 재현성 높은 공정을 확립합니다.' },
-        { title: '2. 차별화된 원료의약품 개발', desc: '신규염(Salt), 결정형(Polymorph) 변경 및 Pro-drug 설계를 통해 유해 불순물을 억제하고 특허 전략을 확보합니다.' },
-        { title: '3. Lab에서 Commercial Scale까지', desc: '30L~50L Pilot-scale 다목적 반응 시스템을 활용하여 공정변수를 최적화하고 상업생산 안정성을 확보합니다.' },
-        { title: '4. 고순도 원료의약품 공정개발', desc: '합성단계별 불순물 생성을 체계적으로 억제하여 최종 제품의 안전성과 유효성을 보장하는 고순도 API를 제조합니다.' }
-      ]
+      leadDesc: '합성연구소는 정밀 유기합성 및 공정 화학 역량을 기반으로, 신약 후보물질부터 고부가가치 원료의약품(API)까지 혁신적인 합성 솔루션을 창출합니다.',
+      detailDesc: '초기 합성 경로 탐색부터 공정 최적화 및 기술 이전에 이르는 전 주기 프로세스 디자인을 수행하며, 신규염(Salt), 결정형(Polymorph) 변경 및 Pro-drug 설계를 통해 독자적인 지식재산권을 확보하고 약물의 물리·화학적 안정성을 극대화합니다.\n\n20L~50L Pilot-scale 다목적 반응 설비를 활용해 상업생산까지의 안정적인 공정 전환을 구현하며, 합성 단계별 부산물 및 유전독성 불순물을 정밀 제어하여 글로벌 규제 기준을 충족하는 고순도 API를 개발합니다.',
+      subFields: []
     }
   ]
 };
@@ -167,11 +164,14 @@ export function parseRdIntroData(raw: string | null | undefined): RdIntroData {
     try {
       const parsed = JSON.parse(trimmed);
       return {
-        heroTitle: parsed.heroTitle || DEFAULT_RD_INTRO_DATA.heroTitle,
-        heroSubtitle: parsed.heroSubtitle || DEFAULT_RD_INTRO_DATA.heroSubtitle,
-        centerTitle: parsed.centerTitle || DEFAULT_RD_INTRO_DATA.centerTitle,
-        centerDesc1: parsed.centerDesc1 || DEFAULT_RD_INTRO_DATA.centerDesc1,
-        centerDesc2: parsed.centerDesc2 || DEFAULT_RD_INTRO_DATA.centerDesc2,
+        heroTitle: typeof parsed.heroTitle === 'string' ? parsed.heroTitle : DEFAULT_RD_INTRO_DATA.heroTitle,
+        heroSubtitle: typeof parsed.heroSubtitle === 'string' ? parsed.heroSubtitle : DEFAULT_RD_INTRO_DATA.heroSubtitle,
+        centerTitle: typeof parsed.centerTitle === 'string' ? parsed.centerTitle : DEFAULT_RD_INTRO_DATA.centerTitle,
+        centerDesc1: typeof parsed.centerDesc1 === 'string' ? parsed.centerDesc1 : DEFAULT_RD_INTRO_DATA.centerDesc1,
+        centerDesc2: typeof parsed.centerDesc2 === 'string' ? parsed.centerDesc2 : DEFAULT_RD_INTRO_DATA.centerDesc2,
+        centerHighlights: Array.isArray(parsed.centerHighlights)
+          ? parsed.centerHighlights.map((item: any) => String(item))
+          : [...DEFAULT_RD_CENTER_HIGHLIGHTS],
         features: Array.isArray(parsed.features) && parsed.features.length > 0
           ? parsed.features
           : DEFAULT_RD_INTRO_DATA.features,

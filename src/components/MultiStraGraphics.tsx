@@ -7,7 +7,7 @@ function HexFrame({ children }: { children: React.ReactNode }) {
   return (
     <svg
       viewBox="0 0 100 92"
-      className="w-14 h-14 sm:w-16 sm:h-16 shrink-0"
+      className="multistra-hex-icon shrink-0"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
@@ -274,7 +274,7 @@ export function DiagramCoMor() {
   const outerBeads = Array.from({ length: outerBeadCount }, (_, i) => {
     const angle = (i * 2 * Math.PI) / outerBeadCount;
     return {
-      x: 332 + Math.cos(angle) * 24.5,
+      x: 396 + Math.cos(angle) * 24.5,
       y: 44 + Math.sin(angle) * 24.5,
     };
   });
@@ -283,15 +283,15 @@ export function DiagramCoMor() {
   const midGreenBeads = Array.from({ length: innerRingCount }, (_, i) => {
     const angle = (i * 2 * Math.PI) / innerRingCount;
     return {
-      x: 196 + Math.cos(angle) * 21,
+      x: 234 + Math.cos(angle) * 21,
       y: 46 + Math.sin(angle) * 21,
     };
   });
 
   return (
     <svg
-      viewBox="0 0 380 108"
-      className="w-full max-w-[335px] h-auto"
+      viewBox="0 0 436 108"
+      className="multistra-diagram"
       xmlns="http://www.w3.org/2000/svg"
       role="img"
       aria-label="1st Micro-particle coating and 2nd Micro-particle coating"
@@ -330,11 +330,11 @@ export function DiagramCoMor() {
 
       {/* Arrow 1 */}
       <path
-        d="M 106 34 H 133 V 27 L 147 40 L 133 53 V 46 H 106 Z"
+        d="M 124 34 H 151 V 27 L 165 40 L 151 53 V 46 H 124 Z"
         fill="url(#blueArrowGrad1)"
       />
       <text
-        x="126"
+        x="144.5"
         y="69"
         textAnchor="middle"
         fill="#111827"
@@ -343,10 +343,10 @@ export function DiagramCoMor() {
       >
         1<tspan baselineShift="super" fontSize="8">st</tspan> Micro-
       </text>
-      <text x="126" y="83" textAnchor="middle" fill="#111827" fontSize="11.5" fontWeight="700">
+      <text x="144.5" y="83" textAnchor="middle" fill="#111827" fontSize="11.5" fontWeight="700">
         particle
       </text>
-      <text x="126" y="97" textAnchor="middle" fill="#111827" fontSize="11.5" fontWeight="700">
+      <text x="144.5" y="97" textAnchor="middle" fill="#111827" fontSize="11.5" fontWeight="700">
         coating
       </text>
 
@@ -356,27 +356,27 @@ export function DiagramCoMor() {
           <circle key={i} cx={b.x} cy={b.y} r="3.4" />
         ))}
       </g>
-      <circle cx="196" cy="46" r="17" fill="url(#comorCoreGrad)" />
+      <circle cx="234" cy="46" r="17" fill="url(#comorCoreGrad)" />
       {/* Incoming coral-pink droplets */}
       <g fill="#e39a9a">
-        <circle cx="169" cy="18" r="3.8" />
-        <circle cx="166" cy="30" r="3.8" />
-        <circle cx="161" cy="56" r="3.8" />
-        <circle cx="168" cy="71" r="3.8" />
-        <circle cx="198" cy="20" r="3.8" />
-        <circle cx="208" cy="22" r="3.8" />
-        <circle cx="216" cy="28" r="3.8" />
-        <circle cx="222" cy="36" r="3.8" />
-        <circle cx="225" cy="45" r="3.8" />
+        <circle cx="207" cy="18" r="3.8" />
+        <circle cx="204" cy="30" r="3.8" />
+        <circle cx="199" cy="56" r="3.8" />
+        <circle cx="206" cy="71" r="3.8" />
+        <circle cx="236" cy="20" r="3.8" />
+        <circle cx="246" cy="22" r="3.8" />
+        <circle cx="254" cy="28" r="3.8" />
+        <circle cx="260" cy="36" r="3.8" />
+        <circle cx="263" cy="45" r="3.8" />
       </g>
 
       {/* Arrow 2 */}
       <path
-        d="M 240 34 H 267 V 27 L 281 40 L 267 53 V 46 H 240 Z"
+        d="M 296 34 H 323 V 27 L 337 40 L 323 53 V 46 H 296 Z"
         fill="url(#blueArrowGrad1)"
       />
       <text
-        x="260"
+        x="316.5"
         y="69"
         textAnchor="middle"
         fill="#111827"
@@ -385,16 +385,16 @@ export function DiagramCoMor() {
       >
         2<tspan baselineShift="super" fontSize="8">nd</tspan> Micro-
       </text>
-      <text x="260" y="83" textAnchor="middle" fill="#111827" fontSize="11.5" fontWeight="700">
+      <text x="316.5" y="83" textAnchor="middle" fill="#111827" fontSize="11.5" fontWeight="700">
         particle
       </text>
-      <text x="260" y="97" textAnchor="middle" fill="#111827" fontSize="11.5" fontWeight="700">
+      <text x="316.5" y="97" textAnchor="middle" fill="#111827" fontSize="11.5" fontWeight="700">
         coating
       </text>
 
       {/* Stage 3: Complete dual-coated micro-particle */}
-      <circle cx="332" cy="44" r="22" fill="#e9f9e4" />
-      <circle cx="332" cy="44" r="16.5" fill="url(#comorCoreGrad)" />
+      <circle cx="396" cy="44" r="22" fill="#e9f9e4" />
+      <circle cx="396" cy="44" r="16.5" fill="url(#comorCoreGrad)" />
       <g fill="#e39a9a">
         {outerBeads.map((b, i) => (
           <circle key={i} cx={b.x} cy={b.y} r="3.7" />
@@ -421,7 +421,7 @@ export function DiagramMTab() {
   return (
     <svg
       viewBox="0 0 410 112"
-      className="w-full max-w-[350px] h-auto"
+      className="multistra-diagram"
       xmlns="http://www.w3.org/2000/svg"
       role="img"
       aria-label="MUPS Tablet Single Layer and Double Layer with IR Layer and SR or ER Layer"
@@ -519,7 +519,7 @@ export function DiagramEnsolity1() {
   return (
     <svg
       viewBox="0 0 436 112"
-      className="w-full max-w-[375px] h-auto"
+      className="multistra-diagram"
       xmlns="http://www.w3.org/2000/svg"
       role="img"
       aria-label="API and Polymer to Solid Dispersion"
@@ -589,7 +589,7 @@ export function DiagramEnsolity2() {
   return (
     <svg
       viewBox="0 0 385 114"
-      className="w-full max-w-[340px] h-auto"
+      className="multistra-diagram"
       xmlns="http://www.w3.org/2000/svg"
       role="img"
       aria-label="Milling system for particle size control of micro to nano size"

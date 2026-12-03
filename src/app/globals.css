@@ -502,3 +502,228 @@ body:has(.management-root) ::selection,
   -webkit-user-drag: auto !important;
   user-drag: auto !important;
 }
+
+
+/* Synchronous state lock during upward glide so scroll-driven sections stay cleanly visible with zero sticky catch */
+.sticky-upward-hidden {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+.sticky-upward-revealed {
+  opacity: 1 !important;
+  transform: none !important;
+  pointer-events: auto !important;
+}
+
+/* Multi-Stra (What We Develop) responsive graphics sizing: larger diagrams & ring on 1920x940 / 1920x1080 while staying 1-screen fit */
+.multistra-hex-icon {
+  width: 42px;
+  height: 42px;
+}
+.multistra-diagram {
+  height: 48px;
+  width: auto;
+  max-width: 100%;
+}
+.multistra-ring {
+  max-width: 230px;
+}
+@media (min-width: 1024px) {
+  .multistra-ring {
+    max-width: 275px;
+  }
+}
+@media (min-width: 1280px) {
+  .multistra-diagram {
+    height: 54px;
+  }
+  .multistra-ring {
+    max-width: 300px;
+  }
+}
+@media (min-width: 1536px) {
+  .multistra-hex-icon {
+    width: 48px;
+    height: 48px;
+  }
+  .multistra-ring {
+    max-width: 325px;
+  }
+}
+@media (min-width: 1536px) and (min-height: 840px) {
+  .multistra-diagram {
+    height: 68px;
+  }
+  .multistra-ring {
+    max-width: 345px;
+  }
+}
+@media (min-width: 1800px) and (min-height: 900px) {
+  .multistra-hex-icon {
+    width: 56px;
+    height: 56px;
+  }
+  .multistra-diagram {
+    height: 88px;
+  }
+  .multistra-ring {
+    max-width: 385px;
+  }
+  .multistra-ring-label {
+    font-size: 42px !important;
+  }
+}
+@media (min-width: 1800px) and (min-height: 1020px) {
+  .multistra-hex-icon {
+    width: 58px;
+    height: 58px;
+  }
+  .multistra-diagram {
+    height: 102px;
+  }
+  .multistra-ring {
+    max-width: 415px;
+  }
+  .multistra-ring-label {
+    font-size: 46px !important;
+  }
+}
+
+/* CDMO Admin Preview Container Queries: adapt preview cleanly to 5:5 / 4:8 / 3:9 pane widths without affecting /business/cdmo */
+.cdmo-preview-root {
+  container-type: inline-size;
+  container-name: cdmo-preview;
+}
+
+.cdmo-preview-root .multistra-hex-icon {
+  width: 40px;
+  height: 40px;
+}
+.cdmo-preview-root .multistra-diagram {
+  height: 50px;
+  width: auto;
+  max-width: 100%;
+}
+.cdmo-preview-root .multistra-ring {
+  max-width: 220px;
+}
+.cdmo-preview-root .multistra-ring-label {
+  font-size: 24px !important;
+}
+
+.cdmo-preview-steps {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+}
+.cdmo-preview-arrow-right {
+  display: none;
+}
+.cdmo-preview-arrow-down {
+  display: block;
+}
+
+.cdmo-preview-multistra-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.875rem;
+  align-items: stretch;
+}
+.cdmo-preview-app-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: stretch;
+}
+.cdmo-preview-why-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.cdmo-preview-facility-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  align-items: stretch;
+}
+
+@container cdmo-preview (min-width: 520px) {
+  .cdmo-preview-why-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container cdmo-preview (min-width: 780px) {
+  .cdmo-preview-app-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container cdmo-preview (min-width: 900px) {
+  .cdmo-preview-multistra-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .cdmo-preview-why-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .cdmo-preview-facility-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .cdmo-preview-facility-photo {
+    grid-column: span 3 / span 3;
+    order: 2;
+    border-bottom-width: 0;
+    border-left-width: 1px;
+    min-height: 400px;
+  }
+  .cdmo-preview-facility-body {
+    grid-column: span 9 / span 9;
+    order: 1;
+  }
+  .cdmo-preview-root .multistra-hex-icon {
+    width: 44px;
+    height: 44px;
+  }
+  .cdmo-preview-root .multistra-diagram {
+    height: 56px;
+  }
+  .cdmo-preview-root .multistra-ring {
+    max-width: 260px;
+  }
+  .cdmo-preview-root .multistra-ring-label {
+    font-size: 28px !important;
+  }
+}
+
+@container cdmo-preview (min-width: 960px) {
+  .cdmo-preview-steps {
+    flex-direction: row;
+    align-items: stretch;
+  }
+  .cdmo-preview-arrow-right {
+    display: block;
+  }
+  .cdmo-preview-arrow-down {
+    display: none;
+  }
+}
+
+@container cdmo-preview (min-width: 1120px) {
+  .cdmo-preview-root .multistra-hex-icon {
+    width: 48px;
+    height: 48px;
+  }
+  .cdmo-preview-root .multistra-diagram {
+    height: 66px;
+  }
+  .cdmo-preview-root .multistra-ring {
+    max-width: 300px;
+  }
+  .cdmo-preview-root .multistra-ring-label {
+    font-size: 32px !important;
+  }
+}

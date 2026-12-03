@@ -18,7 +18,6 @@ import {
   Mail, Send, UploadCloud, Image as ImageIcon, Award, Building2, Users, Zap, Factory, MapPin, Sparkles
 } from 'lucide-react';
 import DetailedFinancialTables from '@/components/DetailedFinancialTables';
-import ExcelDownloadButton from '@/components/ExcelDownloadButton';
 import TalentValuesInteractive from '@/components/TalentValuesInteractive';
 import CareerProcessAlternating from '@/components/CareerProcessAlternating';
 import { parseTalentData, serializeTalentData, DEFAULT_TALENT_DATA, TalentData } from '@/lib/talent';
@@ -143,6 +142,7 @@ export default function AdminDashboardPage() {
   }, []);
 
   const [currentSubPath, setCurrentSubPath] = useState<string>(initialSubPath);
+  const [activeFacilitySlideIdx, setActiveFacilitySlideIdx] = useState<number>(0);
 
   // Handle browser back/forward buttons seamlessly
   useEffect(() => {
@@ -5014,7 +5014,7 @@ export default function AdminDashboardPage() {
                                     value={rdData.heroTitle}
                                     onChange={(e) => updateRdIntro(prev => ({ ...prev, heroTitle: e.target.value }))}
                                     className="w-full bg-white/5 border border-white/10 rounded-xl outline-none p-3 text-xs md:text-sm text-white placeholder-gray-500 focus:border-brand-green focus:bg-white/[0.07] transition-all font-medium"
-                                    placeholder="다산제약은 글로벌 경쟁력을 갖춘 연구소로 거듭납니다."
+                                    placeholder="다산제약은 세계 무대에서 인정받는 연구 중심 기업으로 나아갑니다."
                                   />
                                 </div>
                                 <div className="space-y-1">
@@ -5023,7 +5023,7 @@ export default function AdminDashboardPage() {
                                     value={rdData.heroSubtitle}
                                     onChange={(e) => updateRdIntro(prev => ({ ...prev, heroSubtitle: e.target.value }))}
                                     className="w-full bg-white/5 border border-white/10 rounded-xl outline-none p-3 text-xs md:text-sm text-white placeholder-gray-500 min-h-[60px] leading-relaxed resize-y focus:border-brand-green focus:bg-white/[0.07] transition-all font-normal"
-                                    placeholder="연구개발(R&D)부터 판매까지의 전주기 인프라를 바탕으로 차별화된 제제 기술과 고부가가치 사업 성장성을 확보하고 있습니다."
+                                    placeholder="차별화된 R&D 파이프라인과 글로벌 네트워크를 기반으로 세계 시장과 함께 성장하는 연구 파트너가 되겠습니다."
                                   />
                                 </div>
                               </div>
@@ -5041,51 +5041,24 @@ export default function AdminDashboardPage() {
                                     placeholder="중앙 연구소"
                                   />
                                 </div>
-                                <div className="space-y-1">
-                                  <label className="text-[11px] font-bold text-gray-400 block">소개 본문 문단 1 (연구인력 & 종합 역량)</label>
-                                  <textarea
-                                    value={rdData.centerDesc1}
-                                    onChange={(e) => updateRdIntro(prev => ({ ...prev, centerDesc1: e.target.value }))}
-                                    className="w-full bg-white/5 border border-white/10 rounded-xl outline-none p-3 text-xs md:text-sm text-white placeholder-gray-500 min-h-[90px] leading-relaxed resize-y focus:border-brand-green focus:bg-white/[0.07] transition-all font-normal"
-                                    placeholder="다산제약의 중앙연구소는 50여명의 석·박사급 연구인력을 중심으로..."
-                                  />
-                                </div>
-                                <div className="space-y-1">
-                                  <label className="text-[11px] font-bold text-gray-400 block">소개 본문 문단 2 (설비 & 분석 인프라)</label>
-                                  <textarea
-                                    value={rdData.centerDesc2}
-                                    onChange={(e) => updateRdIntro(prev => ({ ...prev, centerDesc2: e.target.value }))}
-                                    className="w-full bg-white/5 border border-white/10 rounded-xl outline-none p-3 text-xs md:text-sm text-white placeholder-gray-500 min-h-[90px] leading-relaxed resize-y focus:border-brand-green focus:bg-white/[0.07] transition-all font-normal"
-                                    placeholder="또한 연구소 내에 30L 규모 Pilot-scale의 다목적 합성 반응 시스템과..."
-                                  />
-                                </div>
 
-                                <div className="space-y-2 pt-2 border-t border-white/10">
-                                  <label className="text-[11px] font-bold text-gray-400 block">4대 연구 역량 하이라이트 카드</label>
-                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                    {rdData.features.map((feat, fIdx) => (
-                                      <div key={fIdx} className="p-3 rounded-lg bg-black/20 border border-white/10 space-y-2">
-                                        <span className="text-[10px] font-bold text-brand-green uppercase">{feat.category}</span>
-                                        <input
-                                          type="text"
-                                          value={feat.title}
-                                          onChange={(e) => updateRdIntro(prev => {
-                                            const newFeatures = [...prev.features];
-                                            newFeatures[fIdx] = { ...newFeatures[fIdx], title: e.target.value };
-                                            return { ...prev, features: newFeatures };
-                                          })}
-                                          className="w-full bg-white/5 border border-white/10 rounded p-2 text-xs text-white outline-none focus:border-brand-green font-bold"
-                                          placeholder="카드 제목"
-                                        />
+                                <div className="space-y-2.5 pt-2 border-t border-white/10">
+                                  <label className="text-[11px] font-bold text-gray-400 block">
+                                    중앙연구소 소개 문단 (3개 문단 · **단어** 입력 시 굵게 강조)
+                                  </label>
+                                  <div className="space-y-2.5">
+                                    {(rdData.centerHighlights || []).map((line, hIdx) => (
+                                      <div key={hIdx} className="space-y-1">
+                                        <span className="text-[10px] font-bold text-brand-green block">문단 {hIdx + 1}</span>
                                         <textarea
-                                          value={feat.desc}
+                                          value={line}
                                           onChange={(e) => updateRdIntro(prev => {
-                                            const newFeatures = [...prev.features];
-                                            newFeatures[fIdx] = { ...newFeatures[fIdx], desc: e.target.value };
-                                            return { ...prev, features: newFeatures };
+                                            const nextHighlights = [...(prev.centerHighlights || [])];
+                                            nextHighlights[hIdx] = e.target.value;
+                                            return { ...prev, centerHighlights: nextHighlights };
                                           })}
-                                          className="w-full bg-white/5 border border-white/10 rounded p-2 text-xs text-white outline-none focus:border-brand-green min-h-[50px]"
-                                          placeholder="카드 설명"
+                                          className="w-full bg-white/5 border border-white/10 rounded-xl p-2.5 text-xs text-white outline-none focus:border-brand-green min-h-[64px] leading-relaxed resize-y"
+                                          placeholder={`핵심 소개 문단 ${hIdx + 1}`}
                                         />
                                       </div>
                                     ))}
@@ -5093,117 +5066,9 @@ export default function AdminDashboardPage() {
                                 </div>
                               </div>
 
-                              {/* 3. 첨단 과학의 선도 */}
+                              {/* 3. 함께 만드는 혁신 (제제연구 & 합성연구) */}
                               <div className="space-y-4 bg-white/5 p-4 rounded-xl border border-white/10">
-                                <h4 className="text-xs font-bold text-brand-green">3. 첨단 과학의 선도 섹션</h4>
-                                <div className="space-y-1">
-                                  <label className="text-[11px] font-bold text-gray-400 block">섹션 타이틀</label>
-                                  <input
-                                    type="text"
-                                    value={rdData.scienceSectionTitle}
-                                    onChange={(e) => updateRdIntro(prev => ({ ...prev, scienceSectionTitle: e.target.value }))}
-                                    className="w-full bg-white/5 border border-white/10 rounded-xl outline-none p-3 text-xs md:text-sm text-white placeholder-gray-500 focus:border-brand-green focus:bg-white/[0.07] transition-all font-medium"
-                                  />
-                                </div>
-                                <div className="space-y-1">
-                                  <label className="text-[11px] font-bold text-gray-400 block">섹션 설명문</label>
-                                  <input
-                                    type="text"
-                                    value={rdData.scienceSectionDesc}
-                                    onChange={(e) => updateRdIntro(prev => ({ ...prev, scienceSectionDesc: e.target.value }))}
-                                    className="w-full bg-white/5 border border-white/10 rounded-xl outline-none p-3 text-xs md:text-sm text-white placeholder-gray-500 focus:border-brand-green focus:bg-white/[0.07] transition-all font-normal"
-                                  />
-                                </div>
-                                <div className="space-y-2 pt-2 border-t border-white/10">
-                                  <label className="text-[11px] font-bold text-gray-400 block">3대 첨단 과학 카드</label>
-                                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                                    {rdData.scienceCards.map((card, cIdx) => (
-                                      <div key={cIdx} className="p-3 rounded-lg bg-black/20 border border-white/10 space-y-2">
-                                        <span className="text-[10px] font-bold text-brand-green">카드 {cIdx + 1}</span>
-                                        <input
-                                          type="text"
-                                          value={card.title}
-                                          onChange={(e) => updateRdIntro(prev => {
-                                            const newCards = [...prev.scienceCards];
-                                            newCards[cIdx] = { ...newCards[cIdx], title: e.target.value };
-                                            return { ...prev, scienceCards: newCards };
-                                          })}
-                                          className="w-full bg-white/5 border border-white/10 rounded p-2 text-xs text-white outline-none focus:border-brand-green font-bold"
-                                          placeholder="카드 제목"
-                                        />
-                                        <textarea
-                                          value={card.desc}
-                                          onChange={(e) => updateRdIntro(prev => {
-                                            const newCards = [...prev.scienceCards];
-                                            newCards[cIdx] = { ...newCards[cIdx], desc: e.target.value };
-                                            return { ...prev, scienceCards: newCards };
-                                          })}
-                                          className="w-full bg-white/5 border border-white/10 rounded p-2 text-xs text-white outline-none focus:border-brand-green min-h-[60px]"
-                                          placeholder="카드 설명"
-                                        />
-                                      </div>
-                                    ))}
-                                  </div>
-                                </div>
-                              </div>
-
-                              {/* 4. 인재 육성 및 연구 인프라 */}
-                              <div className="space-y-4 bg-white/5 p-4 rounded-xl border border-white/10">
-                                <h4 className="text-xs font-bold text-brand-green">4. 인재 육성 및 연구 인프라 섹션</h4>
-                                <div className="space-y-1">
-                                  <label className="text-[11px] font-bold text-gray-400 block">섹션 타이틀</label>
-                                  <input
-                                    type="text"
-                                    value={rdData.infraSectionTitle}
-                                    onChange={(e) => updateRdIntro(prev => ({ ...prev, infraSectionTitle: e.target.value }))}
-                                    className="w-full bg-white/5 border border-white/10 rounded-xl outline-none p-3 text-xs md:text-sm text-white placeholder-gray-500 focus:border-brand-green focus:bg-white/[0.07] transition-all font-medium"
-                                  />
-                                </div>
-                                <div className="space-y-1">
-                                  <label className="text-[11px] font-bold text-gray-400 block">섹션 설명문</label>
-                                  <input
-                                    type="text"
-                                    value={rdData.infraSectionDesc}
-                                    onChange={(e) => updateRdIntro(prev => ({ ...prev, infraSectionDesc: e.target.value }))}
-                                    className="w-full bg-white/5 border border-white/10 rounded-xl outline-none p-3 text-xs md:text-sm text-white placeholder-gray-500 focus:border-brand-green focus:bg-white/[0.07] transition-all font-normal"
-                                  />
-                                </div>
-                                <div className="space-y-2 pt-2 border-t border-white/10">
-                                  <label className="text-[11px] font-bold text-gray-400 block">3대 인프라 카드</label>
-                                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                                    {rdData.infraCards.map((card, cIdx) => (
-                                      <div key={cIdx} className="p-3 rounded-lg bg-black/20 border border-white/10 space-y-2">
-                                        <span className="text-[10px] font-bold text-brand-green">인프라 카드 {cIdx + 1}</span>
-                                        <input
-                                          type="text"
-                                          value={card.title}
-                                          onChange={(e) => updateRdIntro(prev => {
-                                            const newCards = [...prev.infraCards];
-                                            newCards[cIdx] = { ...newCards[cIdx], title: e.target.value };
-                                            return { ...prev, infraCards: newCards };
-                                          })}
-                                          className="w-full bg-white/5 border border-white/10 rounded p-2 text-xs text-white outline-none focus:border-brand-green font-bold"
-                                          placeholder="인프라 제목"
-                                        />
-                                        <textarea
-                                          value={card.desc}
-                                          onChange={(e) => updateRdIntro(prev => {
-                                            const newCards = [...prev.infraCards];
-                                            newCards[cIdx] = { ...newCards[cIdx], desc: e.target.value };
-                                            return { ...prev, infraCards: newCards };
-                                          })}
-                                          className="w-full bg-white/5 border border-white/10 rounded p-2 text-xs text-white outline-none focus:border-brand-green min-h-[60px]"
-                                          placeholder="인프라 설명"
-                                        />
-                                      </div>
-                                    ))}
-                                  </div>
-                                </div>
-                              </div>
-
-                              {/* 5. 함께 만드는 혁신 (제제연구 & 합성연구) */}
-                              <div className="space-y-4 bg-white/5 p-4 rounded-xl border border-white/10">
-                                <h4 className="text-xs font-bold text-brand-green">5. 함께 만드는 혁신 (연구 분야)</h4>
+                                <h4 className="text-xs font-bold text-brand-green">3. 함께 만드는 혁신 (연구 분야)</h4>
                                 <div className="space-y-1">
                                   <label className="text-[11px] font-bold text-gray-400 block">섹션 타이틀</label>
                                   <input
@@ -5239,7 +5104,7 @@ export default function AdminDashboardPage() {
                                         />
                                       </div>
                                       <div className="space-y-1">
-                                        <label className="text-[10px] text-gray-400 block">상세 기술 설명</label>
+                                        <label className="text-[10px] text-gray-400 block">상세 기술 설명 (빈 줄로 문단 구분 · **단어** 굵게 강조)</label>
                                         <textarea
                                           value={div.detailDesc}
                                           onChange={(e) => updateRdIntro(prev => {
@@ -5247,43 +5112,45 @@ export default function AdminDashboardPage() {
                                             newDivs[dIdx] = { ...newDivs[dIdx], detailDesc: e.target.value };
                                             return { ...prev, divisions: newDivs };
                                           })}
-                                          className="w-full bg-white/5 border border-white/10 rounded p-2 text-xs text-white outline-none focus:border-brand-green min-h-[70px]"
+                                          className="w-full bg-white/5 border border-white/10 rounded p-2 text-xs text-white outline-none focus:border-brand-green min-h-[110px]"
                                         />
                                       </div>
-                                      <div className="space-y-2 pt-2 border-t border-white/10">
-                                        <label className="text-[10px] font-bold text-brand-green block">세부 연구 분야 (4대 항목)</label>
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                                          {(div.subFields || []).map((sf, sfIdx) => (
-                                            <div key={sfIdx} className="p-2.5 rounded-lg bg-white/5 border border-white/10 space-y-1.5">
-                                              <input
-                                                type="text"
-                                                value={sf.title}
-                                                onChange={(e) => updateRdIntro(prev => {
-                                                  const newDivs = [...prev.divisions];
-                                                  const newSubFields = [...(newDivs[dIdx].subFields || [])];
-                                                  newSubFields[sfIdx] = { ...newSubFields[sfIdx], title: e.target.value };
-                                                  newDivs[dIdx] = { ...newDivs[dIdx], subFields: newSubFields };
-                                                  return { ...prev, divisions: newDivs };
-                                                })}
-                                                className="w-full bg-black/30 border border-white/10 rounded p-1.5 text-xs font-bold text-white outline-none focus:border-brand-green"
-                                                placeholder="세부 분야명"
-                                              />
-                                              <textarea
-                                                value={sf.desc}
-                                                onChange={(e) => updateRdIntro(prev => {
-                                                  const newDivs = [...prev.divisions];
-                                                  const newSubFields = [...(newDivs[dIdx].subFields || [])];
-                                                  newSubFields[sfIdx] = { ...newSubFields[sfIdx], desc: e.target.value };
-                                                  newDivs[dIdx] = { ...newDivs[dIdx], subFields: newSubFields };
-                                                  return { ...prev, divisions: newDivs };
-                                                })}
-                                                className="w-full bg-black/30 border border-white/10 rounded p-1.5 text-[11px] text-gray-200 outline-none focus:border-brand-green min-h-[54px]"
-                                                placeholder="세부 분야 설명"
-                                              />
-                                            </div>
-                                          ))}
+                                      {(div.subFields || []).length > 0 && (
+                                        <div className="space-y-2 pt-2 border-t border-white/10">
+                                          <label className="text-[10px] font-bold text-brand-green block">세부 연구 분야 (4대 항목)</label>
+                                          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                                            {(div.subFields || []).map((sf, sfIdx) => (
+                                              <div key={sfIdx} className="p-2.5 rounded-lg bg-white/5 border border-white/10 space-y-1.5">
+                                                <input
+                                                  type="text"
+                                                  value={sf.title}
+                                                  onChange={(e) => updateRdIntro(prev => {
+                                                    const newDivs = [...prev.divisions];
+                                                    const newSubFields = [...(newDivs[dIdx].subFields || [])];
+                                                    newSubFields[sfIdx] = { ...newSubFields[sfIdx], title: e.target.value };
+                                                    newDivs[dIdx] = { ...newDivs[dIdx], subFields: newSubFields };
+                                                    return { ...prev, divisions: newDivs };
+                                                  })}
+                                                  className="w-full bg-black/30 border border-white/10 rounded p-1.5 text-xs font-bold text-white outline-none focus:border-brand-green"
+                                                  placeholder="세부 분야명"
+                                                />
+                                                <textarea
+                                                  value={sf.desc}
+                                                  onChange={(e) => updateRdIntro(prev => {
+                                                    const newDivs = [...prev.divisions];
+                                                    const newSubFields = [...(newDivs[dIdx].subFields || [])];
+                                                    newSubFields[sfIdx] = { ...newSubFields[sfIdx], desc: e.target.value };
+                                                    newDivs[dIdx] = { ...newDivs[dIdx], subFields: newSubFields };
+                                                    return { ...prev, divisions: newDivs };
+                                                  })}
+                                                  className="w-full bg-black/30 border border-white/10 rounded p-1.5 text-[11px] text-gray-200 outline-none focus:border-brand-green min-h-[54px]"
+                                                  placeholder="세부 분야 설명"
+                                                />
+                                              </div>
+                                            ))}
+                                          </div>
                                         </div>
-                                      </div>
+                                      )}
                                     </div>
                                   ))}
                                 </div>
@@ -5322,23 +5189,9 @@ export default function AdminDashboardPage() {
                                 </button>
                               </div>
 
-                              {/* 1. 히어로 비전 */}
+                              {/* 1. 플랫폼 소개 */}
                               <div className="space-y-4 bg-white/5 p-4 rounded-xl border border-white/10">
-                                <h4 className="text-xs font-bold text-brand-green">1. 히어로 비전 (Hero Vision)</h4>
-                                <div className="space-y-1">
-                                  <label className="text-[11px] font-bold text-gray-400 block">메인 타이틀 (줄바꿈 가능)</label>
-                                  <textarea
-                                    value={actData.heroTitle}
-                                    onChange={(e) => updateActivities(prev => ({ ...prev, heroTitle: e.target.value }))}
-                                    className="w-full bg-white/5 border border-white/10 rounded-xl outline-none p-3 text-xs md:text-sm text-white placeholder-gray-500 min-h-[60px] leading-relaxed resize-y focus:border-brand-green focus:bg-white/[0.07] transition-all font-medium"
-                                    placeholder="다산제약은 차별화된 DDS(약물전달시스템) 설계를 통해..."
-                                  />
-                                </div>
-                              </div>
-
-                              {/* 2. 플랫폼 소개 */}
-                              <div className="space-y-4 bg-white/5 p-4 rounded-xl border border-white/10">
-                                <h4 className="text-xs font-bold text-brand-green">2. 플랫폼 소개 (Platform Intro)</h4>
+                                <h4 className="text-xs font-bold text-brand-green">1. 플랫폼 소개 (Platform Intro)</h4>
                                 <div className="space-y-1">
                                   <label className="text-[11px] font-bold text-gray-400 block">플랫폼 제목</label>
                                   <input
@@ -5356,82 +5209,92 @@ export default function AdminDashboardPage() {
                                     className="w-full bg-white/5 border border-white/10 rounded-xl outline-none p-3 text-xs md:text-sm text-white placeholder-gray-500 min-h-[70px] leading-relaxed resize-y focus:border-brand-green focus:bg-white/[0.07] transition-all font-normal"
                                   />
                                 </div>
+                                <div className="space-y-1">
+                                  <label className="text-[11px] font-bold text-gray-400 block">핵심 연구 항목 (줄바꿈 구분 · **강조** 지원)</label>
+                                  <textarea
+                                    value={(actData.platformBullets || []).join('\n')}
+                                    onChange={(e) => updateActivities(prev => ({ ...prev, platformBullets: e.target.value.split('\n') }))}
+                                    className="w-full bg-white/5 border border-white/10 rounded-xl outline-none p-3 text-xs md:text-sm text-white placeholder-gray-500 min-h-[90px] leading-relaxed resize-y focus:border-brand-green focus:bg-white/[0.07] transition-all font-normal"
+                                  />
+                                </div>
                               </div>
 
-                              {/* 3. 5대 핵심 기술 */}
+                              {/* 2. 연구 활동 연혁 (연구활동 리스트) */}
                               <div className="space-y-4 bg-white/5 p-4 rounded-xl border border-white/10">
-                                <h4 className="text-xs font-bold text-brand-green">3. 5대 핵심 기술 (5 Core Technologies)</h4>
-                                <div className="space-y-3">
-                                  {actData.techList.map((tech, tIdx) => (
-                                    <div key={tech.id} className="p-3.5 rounded-xl bg-black/20 border border-white/10 space-y-2.5">
-                                      <span className="text-xs font-bold text-brand-green">{tech.id}. {tech.title}</span>
-                                      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                                        <div>
-                                          <label className="text-[10px] text-gray-400 block">전체 타이틀 (상세 헤더)</label>
-                                          <input
-                                            type="text"
-                                            value={tech.title}
-                                            onChange={(e) => updateActivities(prev => {
-                                              const newTechs = [...prev.techList];
-                                              newTechs[tIdx] = { ...newTechs[tIdx], title: e.target.value };
-                                              return { ...prev, techList: newTechs };
-                                            })}
-                                            className="w-full bg-white/5 border border-white/10 rounded p-2 text-xs text-white outline-none focus:border-brand-green"
-                                          />
-                                        </div>
-                                        <div>
-                                          <label className="text-[10px] text-gray-400 block">단축 타이틀 (상단 탭)</label>
-                                          <input
-                                            type="text"
-                                            value={tech.shortTitle}
-                                            onChange={(e) => updateActivities(prev => {
-                                              const newTechs = [...prev.techList];
-                                              newTechs[tIdx] = { ...newTechs[tIdx], shortTitle: e.target.value };
-                                              return { ...prev, techList: newTechs };
-                                            })}
-                                            className="w-full bg-white/5 border border-white/10 rounded p-2 text-xs text-white outline-none focus:border-brand-green"
-                                          />
-                                        </div>
-                                        <div>
-                                          <label className="text-[10px] text-gray-400 block">영문 서브타이틀</label>
-                                          <input
-                                            type="text"
-                                            value={tech.subTitle}
-                                            onChange={(e) => updateActivities(prev => {
-                                              const newTechs = [...prev.techList];
-                                              newTechs[tIdx] = { ...newTechs[tIdx], subTitle: e.target.value };
-                                              return { ...prev, techList: newTechs };
-                                            })}
-                                            className="w-full bg-white/5 border border-white/10 rounded p-2 text-xs text-white outline-none focus:border-brand-green"
-                                          />
-                                        </div>
-                                      </div>
-                                      <div className="space-y-1">
-                                        <label className="text-[10px] text-gray-400 block">기술 상세 설명</label>
-                                        <textarea
-                                          value={tech.desc}
-                                          onChange={(e) => updateActivities(prev => {
-                                            const newTechs = [...prev.techList];
-                                            newTechs[tIdx] = { ...newTechs[tIdx], desc: e.target.value };
-                                            return { ...prev, techList: newTechs };
-                                          })}
-                                          className="w-full bg-white/5 border border-white/10 rounded p-2 text-xs text-white outline-none focus:border-brand-green min-h-[60px]"
-                                        />
-                                      </div>
-                                      <div className="space-y-1">
-                                        <label className="text-[10px] text-gray-400 block">해시태그 (쉼표로 구분)</label>
+                                <h4 className="text-xs font-bold text-brand-green">2. 연구 활동 연혁 (연구활동 리스트)</h4>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                  <div className="space-y-1">
+                                    <label className="text-[11px] font-bold text-gray-400 block">연혁 섹션 제목</label>
+                                    <input
+                                      type="text"
+                                      value={actData.historyTitle}
+                                      onChange={(e) => updateActivities(prev => ({ ...prev, historyTitle: e.target.value }))}
+                                      className="w-full bg-white/5 border border-white/10 rounded-xl outline-none p-2.5 text-xs text-white focus:border-brand-green"
+                                      placeholder="연구 활동 연혁"
+                                    />
+                                  </div>
+                                  <div className="space-y-1">
+                                    <label className="text-[11px] font-bold text-gray-400 block">연혁 소개 문구</label>
+                                    <input
+                                      type="text"
+                                      value={actData.historySubtitle}
+                                      onChange={(e) => updateActivities(prev => ({ ...prev, historySubtitle: e.target.value }))}
+                                      className="w-full bg-white/5 border border-white/10 rounded-xl outline-none p-2.5 text-xs text-white focus:border-brand-green"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div className="space-y-3 pt-2 border-t border-white/10">
+                                  {(actData.historyEras || []).map((era, eIdx) => (
+                                    <div key={eIdx} className="p-3.5 rounded-xl bg-black/20 border border-white/10 space-y-3">
+                                      <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-white/10">
+                                        <span className="text-xs font-bold text-brand-green">시대 구분 {eIdx + 1}</span>
                                         <input
                                           type="text"
-                                          value={(tech.tags || []).join(', ')}
+                                          value={era.eraTitle}
                                           onChange={(e) => updateActivities(prev => {
-                                            const newTechs = [...prev.techList];
-                                            const nextTags = e.target.value.split(',').map(s => s.trim()).filter(Boolean);
-                                            newTechs[tIdx] = { ...newTechs[tIdx], tags: nextTags };
-                                            return { ...prev, techList: newTechs };
+                                            const nextEras = [...prev.historyEras];
+                                            nextEras[eIdx] = { ...nextEras[eIdx], eraTitle: e.target.value };
+                                            return { ...prev, historyEras: nextEras };
                                           })}
-                                          className="w-full bg-white/5 border border-white/10 rounded p-2 text-xs text-white outline-none focus:border-brand-green"
-                                          placeholder="#다층코팅, #제어방출, #복합제"
+                                          className="bg-white/5 border border-white/10 rounded px-2.5 py-1 text-xs font-bold text-white outline-none focus:border-brand-green w-40"
                                         />
+                                      </div>
+
+                                      <div className="space-y-2.5">
+                                        {era.events.map((ev, evIdx) => (
+                                          <div key={evIdx} className="grid grid-cols-1 md:grid-cols-12 gap-2 items-start">
+                                            <div className="md:col-span-2">
+                                              <input
+                                                type="text"
+                                                value={ev.year}
+                                                onChange={(e) => updateActivities(prev => {
+                                                  const nextEras = [...prev.historyEras];
+                                                  const nextEvents = [...nextEras[eIdx].events];
+                                                  nextEvents[evIdx] = { ...nextEvents[evIdx], year: e.target.value };
+                                                  nextEras[eIdx] = { ...nextEras[eIdx], events: nextEvents };
+                                                  return { ...prev, historyEras: nextEras };
+                                                })}
+                                                className="w-full bg-white/5 border border-white/10 rounded p-2 text-xs font-bold text-brand-green outline-none focus:border-brand-green"
+                                                placeholder="연도"
+                                              />
+                                            </div>
+                                            <div className="md:col-span-10">
+                                              <textarea
+                                                value={(ev.details || []).join('\n')}
+                                                onChange={(e) => updateActivities(prev => {
+                                                  const nextEras = [...prev.historyEras];
+                                                  const nextEvents = [...nextEras[eIdx].events];
+                                                  nextEvents[evIdx] = { ...nextEvents[evIdx], details: e.target.value.split('\n') };
+                                                  nextEras[eIdx] = { ...nextEras[eIdx], events: nextEvents };
+                                                  return { ...prev, historyEras: nextEras };
+                                                })}
+                                                className="w-full bg-black/30 border border-white/10 rounded p-2 text-[11px] text-gray-200 outline-none focus:border-brand-green min-h-[58px] resize-y"
+                                                placeholder="연구활동 항목 (줄바꿈 구분)"
+                                              />
+                                            </div>
+                                          </div>
+                                        ))}
                                       </div>
                                     </div>
                                   ))}
@@ -5609,22 +5472,52 @@ export default function AdminDashboardPage() {
                                     CDMO 솔루션 콘텐츠 설정
                                   </h3>
                                   <p className="text-[11px] text-gray-400 mt-0.5">
-                                    사용자 페이지 CDMO 헤더, 5대 프로세스, What We Develop & WHY DASAN 영역을 실시간 편집합니다.
+                                    사용자 페이지 순서 그대로 글로벌 확장, CDMO 헤더, 5대 프로세스, What We Develop(Multi-Stra™), WHY DASAN, Manufacturing Facility 전 영역을 실시간 편집합니다.
                                   </p>
                                 </div>
                                 <button
                                   type="button"
                                   onClick={() => setStaticContent(serializeBusinessCdmoData(DEFAULT_BUSINESS_CDMO_DATA))}
-                                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-gray-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition-colors cursor-pointer"
+                                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-gray-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition-colors cursor-pointer shrink-0"
                                 >
                                   <RotateCcw size={12} />
                                   기본값 복원
                                 </button>
                               </div>
+
+                              {/* Section 0: 전략적 글로벌 확장 (세계지도 섹션) */}
+                              <div className="bg-white/5 p-4 rounded-xl border border-white/10 space-y-3">
+                                <span className="text-xs font-bold text-brand-green uppercase tracking-wider block">
+                                  1. 전략적 글로벌 확장 영역 (세계지도 상단)
+                                </span>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                  <div className="space-y-1">
+                                    <label className="text-[11px] font-bold text-gray-400 block">섹션 제목</label>
+                                    <input
+                                      type="text"
+                                      value={cdmoData.globalTitle}
+                                      onChange={(e) => updateCdmo(prev => ({ ...prev, globalTitle: e.target.value }))}
+                                      className="w-full bg-white/5 border border-white/10 rounded-xl outline-none p-2.5 text-xs md:text-sm text-white placeholder-gray-500 focus:border-brand-green focus:bg-white/[0.07] transition-all"
+                                      placeholder="전략적 글로벌 확장"
+                                    />
+                                  </div>
+                                  <div className="space-y-1">
+                                    <label className="text-[11px] font-bold text-gray-400 block">부제목 (설명 문구)</label>
+                                    <input
+                                      type="text"
+                                      value={cdmoData.globalDesc}
+                                      onChange={(e) => updateCdmo(prev => ({ ...prev, globalDesc: e.target.value }))}
+                                      className="w-full bg-white/5 border border-white/10 rounded-xl outline-none p-2.5 text-xs md:text-sm text-white placeholder-gray-500 focus:border-brand-green focus:bg-white/[0.07] transition-all"
+                                      placeholder="국가별 규제 및 시장 특성을 반영한 맞춤형 글로벌 진출 전략"
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+
                               {/* Section 1: Main Title & Descriptions */}
                               <div className="bg-white/5 p-4 rounded-xl border border-white/10 space-y-4">
                                 <span className="text-xs font-bold text-brand-green uppercase tracking-wider block">
-                                  CDMO 솔루션 상단 헤더 영역
+                                  2. CDMO 솔루션 상단 헤더 영역
                                 </span>
                                 <div className="space-y-1">
                                   <label className="text-[11px] font-bold text-gray-400 block">메인 타이틀 (Main Title)</label>
@@ -5659,7 +5552,7 @@ export default function AdminDashboardPage() {
                               {/* Section 2: CDMO Process Title */}
                               <div className="bg-white/5 p-4 rounded-xl border border-white/10 space-y-4">
                                 <span className="text-xs font-bold text-brand-green uppercase tracking-wider block">
-                                  프로세스 섹션 타이틀
+                                  3. 프로세스 섹션 타이틀
                                 </span>
                                 <div className="space-y-1">
                                   <label className="text-[11px] font-bold text-gray-400 block">프로세스 영역 제목</label>
@@ -5712,10 +5605,10 @@ export default function AdminDashboardPage() {
                                 ))}
                               </div>
 
-                              {/* Section 4: What We Develop 영역 */}
+                              {/* Section 4: What We Develop & CORE Technology : Multi-Stra™ 영역 */}
                               <div className="bg-white/5 p-4 rounded-xl border border-white/10 space-y-4">
                                 <span className="text-xs font-bold text-brand-green uppercase tracking-wider block">
-                                  What We Develop 섹션 설정 (육각 다이어그램 & 4대 개발 품목군)
+                                  4. What We Develop & CORE Technology : Multi-Stra™ 설정
                                 </span>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                   <div className="space-y-1">
@@ -5735,89 +5628,130 @@ export default function AdminDashboardPage() {
                                       value={cdmoData.whatWeDevelopDesc}
                                       onChange={(e) => updateCdmo(prev => ({ ...prev, whatWeDevelopDesc: e.target.value }))}
                                       className="w-full bg-white/5 border border-white/10 rounded-xl outline-none p-2.5 text-xs text-white focus:border-brand-green"
-                                      placeholder="다양한 의약품 개발 및 생산 경험을 바탕으로 고객의 제품 특성에 맞는 CDMO 솔루션을 제공합니다."
+                                      placeholder="다양한 유동층 과립 설비와 풍부한 생산 경험을 바탕으로 고객의 제품 특성에 맞는 최적의 CDMO 솔루션을 제공합니다."
                                     />
                                   </div>
                                 </div>
 
-                                <div className="space-y-3 pt-3 border-t border-white/10">
-                                  <span className="text-xs font-bold text-gray-300 block">4대 개발 품목군 및 탭 상세 (01 ~ 04)</span>
-                                  {(cdmoData.tabs || []).map((tab, tIdx) => (
-                                    <div key={tab.id || tIdx} className="p-3.5 rounded-xl bg-black/20 border border-white/10 space-y-3">
-                                      <div className="flex items-center justify-between pb-2 border-b border-white/5">
+                                <div className="space-y-1 pt-2 border-t border-white/10">
+                                  <label className="text-[11px] font-bold text-gray-400 block">CORE Technology 헤드라인</label>
+                                  <input
+                                    type="text"
+                                    value={cdmoData.coreTechHeadline}
+                                    onChange={(e) => updateCdmo(prev => ({ ...prev, coreTechHeadline: e.target.value }))}
+                                    className="w-full bg-white/5 border border-white/10 rounded-xl outline-none p-2.5 text-xs text-white focus:border-brand-green"
+                                    placeholder="CORE Technology : Multi-Stra™ (Multi-Structure of Layer technology)"
+                                  />
+                                </div>
+
+                                <div className="space-y-3 pt-2 border-t border-white/10">
+                                  <span className="text-xs font-bold text-gray-300 block">상단 4개 Multi-Stra® 기술 카드 (1 ~ 4번)</span>
+                                  {(cdmoData.multiStraBlocks || []).map((block, bIdx) => (
+                                    <div key={block.id || bIdx} className="p-3.5 rounded-xl bg-black/20 border border-white/10 space-y-2.5">
+                                      <div className="flex items-center justify-between pb-1.5 border-b border-white/5">
                                         <span className="text-xs font-bold text-brand-green">
-                                          {tab.num || `0${tIdx + 1}`}. {tab.sectionTitle}
+                                          카드 {block.num || bIdx + 1}: {block.title}
                                         </span>
                                         <span className="text-[10px] text-gray-400">
-                                          육각형 다이어그램 및 탭 우측 상세 패널 연동
+                                          연동 그룹: {block.cardKey}
                                         </span>
                                       </div>
+                                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                                        <div className="space-y-1">
+                                          <label className="text-[10px] font-bold text-gray-400 block">카드 제목</label>
+                                          <input
+                                            type="text"
+                                            value={block.title}
+                                            onChange={(e) => updateCdmo(prev => {
+                                              const nextBlocks = [...prev.multiStraBlocks];
+                                              nextBlocks[bIdx] = { ...nextBlocks[bIdx], title: e.target.value };
+                                              return { ...prev, multiStraBlocks: nextBlocks };
+                                            })}
+                                            className="w-full bg-white/5 border border-white/10 rounded p-2 text-xs text-white outline-none focus:border-brand-green"
+                                          />
+                                        </div>
+                                        <div className="space-y-1">
+                                          <label className="text-[10px] font-bold text-gray-400 block">부제목</label>
+                                          <input
+                                            type="text"
+                                            value={block.subtitle}
+                                            onChange={(e) => updateCdmo(prev => {
+                                              const nextBlocks = [...prev.multiStraBlocks];
+                                              nextBlocks[bIdx] = { ...nextBlocks[bIdx], subtitle: e.target.value };
+                                              return { ...prev, multiStraBlocks: nextBlocks };
+                                            })}
+                                            className="w-full bg-white/5 border border-white/10 rounded p-2 text-xs text-white outline-none focus:border-brand-green"
+                                          />
+                                        </div>
+                                      </div>
                                       <div className="space-y-1">
-                                        <label className="text-[10px] font-bold text-gray-400 block">탭 및 다이어그램 제목 (Section Title)</label>
-                                        <input
-                                          type="text"
-                                          value={tab.sectionTitle}
+                                        <label className="text-[10px] font-bold text-gray-400 block">설명 불릿 (줄바꿈으로 구분)</label>
+                                        <textarea
+                                          value={(block.bullets || []).join('\n')}
                                           onChange={(e) => updateCdmo(prev => {
-                                            const nextTabs = [...prev.tabs];
-                                            nextTabs[tIdx] = { ...nextTabs[tIdx], sectionTitle: e.target.value };
-                                            return { ...prev, tabs: nextTabs };
+                                            const nextBlocks = [...prev.multiStraBlocks];
+                                            nextBlocks[bIdx] = { ...nextBlocks[bIdx], bullets: e.target.value.split('\n') };
+                                            return { ...prev, multiStraBlocks: nextBlocks };
                                           })}
-                                          className="w-full bg-white/5 border border-white/10 rounded p-2 text-xs text-white outline-none focus:border-brand-green"
+                                          className="w-full bg-black/30 border border-white/10 rounded p-2 text-[11px] text-gray-200 outline-none focus:border-brand-green min-h-[72px] resize-y"
                                         />
                                       </div>
-                                      <div className="space-y-2 pt-1">
-                                        <label className="text-[10px] font-bold text-gray-400 block">하위 세부 품목 그룹 ({tab.groups?.length || 0}개)</label>
-                                        {(tab.groups || []).map((grp, gIdx) => (
-                                          <div key={gIdx} className="p-2.5 rounded bg-white/5 border border-white/10 space-y-1.5">
-                                            <div className="space-y-1">
-                                              <label className="text-[9px] text-gray-400 block">하위 분류 제목 (Subtitle)</label>
-                                              <input
-                                                type="text"
-                                                value={grp.subtitle}
-                                                onChange={(e) => updateCdmo(prev => {
-                                                  const nextTabs = [...prev.tabs];
-                                                  const nextGroups = [...(nextTabs[tIdx].groups || [])];
-                                                  nextGroups[gIdx] = { ...nextGroups[gIdx], subtitle: e.target.value };
-                                                  nextTabs[tIdx] = { ...nextTabs[tIdx], groups: nextGroups };
-                                                  return { ...prev, tabs: nextTabs };
-                                                })}
-                                                className="w-full bg-black/30 border border-white/10 rounded p-1.5 text-xs font-bold text-white outline-none focus:border-brand-green"
-                                                placeholder="예: 핵심공정 ODM품목"
-                                              />
-                                            </div>
-                                            <div className="space-y-1">
-                                              <label className="text-[9px] text-gray-400 block">품목 리스트 (쉼표로 구분)</label>
-                                              <textarea
-                                                value={(grp.items || []).join(', ')}
-                                                onChange={(e) => updateCdmo(prev => {
-                                                  const nextTabs = [...prev.tabs];
-                                                  const nextGroups = [...(nextTabs[tIdx].groups || [])];
-                                                  nextGroups[gIdx] = { ...nextGroups[gIdx], items: [e.target.value] };
-                                                  nextTabs[tIdx] = { ...nextTabs[tIdx], groups: nextGroups };
-                                                  return { ...prev, tabs: nextTabs };
-                                                })}
-                                                className="w-full bg-black/30 border border-white/10 rounded p-1.5 text-[11px] text-gray-200 outline-none focus:border-brand-green min-h-[44px]"
-                                                placeholder="품목 리스트 (쉼표로 구분)"
-                                              />
-                                            </div>
-                                            <div className="space-y-1">
-                                              <label className="text-[9px] text-gray-400 block">하단 참고 문구 (Note, 선택사항)</label>
-                                              <input
-                                                type="text"
-                                                value={grp.note || ''}
-                                                onChange={(e) => updateCdmo(prev => {
-                                                  const nextTabs = [...prev.tabs];
-                                                  const nextGroups = [...(nextTabs[tIdx].groups || [])];
-                                                  nextGroups[gIdx] = { ...nextGroups[gIdx], note: e.target.value };
-                                                  nextTabs[tIdx] = { ...nextTabs[tIdx], groups: nextGroups };
-                                                  return { ...prev, tabs: nextTabs };
-                                                })}
-                                                className="w-full bg-black/30 border border-white/10 rounded p-1.5 text-[11px] text-gray-300 outline-none focus:border-brand-green"
-                                                placeholder="예: *공동개발 품목이며 다산에서 핵심기술 진행"
-                                              />
-                                            </div>
-                                          </div>
-                                        ))}
+                                    </div>
+                                  ))}
+                                </div>
+
+                                <div className="space-y-3 pt-3 border-t border-white/10">
+                                  <div className="space-y-1">
+                                    <label className="text-[11px] font-bold text-gray-400 block">하단 적용 제형 제목</label>
+                                    <input
+                                      type="text"
+                                      value={cdmoData.applicationHeadline}
+                                      onChange={(e) => updateCdmo(prev => ({ ...prev, applicationHeadline: e.target.value }))}
+                                      className="w-full bg-white/5 border border-white/10 rounded-xl outline-none p-2.5 text-xs text-white focus:border-brand-green"
+                                      placeholder="Application in pharmaceutical formulation"
+                                    />
+                                  </div>
+                                  <span className="text-xs font-bold text-gray-300 block">하단 3개 적용 제형 카드 (CoMor / MTab / Ensolity)</span>
+                                  {(cdmoData.applicationCards || []).map((appCard, aIdx) => (
+                                    <div key={aIdx} className="p-3.5 rounded-xl bg-black/20 border border-white/10 space-y-2.5">
+                                      <div className="space-y-1">
+                                        <label className="text-[10px] font-bold text-gray-400 block">카드 제목</label>
+                                        <input
+                                          type="text"
+                                          value={appCard.title}
+                                          onChange={(e) => updateCdmo(prev => {
+                                            const nextCards = [...prev.applicationCards];
+                                            nextCards[aIdx] = { ...nextCards[aIdx], title: e.target.value };
+                                            return { ...prev, applicationCards: nextCards };
+                                          })}
+                                          className="w-full bg-white/5 border border-white/10 rounded p-2 text-xs font-bold text-white outline-none focus:border-brand-green"
+                                        />
+                                      </div>
+                                      <div className="space-y-1">
+                                        <label className="text-[10px] font-bold text-gray-400 block">
+                                          품목 리스트 (줄바꿈 구분 · 우측 제형 표시는 &quot;|&quot; 로 구분, 예: · Clopidogrel | Tab.)
+                                        </label>
+                                        <textarea
+                                          value={(appCard.items || [])
+                                            .map(it => (it.form ? `${it.name} | ${it.form}` : it.name))
+                                            .join('\n')}
+                                          onChange={(e) => updateCdmo(prev => {
+                                            const nextCards = [...prev.applicationCards];
+                                            const parsedItems = e.target.value.split('\n').map(rawLine => {
+                                              const pipeIdx = rawLine.lastIndexOf('|');
+                                              if (pipeIdx !== -1) {
+                                                return {
+                                                  name: rawLine.slice(0, pipeIdx).trimEnd(),
+                                                  form: rawLine.slice(pipeIdx + 1).trim(),
+                                                };
+                                              }
+                                              return { name: rawLine };
+                                            });
+                                            nextCards[aIdx] = { ...nextCards[aIdx], items: parsedItems };
+                                            return { ...prev, applicationCards: nextCards };
+                                          })}
+                                          className="w-full bg-black/30 border border-white/10 rounded p-2 text-[11px] text-gray-200 outline-none focus:border-brand-green min-h-[115px] resize-y"
+                                        />
                                       </div>
                                     </div>
                                   ))}
@@ -5828,7 +5762,7 @@ export default function AdminDashboardPage() {
                               <div className="bg-white/5 p-4 rounded-xl border border-white/10 space-y-4">
                                 <div className="flex items-center justify-between">
                                   <span className="text-xs font-bold text-brand-green uppercase tracking-wider block">
-                                    WHY DASAN 섹션 설정 (핵심 역량 4대 카드 & 영업 문의)
+                                    5. WHY DASAN 섹션 설정 (핵심 역량 4대 카드 & 영업 문의)
                                   </span>
                                   <span className="text-[10px] text-gray-400">
                                     미리보기 하단 4개 카드 및 문의 버튼에 실시간 반영
@@ -5944,6 +5878,159 @@ export default function AdminDashboardPage() {
                                     </div>
                                   ))}
                                 </div>
+                              </div>
+
+                              {/* Section 6: Manufacturing Facility 영역 (7개 슬라이드) */}
+                              <div className="bg-white/5 p-4 rounded-xl border border-white/10 space-y-4">
+                                <div className="flex items-center justify-between gap-2 flex-wrap">
+                                  <span className="text-xs font-bold text-brand-green uppercase tracking-wider block">
+                                    6. Manufacturing Facility 영역 (설비 안내 7개 페이지)
+                                  </span>
+                                  <span className="text-[10px] text-gray-400">
+                                    페이지 탭(1~7)을 선택해 각 설비 스펙을 편집합니다.
+                                  </span>
+                                </div>
+
+                                <div className="space-y-1">
+                                  <label className="text-[11px] font-bold text-gray-400 block">섹션 제목</label>
+                                  <input
+                                    type="text"
+                                    value={cdmoData.facility.sectionTitle}
+                                    onChange={(e) => updateCdmo(prev => ({ ...prev, facility: { ...prev.facility, sectionTitle: e.target.value } }))}
+                                    className="w-full bg-white/5 border border-white/10 rounded-xl outline-none p-2.5 text-xs text-white focus:border-brand-green"
+                                    placeholder="Manufacturing Facility"
+                                  />
+                                </div>
+
+                                {/* Slide Selector Pills (1 ~ 7) */}
+                                <div className="flex flex-wrap gap-1.5 pt-1">
+                                  {(cdmoData.facility.slides || []).map((sl, sIdx) => {
+                                    const isSelected = activeFacilitySlideIdx === sIdx;
+                                    return (
+                                      <button
+                                        key={sl.id || sIdx}
+                                        type="button"
+                                        onClick={() => setActiveFacilitySlideIdx(sIdx)}
+                                        className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all cursor-pointer border ${
+                                          isSelected
+                                            ? 'bg-brand-green text-gray-950 border-brand-green shadow-sm'
+                                            : 'bg-white/5 text-gray-300 border-white/10 hover:bg-white/10 hover:text-white'
+                                        }`}
+                                      >
+                                        {sIdx + 1}P · {sl.tableHeader.slice(0, 16)}{sl.tableHeader.length > 16 ? '…' : ''}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+
+                                {(() => {
+                                  const slides = cdmoData.facility.slides || [];
+                                  const safeSlideIdx = activeFacilitySlideIdx < slides.length ? activeFacilitySlideIdx : 0;
+                                  const activeSlide = slides[safeSlideIdx];
+                                  if (!activeSlide) return null;
+
+                                  const updateSlide = (updater: (slide: typeof activeSlide) => typeof activeSlide) => {
+                                    updateCdmo(prev => {
+                                      const nextSlides = [...prev.facility.slides];
+                                      nextSlides[safeSlideIdx] = updater(nextSlides[safeSlideIdx]);
+                                      return { ...prev, facility: { ...prev.facility, slides: nextSlides } };
+                                    });
+                                  };
+
+                                  return (
+                                    <div className="p-3.5 rounded-xl bg-black/25 border border-white/10 space-y-3.5">
+                                      <div className="flex items-center justify-between pb-2 border-b border-white/10">
+                                        <span className="text-xs font-bold text-brand-green">
+                                          페이지 {safeSlideIdx + 1} / {slides.length}
+                                        </span>
+                                        <span className="text-[10px] text-gray-400">
+                                          {activeSlide.columns.length}열 스펙 테이블
+                                        </span>
+                                      </div>
+
+                                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                        <div className="space-y-1 md:col-span-2">
+                                          <label className="text-[10px] font-bold text-gray-400 block">설비 제목 (Title)</label>
+                                          <input
+                                            type="text"
+                                            value={activeSlide.title}
+                                            onChange={(e) => updateSlide(s => ({ ...s, title: e.target.value }))}
+                                            className="w-full bg-white/5 border border-white/10 rounded-lg outline-none p-2 text-xs text-white focus:border-brand-green"
+                                          />
+                                        </div>
+                                        <div className="space-y-1">
+                                          <label className="text-[10px] font-bold text-gray-400 block">설비 부제 (Subtitle)</label>
+                                          <input
+                                            type="text"
+                                            value={activeSlide.subtitle}
+                                            onChange={(e) => updateSlide(s => ({ ...s, subtitle: e.target.value }))}
+                                            className="w-full bg-white/5 border border-white/10 rounded-lg outline-none p-2 text-xs text-white focus:border-brand-green"
+                                          />
+                                        </div>
+                                        <div className="space-y-1">
+                                          <label className="text-[10px] font-bold text-gray-400 block">테이블 상단 헤더 (Table Header)</label>
+                                          <input
+                                            type="text"
+                                            value={activeSlide.tableHeader}
+                                            onChange={(e) => updateSlide(s => ({ ...s, tableHeader: e.target.value }))}
+                                            className="w-full bg-white/5 border border-white/10 rounded-lg outline-none p-2 text-xs text-white focus:border-brand-green"
+                                          />
+                                        </div>
+                                      </div>
+
+                                      {/* 4 Row Labels */}
+                                      <div className="space-y-1.5 pt-2 border-t border-white/10">
+                                        <span className="text-[10px] font-bold text-gray-400 block">좌측 행 라벨 (4행 · 줄바꿈 가능)</span>
+                                        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                                          {activeSlide.rowLabels.map((rl, rIdx) => (
+                                            <textarea
+                                              key={rIdx}
+                                              rows={2}
+                                              value={rl}
+                                              onChange={(e) => updateSlide(s => {
+                                                const nextLabels: [string, string, string, string] = [...s.rowLabels] as [string, string, string, string];
+                                                nextLabels[rIdx] = e.target.value;
+                                                return { ...s, rowLabels: nextLabels };
+                                              })}
+                                              className="w-full bg-white/5 border border-white/10 rounded p-1.5 text-[11px] font-bold text-white outline-none focus:border-brand-green resize-none"
+                                            />
+                                          ))}
+                                        </div>
+                                      </div>
+
+                                      {/* Columns */}
+                                      <div className="space-y-2 pt-2 border-t border-white/10">
+                                        <span className="text-[10px] font-bold text-gray-400 block">설비 컬럼 데이터 ({activeSlide.columns.length}열)</span>
+                                        {activeSlide.columns.map((col, cIdx) => (
+                                          <div key={col.id || cIdx} className="p-2.5 rounded-lg bg-white/[0.03] border border-white/10 space-y-1.5">
+                                            <span className="text-[10px] font-bold text-brand-green block">컬럼 {cIdx + 1}</span>
+                                            <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                                              {activeSlide.rowLabels.map((rl, rIdx) => (
+                                                <div key={rIdx} className="space-y-0.5">
+                                                  <label className="text-[9px] text-gray-400 block truncate">{rl.replace(/\n/g, ' ')}</label>
+                                                  <textarea
+                                                    rows={2}
+                                                    value={col.values[rIdx] || ''}
+                                                    onChange={(e) => updateSlide(s => {
+                                                      const nextCols = [...s.columns];
+                                                      const nextVals: [string, string, string, string] = [...nextCols[cIdx].values] as [string, string, string, string];
+                                                      nextVals[rIdx] = e.target.value;
+                                                      nextCols[cIdx] = { ...nextCols[cIdx], values: nextVals };
+                                                      return { ...s, columns: nextCols };
+                                                    })}
+                                                    className={`w-full bg-white/5 border border-white/10 rounded p-1.5 text-[11px] outline-none focus:border-brand-green resize-none ${
+                                                      rIdx === 1 ? 'font-bold text-brand-green' : 'text-white'
+                                                    }`}
+                                                  />
+                                                </div>
+                                              ))}
+                                            </div>
+                                          </div>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  );
+                                })()}
                               </div>
                             </div>
                           );
@@ -8135,44 +8222,46 @@ export default function AdminDashboardPage() {
 
                               return (
                                 <div className="space-y-6">
-                                  <div className="flex items-center justify-between flex-wrap gap-4 pb-2 border-b border-gray-100">
-                                    <div className="flex items-center space-x-2 sm:space-x-3 text-brand-green">
-                                      <LineChart size={22} className="flex-shrink-0" />
-                                      <h4 className="text-xs sm:text-base md:text-lg font-bold whitespace-nowrap tracking-tight leading-tight">{title}</h4>
+                                  <div className="w-full max-w-[750px] mx-auto space-y-6">
+                                    <div className="flex items-center justify-between flex-wrap gap-4 pb-2 border-b border-gray-100">
+                                      <div className="flex items-center space-x-2 sm:space-x-3 text-brand-green">
+                                        <LineChart size={22} className="flex-shrink-0" />
+                                        <h4 className="text-xs sm:text-base md:text-lg font-bold whitespace-nowrap tracking-tight leading-tight">{title}</h4>
+                                      </div>
+                                      <div className="flex items-center gap-2">
+                                        <span className="text-[10px] font-semibold text-brand-green bg-brand-green/10 px-2.5 py-0.5 rounded-full">
+                                          실시간 미리보기
+                                        </span>
+                                        {dartUrl && (
+                                          <a
+                                            href={dartUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-lg text-xs font-bold transition-colors border border-blue-200"
+                                          >
+                                            <Globe size={14} />
+                                            <span>DART 공시 새 창 열기</span>
+                                          </a>
+                                        )}
+                                      </div>
                                     </div>
-                                    <div className="flex items-center gap-2">
-                                      <span className="text-[10px] font-semibold text-brand-green bg-brand-green/10 px-2.5 py-0.5 rounded-full">
-                                        실시간 미리보기
-                                      </span>
-                                      {dartUrl && (
-                                        <a
-                                          href={dartUrl}
-                                          target="_blank"
-                                          rel="noopener noreferrer"
-                                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-lg text-xs font-bold transition-colors border border-blue-200"
-                                        >
-                                          <Globe size={14} />
-                                          <span>DART 공시 새 창 열기</span>
-                                        </a>
-                                      )}
-                                    </div>
-                                  </div>
 
-                                  <div className="space-y-3">
-                                    <p className="text-gray-600 text-[13px] sm:text-sm tracking-tight leading-[1.8] break-keep whitespace-pre-line mt-1">
-                                      {desc.replace(/\.\s+/g, '.\n')}
-                                    </p>
+                                    <div className="space-y-3">
+                                      <p className="text-gray-600 text-[13px] sm:text-sm tracking-tight leading-[1.8] break-keep whitespace-pre-line mt-1">
+                                        {desc.replace(/\.\s+/g, '.\n')}
+                                      </p>
+                                    </div>
                                   </div>
 
                                   <div className="w-full py-2 bg-white">
                                     <div className="w-full overflow-x-auto [scrollbar-width:thin] pb-3">
-                                      <div className="min-w-[650px] max-w-[715px] h-[745px] mx-auto border border-gray-200 rounded-2xl overflow-hidden shadow-[0_4px_20px_rgba(0,0,0,0.04)] bg-white">
+                                      <div className="min-w-[750px] max-w-[750px] h-[800px] mx-auto border border-gray-200 rounded-2xl overflow-hidden shadow-[0_4px_20px_rgba(0,0,0,0.04)] bg-white">
                                         <iframe
                                           src={dartUrl}
                                           name="IR"
-                                          scrolling="yes"
+                                          scrolling="no"
                                           frameBorder="0"
-                                          className="w-full h-full"
+                                          className="w-full h-full border-0 overflow-hidden"
                                           allowFullScreen
                                         />
                                       </div>
@@ -8275,15 +8364,6 @@ export default function AdminDashboardPage() {
                                       <span className="text-[10px] font-semibold text-brand-green bg-brand-green/10 px-2.5 py-0.5 rounded-full">
                                         실시간 미리보기
                                       </span>
-                                      <ExcelDownloadButton
-                                        financialHeaders={financialHeaders}
-                                        salesRow={salesRow}
-                                        profitRow={profitRow}
-                                        consolidatedBS={consolidatedBS}
-                                        separateBS={separateBS}
-                                        consolidatedIS={consolidatedIS}
-                                        separateIS={separateIS}
-                                      />
                                     </div>
                                   </div>
 
@@ -8364,8 +8444,8 @@ export default function AdminDashboardPage() {
                              currentSubPath === 'business/cdmo/advantages' || 
                              currentSubPath === 'business/cdmo/logistics') ? (
                           /* 20. Business CDMO */
-                          <div className="bg-white p-6 sm:p-10 rounded-2xl text-gray-800 space-y-6 shadow-sm border border-gray-150 text-left overflow-hidden">
-                            <CdmoContent dbContent={staticContent} isPreview={true} />
+                          <div className="cdmo-preview-root bg-white p-5 sm:p-8 rounded-2xl text-gray-800 space-y-6 shadow-sm border border-gray-150 text-left overflow-hidden">
+                            <CdmoContent dbContent={staticContent} isPreview={true} activeFacilitySlide={activeFacilitySlideIdx} />
                           </div>
                         ) : currentSubPath === 'contact/careers/talent' ? (
                           /* 21. Careers: Talent */

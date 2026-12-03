@@ -11,6 +11,8 @@ interface CdmoTextRevealProps {
   duration?: number;
   /** When true, stays hidden at scrollY === 0 (above the fold) until the user scrolls down */
   requireScroll?: boolean;
+  /** When true (e.g. admin live preview), render immediately without window scroll gating */
+  immediate?: boolean;
 }
 
 export default function CdmoTextReveal({
@@ -20,11 +22,16 @@ export default function CdmoTextReveal({
   y = 36,
   duration = 0.85,
   requireScroll = false,
+  immediate = false,
 }: CdmoTextRevealProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(immediate);
 
   useEffect(() => {
+    if (immediate) {
+      setVisible(true);
+      return;
+    }
     const check = () => {
       const el = ref.current;
       if (!el) return;
@@ -49,7 +56,11 @@ export default function CdmoTextReveal({
       window.removeEventListener('scroll', check);
       window.removeEventListener('resize', check);
     };
-  }, [visible, requireScroll]);
+  }, [visible, requireScroll, immediate]);
+
+  if (immediate) {
+    return <div className={className}>{children}</div>;
+  }
 
   return (
     <motion.div

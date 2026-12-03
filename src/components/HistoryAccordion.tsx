@@ -18,11 +18,25 @@ interface TimelineEra {
 interface HistoryAccordionProps {
   timelineData: TimelineEra[];
   isEn?: boolean;
+  mode?: 'company' | 'rd';
 }
 
-function getCategories(item: string, isEn = false): string[] {
+function getCategories(item: string, isEn = false, mode: 'company' | 'rd' = 'company'): string[] {
   const cats: string[] = [];
   const text = item.toLowerCase();
+
+  if (mode === 'rd') {
+    if (isEn) {
+      if (/patent/.test(text)) cats.push('Patent');
+      if (/bioequivalence|dissolution/.test(text)) cats.push('Bioequivalence');
+      if (/approval|license/.test(text)) cats.push('Approval');
+    } else {
+      if (/특허/.test(text)) cats.push('특허');
+      if (/생물학적 동등성|비교용출/.test(text)) cats.push('생물학적 동등성');
+      if (/품목허가/.test(text)) cats.push('품목허가');
+    }
+    return cats;
+  }
 
   if (isEn) {
     if (/certified|iso|kgmp|bgmp|inno-biz|clean|license|approved|selected|project/.test(text)) cats.push('Certifications');
@@ -45,7 +59,12 @@ function getCategories(item: string, isEn = false): string[] {
   return cats;
 }
 
-function filterTimeline(data: TimelineEra[], categoryKey: string, isEn = false): TimelineEra[] {
+function filterTimeline(
+  data: TimelineEra[],
+  categoryKey: string,
+  isEn = false,
+  mode: 'company' | 'rd' = 'company'
+): TimelineEra[] {
   if (categoryKey === '전체' || categoryKey === 'All') {
     return data;
   }
@@ -60,9 +79,16 @@ function filterTimeline(data: TimelineEra[], categoryKey: string, isEn = false):
 
       event.details.forEach(detailStr => {
         const clean = detailStr.replace(/^•\s*/, '');
+        if (mode === 'rd') {
+          const cats = getCategories(clean, isEn, 'rd');
+          if (cats.includes(categoryKey)) {
+            matchedDetails.push(clean);
+          }
+          return;
+        }
         const subItems = clean.split('/').map(s => s.trim()).filter(Boolean);
         const matchingSubItems = subItems.filter(sub => {
-          const cats = getCategories(sub, isEn);
+          const cats = getCategories(sub, isEn, 'company');
           return cats.includes(categoryKey);
         });
 
@@ -90,34 +116,51 @@ function filterTimeline(data: TimelineEra[], categoryKey: string, isEn = false):
   return filteredEras;
 }
 
-export default function HistoryAccordion({ timelineData, isEn = false }: HistoryAccordionProps) {
-  const categories = isEn ? [
-    { id: 'All', label: 'All' },
-    { id: 'Certifications', label: 'Certifications' },
-    { id: 'Awards', label: 'Awards' },
-    { id: 'Infrastructure', label: 'Infrastructure' },
-    { id: 'R&D', label: 'R&D' },
-    { id: 'Global', label: 'Global' },
-    { id: 'Organization', label: 'Organization' },
-    { id: 'Sales', label: 'Sales' },
-  ] : [
-    { id: '전체', label: '전체' },
-    { id: '인증', label: '인증' },
-    { id: '수상', label: '수상' },
-    { id: '인프라', label: '인프라' },
-    { id: 'R&D', label: 'R&D' },
-    { id: '글로벌', label: '글로벌' },
-    { id: '조직', label: '조직' },
-    { id: '매출', label: '매출' },
-  ];
+export default function HistoryAccordion({ timelineData, isEn = false, mode = 'company' }: HistoryAccordionProps) {
+  const categories =
+    mode === 'rd'
+      ? isEn
+        ? [
+            { id: 'All', label: 'All' },
+            { id: 'Patent', label: 'Patent' },
+            { id: 'Bioequivalence', label: 'Bioequivalence' },
+            { id: 'Approval', label: 'Approval' },
+          ]
+        : [
+            { id: '전체', label: '전체' },
+            { id: '특허', label: '특허' },
+            { id: '생물학적 동등성', label: '생물학적 동등성' },
+            { id: '품목허가', label: '품목허가' },
+          ]
+      : isEn
+      ? [
+          { id: 'All', label: 'All' },
+          { id: 'Certifications', label: 'Certifications' },
+          { id: 'Awards', label: 'Awards' },
+          { id: 'Infrastructure', label: 'Infrastructure' },
+          { id: 'R&D', label: 'R&D' },
+          { id: 'Global', label: 'Global' },
+          { id: 'Organization', label: 'Organization' },
+          { id: 'Sales', label: 'Sales' },
+        ]
+      : [
+          { id: '전체', label: '전체' },
+          { id: '인증', label: '인증' },
+          { id: '수상', label: '수상' },
+          { id: '인프라', label: '인프라' },
+          { id: 'R&D', label: 'R&D' },
+          { id: '글로벌', label: '글로벌' },
+          { id: '조직', label: '조직' },
+          { id: '매출', label: '매출' },
+        ];
 
   const [selectedCategory, setSelectedCategory] = useState<string>(isEn ? 'All' : '전체');
   const [animKey, setAnimKey] = useState<number>(0);
 
   // Filtered timeline data according to active category
   const filteredTimeline = useMemo(() => {
-    return filterTimeline(timelineData, selectedCategory, isEn);
-  }, [timelineData, selectedCategory, isEn]);
+    return filterTimeline(timelineData, selectedCategory, isEn, mode);
+  }, [timelineData, selectedCategory, isEn, mode]);
 
   // Keep eras open by default
   const [openEras, setOpenEras] = useState<boolean[]>(timelineData.map(() => true));
@@ -141,7 +184,7 @@ export default function HistoryAccordion({ timelineData, isEn = false }: History
   let sequenceCounter = 0;
 
   return (
-    <div className="relative w-full max-w-5xl mx-auto z-10">
+    <div className={mode === 'rd' ? 'relative w-full z-10' : 'relative w-full max-w-5xl mx-auto z-10'}>
       {/* Category Filter Buttons (그림 1 '전체보기' 버튼 디자인 100% 반영: 둥근 알약, border-gray-300, 폰트, hover & active) */}
       <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 mb-10 md:mb-12">
         {categories.map((cat) => {
@@ -164,7 +207,7 @@ export default function HistoryAccordion({ timelineData, isEn = false }: History
       </div>
 
       {/* Timeline Section */}
-      <div className="relative max-w-4xl mx-auto">
+      <div className={mode === 'rd' ? 'relative w-full' : 'relative max-w-4xl mx-auto'}>
         {/* Vertical Line */}
         <motion.div
           key={`line-${selectedCategory}-${animKey}`}
@@ -226,8 +269,12 @@ export default function HistoryAccordion({ timelineData, isEn = false }: History
                           <div className="relative flex flex-col md:flex-row items-start group/event hover:-translate-y-0.5 transition-transform duration-300">
                           
                             {/* Year */}
-                            <div className="ml-[60px] md:ml-0 md:absolute md:left-0 md:w-[90px] md:text-right pt-0.5 md:pt-0.5">
-                              <span className="text-xl md:text-2xl font-extrabold text-gray-400 group-hover/event:text-brand-blue transition-colors duration-300 tracking-tight">
+                            <div className="ml-[60px] md:ml-0 md:absolute md:left-0 md:w-[96px] md:text-right pt-0.5 md:pt-0.5">
+                              <span
+                                className={`${
+                                  event.year.length > 4 ? 'text-lg md:text-[19px]' : 'text-xl md:text-2xl'
+                                } font-extrabold text-gray-400 group-hover/event:text-brand-blue transition-colors duration-300 tracking-tight whitespace-nowrap`}
+                              >
                                 {event.year}
                               </span>
                             </div>
@@ -237,12 +284,20 @@ export default function HistoryAccordion({ timelineData, isEn = false }: History
 
                             {/* Details */}
                             <div className="ml-[60px] md:ml-[160px] pl-5 flex-1 transition-all duration-300 mt-1 md:mt-0 pt-0.5 md:pt-0.5 pb-2">
-                              <ul className="space-y-1.5">
+                              <ul className="space-y-2">
                                 {event.details.map((detail, dIndex) => {
                                   const cleanDetail = detail.replace(/^•\s*/, '');
+                                  const dateMatch = mode === 'rd' ? cleanDetail.match(/^(\d{4}(?:\.\d{2})?)\s+([\s\S]+)$/) : null;
                                   return (
-                                    <li key={dIndex} className="text-gray-600 leading-relaxed text-[15px] flex items-start">
-                                      <span className="font-medium">{cleanDetail}</span>
+                                    <li key={dIndex} className="text-gray-600 leading-relaxed text-[15px] flex items-start break-keep">
+                                      {dateMatch ? (
+                                        <span className="font-medium">
+                                          <span className="font-bold text-gray-800 mr-1.5 tabular-nums">{dateMatch[1]}</span>
+                                          {dateMatch[2]}
+                                        </span>
+                                      ) : (
+                                        <span className="font-medium">{cleanDetail}</span>
+                                      )}
                                     </li>
                                   );
                                 })}

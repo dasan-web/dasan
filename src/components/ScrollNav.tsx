@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-
 import { usePathname } from 'next/navigation';
+import { prepareCdmoForNavScroll } from '@/lib/cdmoScrollCatch';
 
 export default function ScrollNav({ hideProducts = false }: { hideProducts?: boolean }) {
   const pathname = usePathname();
@@ -80,6 +80,7 @@ export default function ScrollNav({ hideProducts = false }: { hideProducts?: boo
   }, [sections]);
 
   const scrollToSection = (id: string) => {
+    prepareCdmoForNavScroll(900);
     const el = document.getElementById(id);
     if (el) {
       if (id === 'hero') {
