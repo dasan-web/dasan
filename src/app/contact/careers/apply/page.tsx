@@ -35,9 +35,9 @@ export default function ContactCareersApplyPage() {
                 <span className="text-gray-400">{activeMajor}</span>
               </div>
               
-              <h2 className="text-3xl md:text-4xl font-black text-brand-blue tracking-tight text-center mb-6">
+              <h1 className="text-3xl md:text-4xl font-black text-brand-blue tracking-tight text-center mb-6">
                 {activeTitle}
-              </h2>
+              </h1>
 
               {/* Submenu Tab Bar */}
               <SubmenuTabBar subMenus={activeMajorObj?.subMenus || []} currentPath={currentPath} />

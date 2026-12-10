@@ -1,35 +1,29 @@
 import { NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
-import { decryptSession } from '@/lib/auth';
+import { getValidAdminSession } from '@/lib/auth';
 import { query } from '@/lib/db';
 import fs from 'fs';
 import path from 'path';
 import { PassThrough } from 'stream';
 
-// Next.js App Router dynamic route config
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request) {
   try {
     const { ZipArchive } = require('archiver');
-    // 1. Verify Authentication
-    const cookieStore = await cookies();
-    const sessionCookie = cookieStore.get('dasan-admin-session');
-    
-    if (!sessionCookie || !sessionCookie.value) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
 
-    const payload = decryptSession(sessionCookie.value);
-    if (!payload || payload.role !== 'super_admin') {
+    // 1. Verify active, non-expired super_admin session
+    const payload = await getValidAdminSession();
+    if (!payload) {
+      return NextResponse.json({ error: '인증 세션이 만료되었습니다. 다시 로그인해주세요.' }, { status: 401 });
+    }
+    if (payload.role !== 'super_admin') {
       return NextResponse.json({ error: 'Forbidden. Super admin only.' }, { status: 403 });
     }
 
     const url = new URL(request.url);
     const type = url.searchParams.get('type') === 'db_only' ? 'db_only' : 'full';
-    
-    // Log backup attempt
-    let ip = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'Unknown IP';
+
+    let ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || request.headers.get('x-real-ip') || 'Unknown IP';
     if (ip === '::1' || ip === '127.0.0.1' || ip === 'Unknown IP') {
       const os = require('os');
       const interfaces = os.networkInterfaces();
@@ -43,24 +37,24 @@ export async function GET(request: Request) {
         if (ip !== '::1' && ip !== '127.0.0.1' && ip !== 'Unknown IP') break;
       }
     }
-    
+
     try {
       await query(
-        `INSERT INTO backup_logs (username, name, type, ip_address) VALUES (?, ?, ?, ?)`,
+        'INSERT INTO backup_logs (username, name, type, ip_address) VALUES (?, ?, ?, ?)',
         [payload.username, payload.name, type, ip]
       );
     } catch (logErr) {
       console.error('Failed to log backup attempt', logErr);
     }
 
-    // 2. Fetch Data from all tables
+    // 2. Fetch Data from all tables (allowlisted identifiers only)
     const tables = [
-      'admin_contents', 'admin_users', 'daily_visitors', 
-      'inquiries', 'news', 'pipeline', 'products', 'visitor_logs'
-    ];
-    
+      'admin_contents', 'admin_users', 'daily_visitors',
+      'inquiries', 'news', 'pipeline', 'products', 'visitor_logs',
+    ] as const;
+
     const dbData: Record<string, any[]> = {};
-    
+
     for (const table of tables) {
       try {
         const rows = await query(`SELECT * FROM ${table}`);
@@ -75,22 +69,17 @@ export async function GET(request: Request) {
     // 3. Create zip stream
     const passThrough = new PassThrough();
     const archive = new ZipArchive({
-      zlib: { level: 9 } // Maximum compression
+      zlib: { level: 9 },
     });
 
-    // Handle archive errors
-    archive.on('error', function(err: any) {
+    archive.on('error', function (err: any) {
       console.error('Archive error:', err);
       passThrough.end();
     });
 
-    // Pipe archive data to the passThrough stream
     archive.pipe(passThrough);
-
-    // Append DB JSON
     archive.append(dbJsonString, { name: 'database_backup.json' });
 
-    // Append uploads directory if it exists and type is not db_only
     if (type !== 'db_only') {
       const uploadsPath = path.join(process.cwd(), 'public', 'uploads');
       if (fs.existsSync(uploadsPath)) {
@@ -98,28 +87,29 @@ export async function GET(request: Request) {
       }
     }
 
-    // Finalize the archive (this will end the stream once done)
     archive.finalize();
 
-    // Convert Node.js PassThrough stream to Web ReadableStream
     const readableStream = new ReadableStream({
       start(controller) {
         passThrough.on('data', (chunk) => controller.enqueue(chunk));
         passThrough.on('end', () => controller.close());
         passThrough.on('error', (err) => controller.error(err));
-      }
+      },
     });
 
-    // 4. Return as downloadable zip
     const dateStr = new Date().toISOString().replace(/[:.]/g, '-');
     return new NextResponse(readableStream, {
       headers: {
         'Content-Type': 'application/zip',
         'Content-Disposition': `attachment; filename="dasan_backup_${dateStr}.zip"`,
-      }
+        'Cache-Control': 'no-store',
+      },
     });
   } catch (error: any) {
     console.error('Backup generation failed:', error);
-    return NextResponse.json({ error: error.message || 'Internal Server Error', stack: error.stack }, { status: 500 });
+    return NextResponse.json(
+      { error: '백업 파일 생성 중 오류가 발생했습니다.' },
+      { status: 500 }
+    );
   }
 }

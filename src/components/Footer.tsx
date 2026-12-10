@@ -17,15 +17,15 @@ export default function Footer() {
       <div className="absolute top-0 right-0 w-[40%] h-[40%] rounded-full bg-brand-green/10 blur-[100px] pointer-events-none" />
       <div className="absolute bottom-0 left-[-10%] w-[35%] h-[35%] rounded-full bg-brand-cyan/10 blur-[100px] pointer-events-none" />
 
-      <div className="w-full px-6 md:px-16 lg:px-24 pt-9 sm:pt-12 pb-6 sm:pb-8 relative z-10">
-        <div className="text-center flex flex-col items-center gap-8 sm:gap-10">
+      <div className="w-full px-4 sm:px-6 md:px-16 lg:px-24 pt-9 sm:pt-12 pb-6 sm:pb-8 relative z-10">
+        <div className="text-center flex flex-col items-center gap-6 sm:gap-10">
           {/* Company Details & Privacy Policy Link */}
-          <div className="flex flex-wrap items-center justify-center gap-x-5 sm:gap-x-6 gap-y-2.5 text-xs text-slate-300">
-            <div className="flex items-center gap-2">
-              <span className="text-brand-green font-bold text-xs uppercase tracking-wide">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-6 gap-y-2.5 text-xs text-slate-300">
+            <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2">
+              <span className="text-brand-green font-bold text-xs uppercase tracking-wide shrink-0">
                 {isEnglish ? "Address" : "주소"}
               </span>
-              <span className="font-medium text-slate-200">
+              <span className="font-medium text-slate-200 break-keep">
                 {isEnglish ? "Rm 1302, Woori Venture Town II, 70 Seonyu-ro, Yeongdeungpo-gu, Seoul, Dasan Pharmaceutical Co., Ltd." : "서울특별시 영등포구 선유로 70 우리벤처타운II 1302호 (주)다산제약"}
               </span>
             </div>

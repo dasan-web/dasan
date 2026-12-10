@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, Eye, Download } from 'lucide-react';
 import { usePathname } from 'next/navigation';
+import { sanitizeHtml } from '@/lib/sanitize';
 
 interface NewsItem {
   id: number;
@@ -126,7 +127,7 @@ export default function PressList({ initialNews }: PressListProps) {
                         {isHtml(item.content) ? (
                           <div 
                             className="rich-text-content text-left" 
-                            dangerouslySetInnerHTML={{ __html: item.content }} 
+                            dangerouslySetInnerHTML={{ __html: sanitizeHtml(item.content) }} 
                           />
                         ) : (
                           <div className="whitespace-pre-line text-left">

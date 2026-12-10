@@ -12,21 +12,36 @@ export default function RichTextEditor({ value, onChange, placeholder = '본문 
   const containerRef = useRef<HTMLDivElement>(null);
   const quillRef = useRef<any>(null);
   const isUpdatingRef = useRef<boolean>(false);
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
 
   useEffect(() => {
     if (typeof window === 'undefined' || !containerRef.current || quillRef.current) return;
 
-    // Load CSS dynamically to avoid compile/SSR issues
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = 'https://cdn.jsdelivr.net/npm/quill@2/dist/quill.snow.css';
-    document.head.appendChild(link);
+    let cancelled = false;
 
-    // Import Quill dynamically
+    // Reuse existing Quill snow stylesheet if already loaded
+    let link = document.querySelector<HTMLLinkElement>('link[data-dasan-quill-css="1"]');
+    if (!link) {
+      link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = 'https://cdn.jsdelivr.net/npm/quill@2/dist/quill.snow.css';
+      link.dataset.dasanQuillCss = '1';
+      document.head.appendChild(link);
+    }
+
+    // Import Quill dynamically with unmount cancellation guard (prevents StrictMode duplicate toolbars)
     import('quill').then((QuillModule) => {
+      if (cancelled || !containerRef.current || quillRef.current) return;
       const Quill = QuillModule.default;
 
-      if (!containerRef.current || quillRef.current) return;
+      // Clear any stale Quill toolbar/container DOM before mounting
+      const host = containerRef.current;
+      const prevSibling = host.previousElementSibling;
+      if (prevSibling && prevSibling.classList.contains('ql-toolbar')) {
+        prevSibling.remove();
+      }
+      host.innerHTML = '';
 
       // Register custom fonts
       const Font = Quill.import('formats/font') as any;
@@ -123,24 +138,28 @@ export default function RichTextEditor({ value, onChange, placeholder = '본문 
         q.clipboard.dangerouslyPasteHTML(htmlToPaste);
       }
 
-      // Handle text change
+      // Handle text change via latest onChange ref (avoids stale closure)
       q.on('text-change', () => {
         if (isUpdatingRef.current) return;
         const html = containerRef.current?.querySelector('.ql-editor')?.innerHTML || '';
-        
-        // Clean empty editor content to simple empty string
+
         if (html === '<p><br></p>') {
-          onChange('');
+          onChangeRef.current('');
         } else {
-          onChange(html);
+          onChangeRef.current(html);
         }
       });
     });
 
     return () => {
-      // Cleanup stylesheet on unmount
-      if (link.parentNode) {
-        link.parentNode.removeChild(link);
+      cancelled = true;
+      quillRef.current = null;
+      if (containerRef.current) {
+        const prevSibling = containerRef.current.previousElementSibling;
+        if (prevSibling && prevSibling.classList.contains('ql-toolbar')) {
+          prevSibling.remove();
+        }
+        containerRef.current.innerHTML = '';
       }
     };
   }, []);

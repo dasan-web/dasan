@@ -27,7 +27,7 @@ export default function RdActivitiesContent({ dbContent }: RdActivitiesContentPr
 
         <div className="w-full aspect-[21/9] sm:aspect-[21/9] rounded-[24px] sm:rounded-[32px] md:rounded-[36px] overflow-hidden shadow-xl bg-slate-900 border border-gray-100/90 relative group">
           <img
-            src="/rd_activities_hero.jpg?v=3"
+            src={data.heroImage || '/rd_activities_hero.jpg?v=3'}
             alt="다산제약 첨단 DDS 제제 연구소 - 정밀 용액 제제 분석 연구"
             className="w-full h-full object-cover object-center"
           />

@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   devIndicators: false,
+  poweredByHeader: false,
   compress: true,
   productionBrowserSourceMaps: false,
   typescript: {
@@ -17,6 +17,15 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(self)' },
+        ],
+      },
       {
         source: '/(.*\\.(?:png|jpg|jpeg|webp|avif|mp4|webm|svg|ico|woff2))',
         headers: [
@@ -43,23 +52,27 @@ const nextConfig: NextConfig = {
     '192.168.20.17:3001',
     '192.168.20.17'
   ],
-  async rewrites() {
+  async redirects() {
     return [
       {
         source: '/20260818.html',
         destination: '/',
+        permanent: true,
       },
       {
         source: '/20260818.htm',
         destination: '/',
+        permanent: true,
       },
       {
         source: '/2026-08-18.html',
         destination: '/',
+        permanent: true,
       },
       {
         source: '/2026-08-18.htm',
         destination: '/',
+        permanent: true,
       },
     ];
   },

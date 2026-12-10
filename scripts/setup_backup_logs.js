@@ -1,16 +1,20 @@
 const mysql = require('mysql2/promise');
 
 async function setup() {
+  if (!process.env.DB_HOST || !process.env.DB_USER || !process.env.DB_PASSWORD) {
+    console.error('Missing required DB_HOST / DB_USER / DB_PASSWORD environment variables.');
+    process.exit(1);
+  }
   try {
     const conn = await mysql.createConnection({
-      host: 'gateway01.ap-northeast-1.prod.aws.tidbcloud.com',
-      port: 4000,
-      user: '34mGcDTA8bbMoj7.root',
-      password: '3h8a12Y8gOr6fbVj',
-      database: 'dasan_homepage',
-      ssl: {
-        minVersion: 'TLSv1.2'
-      }
+      host: process.env.DB_HOST,
+      port: Number(process.env.DB_PORT || 3306),
+      user: process.env.DB_USER,
+      password: process.env.DB_PASSWORD,
+      database: process.env.DB_DATABASE || 'dasan_homepage',
+      ssl: process.env.DB_HOST !== 'localhost' && process.env.DB_HOST !== '127.0.0.1'
+        ? { minVersion: 'TLSv1.2', rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED !== 'false' }
+        : undefined
     });
 
     await conn.query(`

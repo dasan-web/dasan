@@ -226,15 +226,15 @@ export default function MainProductShowcase({ initialProducts }: MainProductShow
       id="products" 
       ref={containerRef}
       style={{ overflowAnchor: 'none' }}
-      className="relative h-[320vh] font-pretendard select-none bg-white"
+      className="relative h-[320vh] max-lg:!h-auto max-lg:py-12 [@media(max-height:540px)]:!h-auto [@media(max-height:540px)]:py-8 font-pretendard select-none bg-white"
     >
       {/* Sticky Fullscreen Stage */}
-      <div ref={stickyRef} className="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-center items-center">
+      <div ref={stickyRef} className="sticky top-0 h-screen max-lg:!static max-lg:!h-auto max-lg:overflow-visible [@media(max-height:540px)]:!static [@media(max-height:540px)]:!h-auto [@media(max-height:540px)]:overflow-visible w-full overflow-hidden flex flex-col justify-center items-center">
         
         {/* ========================================================================= */}
         {/* 1. SCROLL-EXPANDING HEXAGON & 3-LINE SLOGAN LAYER */}
         {/* ========================================================================= */}
-        <div ref={sloganLayerRef} className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-20 px-6">
+        <div ref={sloganLayerRef} className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-20 px-6 max-lg:hidden [@media(max-height:540px)]:hidden">
           
           {/* Main Slogan: 3-Tier Layout with Symmetrically Balanced Vertical Spacing (Mobile to 4K Responsive) */}
           <div 
@@ -311,9 +311,9 @@ export default function MainProductShowcase({ initialProducts }: MainProductShow
             y: productsY,
             pointerEvents: productsPointerEvents as any
           }}
-          className="w-full px-6 md:px-16 lg:px-24 mx-auto z-30"
+          className="w-full px-4 sm:px-6 md:px-16 lg:px-24 mx-auto z-30 max-lg:!opacity-100 max-lg:!transform-none max-lg:!pointer-events-auto [@media(max-height:540px)]:!opacity-100 [@media(max-height:540px)]:!transform-none [@media(max-height:540px)]:!pointer-events-auto"
         >
-          <div className="mb-12 sm:mb-16 lg:mb-20">
+          <div className="mb-8 sm:mb-12 lg:mb-20">
             {/* 그림2 스타일: PRODUCT LIST 타이틀 및 하단 녹색 바 */}
             <div className="flex flex-col mb-3.5 w-fit">
               <h2 className="text-2xl lg:text-3xl xl:text-4xl font-bold text-brand-green tracking-tight">
@@ -322,7 +322,7 @@ export default function MainProductShowcase({ initialProducts }: MainProductShow
               <div className="w-full h-1.5 bg-brand-green mt-2 rounded-full" />
             </div>
 
-            <p className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-extrabold leading-tight tracking-tight text-gray-900 lg:whitespace-nowrap">
+            <p className="text-lg sm:text-2xl md:text-3xl lg:text-4xl font-extrabold leading-tight tracking-tight text-gray-900 break-keep lg:whitespace-nowrap">
               {isEnglish 
                 ? 'Dasan Pharmaceutical creates healthy and happy lives for humanity.' 
                 : '다산제약은 인류의 건강과 행복한 삶을 완성합니다.'}

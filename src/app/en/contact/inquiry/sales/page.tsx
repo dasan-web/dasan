@@ -3,32 +3,19 @@ import Link from 'next/link';
 import ContactForm from '@/components/ContactForm';
 import { navigationData } from '@/lib/navigation';
 import SubmenuTabBar from '@/components/SubmenuTabBar';
-import { query } from '@/lib/db';
+import { buildSeoMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 
 export async function generateMetadata(): Promise<Metadata> {
-  try {
-    let results = await query('SELECT content FROM admin_contents WHERE page_key = ?', ['seo/en/contact/inquiry/sales']);
-    if (!results || results.length === 0 || !results[0].content) {
-      results = await query('SELECT content FROM admin_contents WHERE page_key = ?', ['seo/en/contact']);
-    }
-
-    if (results && results.length > 0 && results[0].content) {
-      const [title, keywords, description] = results[0].content.split('|');
-      return {
-        title: title || 'Business Inquiry | DASAN Pharmaceutical',
-        keywords: keywords || 'DASAN Pharmaceutical, Business Inquiry, Sales Inquiry, Partnership',
-        description: description || 'Please submit your sales, purchase partnership, or business cooperation inquiry, and the relevant department will contact you promptly.',
-      };
-    }
-  } catch (e) {
-    console.error('Failed to load contact sales inquiry page metadata:', e);
-  }
-  return {
-    title: 'Business Inquiry | DASAN Pharmaceutical',
-    description: 'Please submit your sales, purchase partnership, or business cooperation inquiry, and the relevant department will contact you promptly.',
-    keywords: 'DASAN Pharmaceutical, Business Inquiry, Sales Inquiry, Partnership',
-  };
+  return buildSeoMetadata({
+    pageKeys: ['seo/en/contact/inquiry/sales', 'seo/en/contact'],
+    canonicalPath: '/en/contact/inquiry/sales',
+    fallbackTitle: 'Business Inquiry | Dasan Pharmaceutical',
+    fallbackKeywords: 'Dasan Pharmaceutical, Business Inquiry, Sales Inquiry, Partnership',
+    fallbackDescription:
+      'Please submit your sales, purchase partnership, or business cooperation inquiry, and the relevant department will contact you promptly.',
+    locale: 'en',
+  });
 }
 
 export default function ContactSalesInquiryPage() {
@@ -99,7 +86,7 @@ export default function ContactSalesInquiryPage() {
                 <span className="text-gray-400">{activeMajor}</span>
               </div>
               
-              <h2 className="text-3xl md:text-4xl font-black text-brand-blue tracking-tight text-center mb-6">{activeTitle}</h2>
+              <h1 className="text-3xl md:text-4xl font-black text-brand-blue tracking-tight text-center mb-6">{activeTitle}</h1>
 
               {/* Premium Glassmorphic Tab Bar with Sliding Animation */}
               <SubmenuTabBar subMenus={activeMajorObj?.subMenus || []} currentPath={currentPath} />

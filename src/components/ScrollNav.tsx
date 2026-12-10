@@ -113,7 +113,7 @@ export default function ScrollNav({ hideProducts = false }: { hideProducts?: boo
   };
 
   return (
-    <div className="fixed right-0 md:right-3 top-1/2 -translate-y-1/2 z-50 flex flex-col items-center space-y-4 select-none pr-1">
+    <div className="fixed right-0 md:right-3 top-1/2 -translate-y-1/2 z-50 hidden lg:flex [@media(max-height:520px)]:hidden flex-col items-center space-y-4 select-none pr-1">
       {sections.map((section) => {
         const isActive = activeSection === section.id;
         return (

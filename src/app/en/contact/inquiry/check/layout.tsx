@@ -1,30 +1,17 @@
 import React from 'react';
-import { query } from '@/lib/db';
 import type { Metadata } from 'next';
+import { buildSeoMetadata } from '@/lib/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
-  try {
-    let results = await query('SELECT content FROM admin_contents WHERE page_key = ?', ['seo/en/contact/inquiry/check']);
-    if (!results || results.length === 0 || !results[0].content) {
-      results = await query('SELECT content FROM admin_contents WHERE page_key = ?', ['seo/en/contact']);
-    }
-
-    if (results && results.length > 0 && results[0].content) {
-      const [title, keywords, description] = results[0].content.split('|');
-      return {
-        title: title || 'Check Inquiry | DASAN Pharmaceutical',
-        keywords: keywords || 'DASAN Pharmaceutical, Check Inquiry, Inquiry Status, Customer Service',
-        description: description || 'Check your submitted inquiry status and responses securely through email verification.',
-      };
-    }
-  } catch (e) {
-    console.error('Failed to load contact inquiry check page metadata:', e);
-  }
-  return {
-    title: 'Check Inquiry | DASAN Pharmaceutical',
-    description: 'Check your submitted inquiry status and responses securely through email verification.',
-    keywords: 'DASAN Pharmaceutical, Check Inquiry, Inquiry Status, Customer Service',
-  };
+  return buildSeoMetadata({
+    pageKeys: ['seo/en/contact/inquiry/check', 'seo/en/contact'],
+    canonicalPath: '/en/contact/inquiry/check',
+    fallbackTitle: 'Check Inquiry | Dasan Pharmaceutical',
+    fallbackKeywords: 'Dasan Pharmaceutical, Check Inquiry, Inquiry Status, Customer Service',
+    fallbackDescription:
+      'Check your submitted inquiry status and responses securely through email verification.',
+    locale: 'en',
+  });
 }
 
 export default function InquiryCheckLayout({ children }: { children: React.ReactNode }) {

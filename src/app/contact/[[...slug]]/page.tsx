@@ -1,9 +1,10 @@
 import React from 'react';
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
+import { redirect, notFound } from 'next/navigation';
 import { navigationData } from '@/lib/navigation';
 import SubmenuTabBar from '@/components/SubmenuTabBar';
 import { query } from '@/lib/db';
+import { buildSeoMetadata, findNavTitle } from '@/lib/seo';
 import { UserCheck, HelpCircle, Briefcase, FileText, CheckCircle2, ChevronRight, ClipboardList, Stethoscope } from 'lucide-react';
 import PressList from '@/components/PressList';
 import MediaGallery from '@/components/MediaGallery';
@@ -24,34 +25,20 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const resolvedParams = await params;
   const slug = resolvedParams.slug || [];
-  const pageKey = `contact/${slug.join('/')}`;
+  const joined = slug.join('/');
+  const pageKey = `contact/${joined}`;
+  const canonicalPath = joined ? `/contact/${joined}` : '/contact/newsroom/press';
+  const navTitle = findNavTitle(canonicalPath, false);
 
-  try {
-    let results = await query('SELECT content FROM admin_contents WHERE page_key = ?', [`seo/${pageKey}`]);
-    if (!results || results.length === 0 || !results[0].content) {
-      results = await query('SELECT content FROM admin_contents WHERE page_key = ?', ['seo/contact']);
-    }
-
-    if (results && results.length > 0 && results[0].content) {
-      const [title, keywords, description] = results[0].content.split('|');
-      let finalTitle = title;
-      if (!finalTitle || finalTitle.includes('Contact') || finalTitle === '보도자료' || finalTitle === '홍보자료실' || finalTitle.includes('채용') || finalTitle.includes('인재') || finalTitle.includes('문의')) {
-        finalTitle = '다산제약_Contact';
-      }
-      return {
-        title: finalTitle,
-        keywords: keywords || '다산제약 뉴스룸, 보도자료, 미디어, 인재채용, 채용프로세스',
-        description: description || '다산제약의 뉴스룸, 언론 보도, 미디어 자료 및 인재 채용 정보를 확인하실 수 있습니다.',
-      };
-    }
-  } catch (e) {
-    console.error('Failed to load contact page metadata:', e);
-  }
-  return {
-    title: '다산제약_Contact',
-    description: '다산제약의 뉴스룸, 언론 보도, 미디어 자료 및 인재 채용 정보를 확인하실 수 있습니다.',
-    keywords: '다산제약 뉴스룸, 보도자료, 미디어, 인재채용, 채용프로세스',
-  };
+  return buildSeoMetadata({
+    pageKeys: [`seo/${pageKey}`, 'seo/contact'],
+    canonicalPath,
+    fallbackTitle: navTitle ? `${navTitle} | 다산제약` : '뉴스룸 · 채용 | 다산제약',
+    fallbackKeywords: '다산제약 뉴스룸, 보도자료, 홍보자료실, 인재채용, 채용프로세스',
+    fallbackDescription:
+      '다산제약의 뉴스룸, 언론 보도, 미디어 자료 및 인재 채용 정보를 확인하실 수 있습니다.',
+    locale: 'ko',
+  });
 }
 
 interface NewsItem {
@@ -176,7 +163,12 @@ export default async function ContactCatchAllPage({ params }: Params) {
       }
 
       case '/contact/careers/jobs': {
-        const jobs = await query("SELECT * FROM news WHERE category = ? ORDER BY created_at DESC", ['jobs']);
+        let jobs: any[] = [];
+        try {
+          jobs = await query("SELECT * FROM news WHERE category = ? ORDER BY created_at DESC", ['jobs']);
+        } catch (err) {
+          console.error('Failed to load jobs:', err);
+        }
         return (
           <div className="space-y-6 animate-fade-in-up">
             <JobList initialJobs={jobs} />
@@ -185,11 +177,7 @@ export default async function ContactCatchAllPage({ params }: Params) {
       }
 
       default:
-        return (
-          <div className="text-center py-12 text-gray-500 text-sm">
-            상세 정보를 준비 중입니다.
-          </div>
-        );
+        notFound();
     }
   };
 
@@ -253,7 +241,7 @@ export default async function ContactCatchAllPage({ params }: Params) {
                 <span className="text-gray-400">{activeMajor}</span>
               </div>
               
-              <h2 className="text-2xl md:text-3xl lg:text-4xl font-black text-brand-blue tracking-tight text-center mb-4">{activeTitle}</h2>
+              <h1 className="text-2xl md:text-3xl lg:text-4xl font-black text-brand-blue tracking-tight text-center mb-4">{activeTitle}</h1>
 
               {/* Premium Glassmorphic Tab Bar with Sliding Animation */}
               <SubmenuTabBar subMenus={activeMajorObj?.subMenus || []} currentPath={currentPath} />

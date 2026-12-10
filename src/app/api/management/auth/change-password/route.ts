@@ -1,15 +1,11 @@
 import { NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
 import { query } from '@/lib/db';
-import { decryptSession, hashPassword } from '@/lib/auth';
+import { getValidAdminSession, hashPassword, verifyPassword } from '@/lib/auth';
 
 export async function POST(request: Request) {
   try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get('dasan-admin-session')?.value;
-    const session = token ? decryptSession(token) : null;
-
-    if (!session || !session.expiresAt || Date.now() > session.expiresAt) {
+    const session = await getValidAdminSession();
+    if (!session) {
       return NextResponse.json(
         { error: '인증 세션이 만료되었습니다. 다시 로그인해주세요.' },
         { status: 401 }
@@ -25,20 +21,24 @@ export async function POST(request: Request) {
       );
     }
 
-    // Fetch user from DB to verify current password
+    if (typeof newPassword !== 'string' || newPassword.length < 8) {
+      return NextResponse.json(
+        { error: '새 비밀번호는 최소 8자 이상이어야 합니다.' },
+        { status: 400 }
+      );
+    }
+
     const userRows = await query('SELECT * FROM admin_users WHERE username = ?', [session.username]);
     if (userRows.length === 0) {
       return NextResponse.json({ error: '사용자를 찾을 수 없습니다.' }, { status: 404 });
     }
 
     const user = userRows[0];
-    const currentHashed = hashPassword(currentPassword);
 
-    if (user.password !== currentHashed) {
+    if (!verifyPassword(currentPassword, user.password)) {
       return NextResponse.json({ error: '현재 비밀번호가 일치하지 않습니다.' }, { status: 400 });
     }
 
-    // Update to new password
     const newHashed = hashPassword(newPassword);
     await query('UPDATE admin_users SET password = ? WHERE id = ?', [newHashed, user.id]);
 

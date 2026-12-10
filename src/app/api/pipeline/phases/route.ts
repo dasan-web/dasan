@@ -1,26 +1,8 @@
 import { NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
 import { query } from '@/lib/db';
-import { decryptSession } from '@/lib/auth';
+import { requireAdminAuth } from '@/lib/auth';
 
 const DEFAULT_PHASES = '기초연구|전임상|임상 1상|임상 2상|임상 3상|허가';
-
-// Helper function to verify user role
-async function checkAuth(allowedRoles: string[]) {
-  const cookieStore = await cookies();
-  const token = cookieStore.get('dasan-admin-session')?.value;
-  const session = token ? decryptSession(token) : null;
-
-  if (!session || !session.expiresAt || Date.now() > session.expiresAt) {
-    return { error: '인증 세션이 만료되었습니다. 다시 로그인해주세요.', status: 401 };
-  }
-
-  if (!allowedRoles.includes(session.role)) {
-    return { error: `이 작업을 수행할 권한이 없습니다.`, status: 403 };
-  }
-
-  return { session };
-}
 
 export async function GET() {
   try {
@@ -53,7 +35,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const auth = await checkAuth(['super_admin', 'editor']);
+  const auth = await requireAdminAuth(['super_admin', 'editor']);
   if (auth.error) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }

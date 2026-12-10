@@ -67,7 +67,7 @@ export default function ScrollIndicator() {
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }
           }}
-          className="absolute bottom-8 left-1/2 flex flex-col items-center space-y-1.5 z-10 cursor-pointer hover:text-brand-green group"
+          className="absolute bottom-8 left-1/2 flex flex-col items-center space-y-1.5 z-10 cursor-pointer hover:text-brand-green group [@media(max-height:540px)]:hidden"
         >
           {/* Mouse Outline */}
           <div className="w-5.5 h-9.5 border-2 border-gray-650 group-hover:border-brand-green rounded-full flex justify-center p-1.5 transition-colors">

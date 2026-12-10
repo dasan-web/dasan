@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
+import { redirect, notFound } from 'next/navigation';
 import { navigationData } from '@/lib/navigation';
 import SubmenuTabBar from '@/components/SubmenuTabBar';
 import { ChevronRight } from 'lucide-react';
@@ -13,43 +13,55 @@ import CdmoContent from '@/components/CdmoContent';
 import type { Metadata } from 'next';
 
 import { query } from '@/lib/db';
+import { buildSeoMetadata, findNavTitle } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const resolvedParams = await params;
   const slug = resolvedParams.slug || [];
-  const pageKey = `business/${slug.join('/')}`;
+  const joined = slug.join('/');
+  const pageKey = `business/${joined}`;
+  const canonicalPath = joined ? `/business/${joined}` : '/business/finished/search';
 
-  try {
-    // 1. Try page-specific SEO
-    let results = await query('SELECT content FROM admin_contents WHERE page_key = ?', [`seo/${pageKey}`]);
-    
-    // If not found or empty, fall back to main Business SEO
-    if (!results || results.length === 0 || !results[0].content) {
-      results = await query('SELECT content FROM admin_contents WHERE page_key = ?', ['seo/business']);
-    }
-
-    if (results && results.length > 0 && results[0].content) {
-      const [title, keywords, description] = results[0].content.split('|');
-      let finalTitle = title;
-      if (!finalTitle || finalTitle.includes('Business') || finalTitle === '제품검색' || finalTitle === '제품소식' || finalTitle === '원료의약품(API)' || finalTitle === '원료의약품 중간체' || finalTitle.includes('CDMO')) {
-        finalTitle = '다산제약_Business';
+  // Product detail dynamic SEO metadata (for search crawlers)
+  if (slug.length === 3 && slug[0] === 'finished' && slug[1] === 'search') {
+    try {
+      const rows = await query<any[]>(
+        'SELECT name, english_name, type, efficacy, ingredient FROM products WHERE id = ? LIMIT 1',
+        [slug[2]]
+      );
+      if (rows && rows.length > 0) {
+        const p = rows[0];
+        const descParts = [p.type, p.efficacy, p.ingredient].filter(Boolean).join(' · ');
+        return buildSeoMetadata({
+          pageKeys: [],
+          canonicalPath,
+          fallbackTitle: `${p.name} | 다산제약`,
+          fallbackKeywords: `${p.name}, ${p.english_name || ''}, 다산제약, 완제의약품`.replace(/,\s*,/g, ','),
+          fallbackDescription: descParts
+            ? `다산제약 ${p.name}: ${descParts}`
+            : `다산제약 완제의약품 ${p.name} 상세 정보입니다.`,
+          locale: 'ko',
+        });
       }
-      return {
-        title: finalTitle,
-        keywords: keywords || '의약품 CDMO, 완제의약품 위탁생산, Pharmaceutical CDMO, CMO',
-        description: description || '다산제약의 완제의약품, API 원료의약품 공급 및 의약품 위탁개발생산(CDMO) 사업 영역을 소개합니다.',
-      };
+    } catch (err) {
+      console.error('Failed to load product detail metadata:', err);
     }
-  } catch (e) {
-    console.error('Failed to load business page metadata:', e);
   }
-  return {
-    title: '다산제약_Business',
-    description: '다산제약의 완제의약품, API 원료의약품 공급 및 의약품 위탁개발생산(CDMO) 사업 영역을 소개합니다.',
-    keywords: '의약품 CDMO, 완제의약품 위탁생산, Pharmaceutical CDMO, CMO',
-  };
+
+  const navTitle = findNavTitle(canonicalPath, false);
+  const fallbackTitle = navTitle ? `${navTitle} | 다산제약` : '사업영역 · 제품 | 다산제약';
+
+  return buildSeoMetadata({
+    pageKeys: [`seo/${pageKey}`, 'seo/business'],
+    canonicalPath,
+    fallbackTitle,
+    fallbackKeywords: '의약품 CDMO, 완제의약품 위탁생산, 원료의약품 API, Pharmaceutical CDMO, CMO',
+    fallbackDescription:
+      '다산제약의 완제의약품, API 원료의약품 공급 및 의약품 위탁개발생산(CDMO) 사업 영역을 소개합니다.',
+    locale: 'ko',
+  });
 }
 
 interface Params {
@@ -169,11 +181,7 @@ export default async function BusinessCatchAllPage({ params }: Params) {
       }
 
       default:
-        return (
-          <div className="text-center py-12 text-gray-500 text-sm">
-            상세 정보를 준비 중입니다.
-          </div>
-        );
+        notFound();
     }
   };
 
@@ -252,7 +260,11 @@ export default async function BusinessCatchAllPage({ params }: Params) {
                 )}
               </div>
               
-              <h2 className="text-3xl md:text-4xl font-black text-brand-blue tracking-tight text-center mb-6">{activeTitle}</h2>
+              {currentPath.startsWith('/business/api') ? (
+                <h2 className="text-3xl md:text-4xl font-black text-brand-blue tracking-tight text-center mb-6">{activeTitle}</h2>
+              ) : (
+                <h1 className="text-3xl md:text-4xl font-black text-brand-blue tracking-tight text-center mb-6">{activeTitle}</h1>
+              )}
 
               {/* Premium Glassmorphic Tab Bar with Sliding Animation */}
               <SubmenuTabBar subMenus={activeMajorObj?.subMenus || []} currentPath={currentPath} />

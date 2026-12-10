@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Eye, Download, X, Calendar, Image as ImageIcon, ZoomIn } from 'lucide-react';
 import { usePathname } from 'next/navigation';
+import { sanitizeHtml } from '@/lib/sanitize';
 
 export interface MediaNewsItem {
   id: number;
@@ -199,7 +200,7 @@ export default function MediaGallery({ initialNews }: MediaGalleryProps) {
               {/* Description / Content */}
               {selectedItem.content && selectedItem.content.trim() && (
                 <div className="text-gray-700 text-sm leading-relaxed whitespace-pre-line bg-gray-50/80 p-5 rounded-2xl border border-gray-100">
-                  <div dangerouslySetInnerHTML={{ __html: selectedItem.content }} />
+                  <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(selectedItem.content) }} />
                 </div>
               )}
 

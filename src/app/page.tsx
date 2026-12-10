@@ -10,6 +10,7 @@ import PopupWrapper from '@/components/PopupWrapper';
 import CoreBusinessSection from '@/components/CoreBusinessSection';
 import CdmoStickyCatch from '@/components/CdmoStickyCatch';
 import { query } from '@/lib/db';
+import { buildSeoMetadata } from '@/lib/seo';
 import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 
@@ -17,24 +18,15 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 export async function generateMetadata(): Promise<Metadata> {
-  try {
-    const results = await query('SELECT content FROM admin_contents WHERE page_key = ?', ['seo/main']);
-    if (results && results.length > 0) {
-      const [title, keywords, description] = results[0].content.split('|');
-      return {
-        title: title || '다산제약 | 의약품 CDMO 기업',
-        keywords: keywords || '다산제약, 의약품 CDMO 기업, Dasan Pharmaceutical, dspharm',
-        description: description || '다산제약은 지속적인 연구개발과 고품질의 의약품 생산을 통해 건강한 삶을 만들어가는 글로벌 제약회사입니다.',
-      };
-    }
-  } catch (e) {
-    console.error('Failed to load main page metadata:', e);
-  }
-  return {
-    title: '다산제약 | 의약품 CDMO 기업',
-    keywords: '다산제약, 의약품 CDMO 기업, Dasan Pharmaceutical, dspharm',
-    description: '다산제약은 지속적인 연구개발과 고품질의 의약품 생산을 통해 건강한 삶을 만들어가는 글로벌 제약회사입니다.',
-  };
+  return buildSeoMetadata({
+    pageKeys: ['seo/main'],
+    canonicalPath: '/',
+    fallbackTitle: '다산제약 | 의약품 CDMO 기업',
+    fallbackKeywords: '다산제약, 의약품 CDMO 기업, Dasan Pharmaceutical, dspharm',
+    fallbackDescription:
+      '다산제약은 지속적인 연구개발과 고품질의 의약품 생산을 통해 건강한 삶을 만들어가는 글로벌 의약품 CDMO 기업입니다.',
+    locale: 'ko',
+  });
 }
 
 export default async function Home() {
@@ -96,12 +88,12 @@ export default async function Home() {
       <PopupWrapper />
       {/* 1. Hero Banner Section (downward-only gentle sticky scroll-catch matching CDMO) */}
       <CdmoStickyCatch id="hero" holdVh={0.55} minTop={96} maxTop={96} downOnly>
-      <section className="relative w-full h-[90vh] md:h-[calc(100vh-96px)] overflow-hidden flex items-start pt-8 sm:pt-10 md:pt-12 lg:pt-14 bg-white select-none">
+      <section className="relative w-full min-h-[90vh] md:min-h-[calc(100vh-96px)] h-auto pb-20 md:pb-24 overflow-x-hidden flex items-start pt-8 sm:pt-10 md:pt-12 lg:pt-14 bg-white select-none">
         {/* Background DNA Helix Image - Spring Mouse Parallax & Ken Burns Zoom */}
         <HeroBackground />
 
         {/* Content Container */}
-        <div className="relative z-10 w-full px-6 md:px-16 lg:px-24 select-none">
+        <div className="relative z-10 w-full px-4 sm:px-6 md:px-16 lg:px-24 select-none">
           <div className="w-full text-left space-y-5 md:space-y-6">
             {/* Main Headline */}
             <div className="space-y-2 md:space-y-3">
@@ -117,8 +109,8 @@ export default async function Home() {
             </h2>
 
             {/* Korean Paragraph Description */}
-            <p className="text-sm sm:text-base md:text-lg lg:text-xl text-white/95 leading-relaxed max-w-5xl font-paperlogy font-[500] pt-2 md:pt-4 drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] select-none">
-              다산제약은 한국 최고의 실학자이자 과학자였던 정약용 선생의 愛民정신을 창업이념으로 삼아<br />인류의 건강과 행복한 삶을 위해 필요한 제제기술 및 합성기술 연구와 우수한 의약품 생산을 위해<br />끊임없이 노력하고 있습니다.
+            <p className="text-sm sm:text-base md:text-lg lg:text-xl text-white/95 leading-relaxed max-w-5xl font-paperlogy font-[500] pt-2 md:pt-4 drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] break-keep select-none">
+              다산제약은 한국 최고의 실학자이자 과학자였던 정약용 선생의 愛民정신을 창업이념으로 삼아 <br className="hidden md:inline" />인류의 건강과 행복한 삶을 위해 필요한 제제기술 및 합성기술 연구와 우수한 의약품 생산을 위해 <br className="hidden md:inline" />끊임없이 노력하고 있습니다.
             </p>
 
             {/* Learn More Button */}
@@ -153,7 +145,7 @@ export default async function Home() {
 
       {/* 4. Inquiry Bottom Banner */}
       <ScrollReveal>
-        <div className="w-full bg-gradient-to-r from-brand-green to-brand-green-dark py-8 md:py-10 px-6 md:px-16 lg:px-24 z-10">
+        <div className="w-full bg-gradient-to-r from-brand-green to-brand-green-dark py-8 md:py-10 px-4 sm:px-6 md:px-16 lg:px-24 z-10">
           <div className="w-full flex flex-col md:flex-row md:items-center md:justify-between gap-6 md:gap-8">
             {/* Left Column: Title & Sub */}
             <div className="text-left space-y-1.5 font-pretendard">
@@ -167,16 +159,21 @@ export default async function Home() {
 
             {/* Right Column: Operating Hours & Button */}
             <div className="flex flex-col sm:flex-row sm:items-center gap-4 md:gap-8">
-              <div className="grid grid-cols-[auto_auto_auto_auto] items-center gap-x-2.5 gap-y-1 text-white/85 font-medium text-[11px] md:text-xs leading-relaxed">
-                <span className="font-semibold text-white/95">평일</span>
-                <span className="tabular-nums">AM 09:00</span>
-                <span className="text-white/60 text-center">-</span>
-                <span className="tabular-nums">PM 06:00</span>
+              <div className="flex flex-col items-center gap-1">
+                <span className="text-white font-bold text-base md:text-lg tracking-wider tabular-nums leading-tight">
+                  02.2679.5206
+                </span>
+                <div className="grid grid-cols-[auto_auto_auto_auto] items-center gap-x-2.5 gap-y-0.5 text-white/85 font-medium text-[11px] md:text-xs leading-relaxed">
+                  <span className="font-semibold text-white/95">평일</span>
+                  <span className="tabular-nums">AM 09:00</span>
+                  <span className="text-white/60 text-center">-</span>
+                  <span className="tabular-nums">PM 06:00</span>
 
-                <span className="font-semibold text-white/95">점심</span>
-                <span className="tabular-nums">PM 12:30</span>
-                <span className="text-white/60 text-center">-</span>
-                <span className="tabular-nums">PM 01:30</span>
+                  <span className="font-semibold text-white/95">점심</span>
+                  <span className="tabular-nums">PM 12:30</span>
+                  <span className="text-white/60 text-center">-</span>
+                  <span className="tabular-nums">PM 01:30</span>
+                </div>
               </div>
               <div>
                 <Link

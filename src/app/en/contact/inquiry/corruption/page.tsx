@@ -3,32 +3,19 @@ import Link from 'next/link';
 import ContactForm from '@/components/ContactForm';
 import { navigationData } from '@/lib/navigation';
 import SubmenuTabBar from '@/components/SubmenuTabBar';
-import { query } from '@/lib/db';
+import { buildSeoMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 
 export async function generateMetadata(): Promise<Metadata> {
-  try {
-    let results = await query('SELECT content FROM admin_contents WHERE page_key = ?', ['seo/en/contact/inquiry/corruption']);
-    if (!results || results.length === 0 || !results[0].content) {
-      results = await query('SELECT content FROM admin_contents WHERE page_key = ?', ['seo/en/contact']);
-    }
-
-    if (results && results.length > 0 && results[0].content) {
-      const [title, keywords, description] = results[0].content.split('|');
-      return {
-        title: title || 'Corruption Report (Anonymous) | DASAN Pharmaceutical',
-        keywords: keywords || 'DASAN Pharmaceutical, Corruption Report, Whistleblowing, Ethical Management',
-        description: description || 'Ethical management reporting and anonymous corruption report inquiry page of DASAN Pharmaceutical. Informant identity is strictly confidential.',
-      };
-    }
-  } catch (e) {
-    console.error('Failed to load contact corruption inquiry page metadata:', e);
-  }
-  return {
-    title: 'Corruption Report (Anonymous) | DASAN Pharmaceutical',
-    description: 'Ethical management reporting and anonymous corruption report inquiry page of DASAN Pharmaceutical. Informant identity is strictly confidential.',
-    keywords: 'DASAN Pharmaceutical, Corruption Report, Whistleblowing, Ethical Management',
-  };
+  return buildSeoMetadata({
+    pageKeys: ['seo/en/contact/inquiry/corruption', 'seo/en/contact'],
+    canonicalPath: '/en/contact/inquiry/corruption',
+    fallbackTitle: 'Corruption Report (Anonymous) | Dasan Pharmaceutical',
+    fallbackKeywords: 'Dasan Pharmaceutical, Corruption Report, Whistleblowing, Ethical Management',
+    fallbackDescription:
+      'Ethical management reporting and anonymous corruption report inquiry page of Dasan Pharmaceutical. Informant identity is strictly confidential.',
+    locale: 'en',
+  });
 }
 
 export default function ContactCorruptionInquiryPage() {
@@ -99,7 +86,7 @@ export default function ContactCorruptionInquiryPage() {
                 <span className="text-gray-400">{activeMajor}</span>
               </div>
               
-              <h2 className="text-3xl md:text-4xl font-black text-brand-blue tracking-tight text-center mb-6">{activeTitle}</h2>
+              <h1 className="text-3xl md:text-4xl font-black text-brand-blue tracking-tight text-center mb-6">{activeTitle}</h1>
 
               {/* Premium Glassmorphic Tab Bar with Sliding Animation */}
               <SubmenuTabBar subMenus={activeMajorObj?.subMenus || []} currentPath={currentPath} />

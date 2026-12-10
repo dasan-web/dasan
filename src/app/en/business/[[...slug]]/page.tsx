@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
+import { redirect, notFound } from 'next/navigation';
 import { navigationData } from '@/lib/navigation';
 import SubmenuTabBar from '@/components/SubmenuTabBar';
 import { CheckCircle, ShieldCheck, Truck, Layers, Award, FileSpreadsheet } from 'lucide-react';
@@ -10,43 +10,52 @@ import ProductNewsBoard from '@/components/ProductNewsBoard';
 import type { Metadata } from 'next';
 
 import { query } from '@/lib/db';
+import { sanitizeHtml } from '@/lib/sanitize';
+import { buildSeoMetadata, findNavTitle } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const resolvedParams = await params;
   const slug = resolvedParams.slug || [];
-  const pageKey = `en/business/${slug.join('/')}`;
+  const joined = slug.join('/');
+  const pageKey = `en/business/${joined}`;
+  const normalizedPath = joined ? `/business/${joined}` : '/business/finished/search';
+  const canonicalPath = `/en${normalizedPath}`;
 
-  try {
-    // 1. Try page-specific SEO
-    let results = await query('SELECT content FROM admin_contents WHERE page_key = ?', [`seo/${pageKey}`]);
-    
-    // If not found or empty, fall back to main Business SEO
-    if (!results || results.length === 0 || !results[0].content) {
-      results = await query('SELECT content FROM admin_contents WHERE page_key = ?', ['seo/en/business']);
-    }
-
-    if (results && results.length > 0 && results[0].content) {
-      const [title, keywords, description] = results[0].content.split('|');
-      let finalTitle = title;
-      if (!finalTitle || finalTitle.includes('Business') || finalTitle === '제품검색' || finalTitle === '제품소식' || finalTitle === '원료의약품(API)' || finalTitle === '원료의약품 중간체' || finalTitle.includes('CDMO')) {
-        finalTitle = '다산제약_Business';
+  if (slug.length === 3 && slug[0] === 'finished' && slug[1] === 'search') {
+    try {
+      const rows = await query<any[]>(
+        'SELECT name, english_name, type, efficacy, ingredient FROM products WHERE id = ? LIMIT 1',
+        [slug[2]]
+      );
+      if (rows && rows.length > 0) {
+        const p = rows[0];
+        const prodTitle = p.english_name || p.name;
+        return buildSeoMetadata({
+          pageKeys: [],
+          canonicalPath,
+          fallbackTitle: `${prodTitle} | Dasan Pharmaceutical`,
+          fallbackKeywords: `${prodTitle}, Dasan Pharmaceutical, Finished Drug, CDMO`,
+          fallbackDescription: `Product information for ${prodTitle} by Dasan Pharmaceutical.`,
+          locale: 'en',
+        });
       }
-      return {
-        title: finalTitle,
-        keywords: keywords || '의약품 CDMO, 완제의약품 위탁생산, Pharmaceutical CDMO, CMO',
-        description: description || '다산제약의 완제의약품, API 원료의약품 공급 및 의약품 위탁개발생산(CDMO) 사업 영역을 소개합니다.',
-      };
+    } catch (err) {
+      console.error('Failed to load English product metadata:', err);
     }
-  } catch (e) {
-    console.error('Failed to load business page metadata:', e);
   }
-  return {
-    title: '다산제약_Business',
-    description: '다산제약의 완제의약품, API 원료의약품 공급 및 의약품 위탁개발생산(CDMO) 사업 영역을 소개합니다.',
-    keywords: '의약품 CDMO, 완제의약품 위탁생산, Pharmaceutical CDMO, CMO',
-  };
+
+  const navTitle = findNavTitle(normalizedPath, true);
+  return buildSeoMetadata({
+    pageKeys: [`seo/${pageKey}`, 'seo/en/business'],
+    canonicalPath,
+    fallbackTitle: navTitle ? `${navTitle} | Dasan Pharmaceutical` : 'Business & Products | Dasan Pharmaceutical',
+    fallbackKeywords: 'Pharmaceutical CDMO, Finished Drug, API, CMO, Dasan Pharmaceutical',
+    fallbackDescription:
+      'Explore Dasan Pharmaceutical finished drugs, active pharmaceutical ingredients (API), and global CDMO services.',
+    locale: 'en',
+  });
 }
 
 interface Params {
@@ -77,9 +86,9 @@ export default async function BusinessCatchAllPage({ params }: Params) {
   }
 
   let activeTitle = 'Product';
-  let activeMajor = '완제의약품';
+  let activeMajor = 'Finished Drug';
   let activeMajorObj = null;
-  
+
   const isCdmo = currentPath.startsWith('/business/cdmo');
   const targetGrand = isCdmo
     ? navigationData.find(g => g.name === 'CDMO')
@@ -87,7 +96,11 @@ export default async function BusinessCatchAllPage({ params }: Params) {
 
   if (targetGrand) {
     for (const major of targetGrand.majors) {
-      if (currentPath === `/business/${major.name.toLowerCase()}` || (major.enName && currentPath === `/business/${major.enName.toLowerCase()}`)) {
+      if (
+        major.link === currentPath ||
+        currentPath === `/business/${major.name.toLowerCase()}` ||
+        (major.enName && currentPath === `/business/${major.enName.toLowerCase()}`)
+      ) {
         activeTitle = major.subMenus[0]?.enName || major.subMenus[0]?.name || major.enName || major.name;
         activeMajor = major.enName || major.name;
         activeMajorObj = major;
@@ -260,7 +273,7 @@ export default async function BusinessCatchAllPage({ params }: Params) {
               <span>{platformTitle}</span>
             </h4>
             {(typeof intro === 'string' && (intro.includes('<p') || intro.includes('<h'))) ? (
-              <div dangerouslySetInnerHTML={{ __html: intro }} className="[&_p]:text-gray-650 [&_p]:text-sm [&_p]:leading-relaxed [&_p]:whitespace-pre-wrap [&_h4]:font-bold [&_strong]:font-bold" />
+              <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(intro) }} className="[&_p]:text-gray-650 [&_p]:text-sm [&_p]:leading-relaxed [&_p]:whitespace-pre-wrap [&_h4]:font-bold [&_strong]:font-bold" />
             ) : (
               <p className="text-gray-650 text-sm leading-relaxed whitespace-pre-wrap">
                 {intro}
@@ -285,11 +298,7 @@ export default async function BusinessCatchAllPage({ params }: Params) {
       }
 
       default:
-        return (
-          <div className="text-center py-12 text-gray-500 text-sm">
-            Detailed information is being prepared.
-          </div>
-        );
+        notFound();
     }
   };
 
@@ -359,7 +368,7 @@ export default async function BusinessCatchAllPage({ params }: Params) {
                 </div>
               )}
               
-              <h2 className="text-3xl md:text-4xl font-black text-brand-blue tracking-tight text-center mb-6">{activeTitle}</h2>
+              <h1 className="text-3xl md:text-4xl font-black text-brand-blue tracking-tight text-center mb-6">{activeTitle}</h1>
 
               {/* Premium Glassmorphic Tab Bar with Sliding Animation */}
               <SubmenuTabBar subMenus={activeMajorObj?.subMenus || []} currentPath={currentPath} />

@@ -1,17 +1,14 @@
 import { NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
 import { query } from '@/lib/db';
-import { decryptSession } from '@/lib/auth';
+import { getValidAdminSession, requireAdminAuth } from '@/lib/auth';
+import { sanitizeUrl } from '@/lib/sanitize';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(request: Request) {
+export async function GET() {
   try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get('dasan-admin-session')?.value;
-    const session = token ? decryptSession(token) : null;
-
-    if (!session || !session.expiresAt || Date.now() > session.expiresAt) {
+    const session = await getValidAdminSession();
+    if (!session) {
       return NextResponse.json(
         { error: '인증 세션이 만료되었습니다. 다시 로그인해주세요.' },
         { status: 401 }
@@ -30,29 +27,27 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const auth = await requireAdminAuth(['super_admin', 'editor']);
+  if (auth.error) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+
   try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get('dasan-admin-session')?.value;
-    const session = token ? decryptSession(token) : null;
-
-    if (!session || !session.expiresAt || Date.now() > session.expiresAt) {
-      return NextResponse.json(
-        { error: '인증 세션이 만료되었습니다. 다시 로그인해주세요.' },
-        { status: 401 }
-      );
-    }
-
-    if (session.role !== 'super_admin' && session.role !== 'editor') {
-      return NextResponse.json(
-        { error: '해당 권한이 없습니다.' },
-        { status: 403 }
-      );
-    }
-
     const { title, content, link_url, start_date, end_date, is_active, width, height, top_pos, left_pos } = await request.json();
 
     if (!title) {
       return NextResponse.json({ error: '제목은 필수입니다.' }, { status: 400 });
+    }
+
+    let safeLinkUrl: string | null = null;
+    if (link_url && String(link_url).trim()) {
+      safeLinkUrl = sanitizeUrl(String(link_url), false);
+      if (!safeLinkUrl) {
+        return NextResponse.json(
+          { error: '허용되지 않는 링크 URL 형식입니다. (http://, https:// 또는 / 경로만 허용)' },
+          { status: 400 }
+        );
+      }
     }
 
     const sql = `
@@ -62,14 +57,14 @@ export async function POST(request: Request) {
     const params = [
       title,
       content || '',
-      link_url || null,
+      safeLinkUrl,
       start_date || null,
       end_date || null,
       is_active === undefined ? 1 : is_active,
       width || 400,
       height || 400,
       top_pos || 100,
-      left_pos || 100
+      left_pos || 100,
     ];
 
     await query(sql, params);
@@ -85,29 +80,27 @@ export async function POST(request: Request) {
 }
 
 export async function PUT(request: Request) {
+  const auth = await requireAdminAuth(['super_admin', 'editor']);
+  if (auth.error) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+
   try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get('dasan-admin-session')?.value;
-    const session = token ? decryptSession(token) : null;
-
-    if (!session || !session.expiresAt || Date.now() > session.expiresAt) {
-      return NextResponse.json(
-        { error: '인증 세션이 만료되었습니다. 다시 로그인해주세요.' },
-        { status: 401 }
-      );
-    }
-
-    if (session.role !== 'super_admin' && session.role !== 'editor') {
-      return NextResponse.json(
-        { error: '해당 권한이 없습니다.' },
-        { status: 403 }
-      );
-    }
-
     const { id, title, content, link_url, start_date, end_date, is_active, width, height, top_pos, left_pos } = await request.json();
 
     if (!id || !title) {
       return NextResponse.json({ error: 'ID와 제목은 필수입니다.' }, { status: 400 });
+    }
+
+    let safeLinkUrl: string | null = null;
+    if (link_url && String(link_url).trim()) {
+      safeLinkUrl = sanitizeUrl(String(link_url), false);
+      if (!safeLinkUrl) {
+        return NextResponse.json(
+          { error: '허용되지 않는 링크 URL 형식입니다. (http://, https:// 또는 / 경로만 허용)' },
+          { status: 400 }
+        );
+      }
     }
 
     const sql = `
@@ -118,7 +111,7 @@ export async function PUT(request: Request) {
     const params = [
       title,
       content || '',
-      link_url || null,
+      safeLinkUrl,
       start_date || null,
       end_date || null,
       is_active === undefined ? 1 : is_active,
@@ -126,7 +119,7 @@ export async function PUT(request: Request) {
       height || 400,
       top_pos || 100,
       left_pos || 100,
-      id
+      id,
     ];
 
     await query(sql, params);
@@ -142,25 +135,12 @@ export async function PUT(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  const auth = await requireAdminAuth(['super_admin', 'editor']);
+  if (auth.error) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+
   try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get('dasan-admin-session')?.value;
-    const session = token ? decryptSession(token) : null;
-
-    if (!session || !session.expiresAt || Date.now() > session.expiresAt) {
-      return NextResponse.json(
-        { error: '인증 세션이 만료되었습니다. 다시 로그인해주세요.' },
-        { status: 401 }
-      );
-    }
-
-    if (session.role !== 'super_admin' && session.role !== 'editor') {
-      return NextResponse.json(
-        { error: '해당 권한이 없습니다.' },
-        { status: 403 }
-      );
-    }
-
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');
 

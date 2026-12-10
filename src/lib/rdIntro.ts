@@ -21,6 +21,7 @@ export interface RdIntroDivision {
   subTitle: string;
   leadDesc: string;
   detailDesc: string;
+  image?: string;
   subFields: RdIntroDivisionField[];
 }
 
@@ -28,6 +29,7 @@ export interface RdIntroData {
   // 1. Hero Vision
   heroTitle: string;
   heroSubtitle: string;
+  heroImage?: string;
 
   // 2. Central Research Institute Overview
   centerTitle: string;
@@ -61,6 +63,7 @@ export const DEFAULT_RD_CENTER_HIGHLIGHTS: string[] = [
 export const DEFAULT_RD_INTRO_DATA: RdIntroData = {
   heroTitle: '다산제약은 세계 무대에서 인정받는 연구 중심 기업으로 나아갑니다.',
   heroSubtitle: '차별화된 R&D 파이프라인과 글로벌 네트워크를 기반으로 세계 시장과 함께 성장하는 연구 파트너가 되겠습니다.',
+  heroImage: '/poster_rd.jpg',
 
   centerTitle: '중앙 연구소',
   centerDesc1: '',
@@ -139,6 +142,7 @@ export const DEFAULT_RD_INTRO_DATA: RdIntroData = {
       subTitle: 'FORMULATION DIVISION',
       leadDesc: '제제연구소는 약물의 물성과 체내 동태(PK)에 대한 깊은 이해를 바탕으로, 기존 의약품의 한계를 극복하는 차세대 제형과 고도화된 약물전달시스템(DDS)을 연구합니다.',
       detailDesc: '당사의 핵심 제제 기술이 집약된 **Multistra® 플랫폼**은 약물별 맞춤형 방출 제어와 생체이용률 개선을 실현하며, 고난도 다층정 및 서방화 기술을 접목해 복약 순응도를 개선한 개량신약과 신규 복합제를 창출합니다.\n\nGlatt Multilab® GPCG 코팅기, HATA 다층정 타정기 등 선진 공정 설비로 연구실(Lab) 단계부터 대량 상업생산까지 일관된 공정 재현성을 구현하며, HPLC, GC, DSC, 입도분석기 및 자동 용출 시스템(Automated Dissolution) 등 자체 분석 인프라를 통해 최적의 제제 품질을 보증합니다.',
+      image: '/core_business_api.jpg',
       subFields: []
     },
     {
@@ -147,6 +151,7 @@ export const DEFAULT_RD_INTRO_DATA: RdIntroData = {
       subTitle: 'SYNTHESIS DIVISION',
       leadDesc: '합성연구소는 정밀 유기합성 및 공정 화학 역량을 기반으로, 신약 후보물질부터 고부가가치 원료의약품(API)까지 혁신적인 합성 솔루션을 창출합니다.',
       detailDesc: '초기 합성 경로 탐색부터 공정 최적화 및 기술 이전에 이르는 전 주기 프로세스 디자인을 수행하며, 신규염(Salt), 결정형(Polymorph) 변경 및 Pro-drug 설계를 통해 독자적인 지식재산권을 확보하고 약물의 물리·화학적 안정성을 극대화합니다.\n\n20L~50L Pilot-scale 다목적 반응 설비를 활용해 상업생산까지의 안정적인 공정 전환을 구현하며, 합성 단계별 부산물 및 유전독성 불순물을 정밀 제어하여 글로벌 규제 기준을 충족하는 고순도 API를 개발합니다.',
+      image: '/rd_synthesis_lab.jpg',
       subFields: []
     }
   ]
@@ -166,6 +171,9 @@ export function parseRdIntroData(raw: string | null | undefined): RdIntroData {
       return {
         heroTitle: typeof parsed.heroTitle === 'string' ? parsed.heroTitle : DEFAULT_RD_INTRO_DATA.heroTitle,
         heroSubtitle: typeof parsed.heroSubtitle === 'string' ? parsed.heroSubtitle : DEFAULT_RD_INTRO_DATA.heroSubtitle,
+        heroImage: typeof parsed.heroImage === 'string' && parsed.heroImage.trim()
+          ? parsed.heroImage.trim()
+          : DEFAULT_RD_INTRO_DATA.heroImage,
         centerTitle: typeof parsed.centerTitle === 'string' ? parsed.centerTitle : DEFAULT_RD_INTRO_DATA.centerTitle,
         centerDesc1: typeof parsed.centerDesc1 === 'string' ? parsed.centerDesc1 : DEFAULT_RD_INTRO_DATA.centerDesc1,
         centerDesc2: typeof parsed.centerDesc2 === 'string' ? parsed.centerDesc2 : DEFAULT_RD_INTRO_DATA.centerDesc2,
@@ -190,6 +198,9 @@ export function parseRdIntroData(raw: string | null | undefined): RdIntroData {
         divisions: Array.isArray(parsed.divisions) && parsed.divisions.length > 0
           ? parsed.divisions.map((d: any) => ({
               ...d,
+              image: typeof d.image === 'string' && d.image.trim()
+                ? d.image.trim()
+                : (d.id === 'A' ? '/core_business_api.jpg' : '/rd_synthesis_lab.jpg'),
               subFields: Array.isArray(d.subFields)
                 ? d.subFields.map((f: any) => ({
                     ...f,

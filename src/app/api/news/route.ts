@@ -1,24 +1,6 @@
 import { NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
 import { query } from '@/lib/db';
-import { decryptSession } from '@/lib/auth';
-
-// Helper function to verify user role
-async function checkAuth(allowedRoles: string[]) {
-  const cookieStore = await cookies();
-  const token = cookieStore.get('dasan-admin-session')?.value;
-  const session = token ? decryptSession(token) : null;
-
-  if (!session || !session.expiresAt || Date.now() > session.expiresAt) {
-    return { error: '인증 세션이 만료되었습니다. 다시 로그인해주세요.', status: 401 };
-  }
-
-  if (!allowedRoles.includes(session.role)) {
-    return { error: `이 작업을 수행할 권한이 없습니다. (허용 권한: ${allowedRoles.map(r => r === 'super_admin' ? '최고관리자' : '콘텐츠관리자').join(', ')})`, status: 403 };
-  }
-
-  return { session };
-}
+import { requireAdminAuth } from '@/lib/auth';
 
 export async function GET(request: Request) {
   try {
@@ -26,14 +8,14 @@ export async function GET(request: Request) {
     const category = searchParams.get('category');
 
     let selectSql = 'SELECT * FROM news';
-    let params: any[] = [];
+    const params: any[] = [];
 
     if (category) {
       selectSql += ' WHERE category = ?';
       params.push(category);
     }
 
-    selectSql += ' ORDER BY created_at DESC LIMIT 50';
+    selectSql += ' ORDER BY created_at DESC LIMIT 1000';
 
     const newsItems = await query(selectSql, params);
     return NextResponse.json(newsItems);
@@ -47,15 +29,15 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const auth = await checkAuth(['super_admin', 'editor', 'connect_editor']);
-  if (auth.error) {
-    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  const auth = await requireAdminAuth(['super_admin', 'editor', 'connect_editor']);
+  if (auth.error || !auth.session) {
+    return NextResponse.json({ error: auth.error || '인증이 필요합니다.' }, { status: auth.status || 401 });
   }
 
   try {
     const { category, sub_category, title, content, file_url, file_name } = await request.json();
 
-    if (auth.session && auth.session.role === 'connect_editor') {
+    if (auth.session.role === 'connect_editor') {
       if (category !== 'press' && category !== 'media') {
         return NextResponse.json(
           { error: '뉴스룸(보도자료/홍보자료실) 글만 등록할 수 있는 권한입니다.' },
@@ -81,7 +63,7 @@ export async function POST(request: Request) {
       title,
       content || '',
       file_url || null,
-      file_name || null
+      file_name || null,
     ]);
 
     return NextResponse.json({
@@ -98,28 +80,39 @@ export async function POST(request: Request) {
 }
 
 export async function PUT(request: Request) {
-  const auth = await checkAuth(['super_admin', 'editor', 'connect_editor']);
-  if (auth.error) {
-    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  const auth = await requireAdminAuth(['super_admin', 'editor', 'connect_editor']);
+  if (auth.error || !auth.session) {
+    return NextResponse.json({ error: auth.error || '인증이 필요합니다.' }, { status: auth.status || 401 });
   }
 
   try {
     const { id, category, sub_category, title, content, views, file_url, file_name } = await request.json();
-
-    if (auth.session && auth.session.role === 'connect_editor') {
-      if (category !== 'press' && category !== 'media') {
-        return NextResponse.json(
-          { error: '뉴스룸(보도자료/홍보자료실) 글만 수정할 수 있는 권한입니다.' },
-          { status: 403 }
-        );
-      }
-    }
 
     if (!id || !category || !title || (category !== 'media' && !content)) {
       return NextResponse.json(
         { error: 'ID 및 필수 입력 사항 누락' },
         { status: 400 }
       );
+    }
+
+    if (auth.session.role === 'connect_editor') {
+      // Verify BOTH requested category AND existing DB row category to prevent cross-category overwrite
+      if (category !== 'press' && category !== 'media') {
+        return NextResponse.json(
+          { error: '뉴스룸(보도자료/홍보자료실) 글만 수정할 수 있는 권한입니다.' },
+          { status: 403 }
+        );
+      }
+      const existing = await query<any[]>('SELECT category FROM news WHERE id = ?', [id]);
+      if (!existing || existing.length === 0) {
+        return NextResponse.json({ error: '수정할 글을 찾을 수 없습니다.' }, { status: 404 });
+      }
+      if (existing[0].category !== 'press' && existing[0].category !== 'media') {
+        return NextResponse.json(
+          { error: '뉴스룸(보도자료/홍보자료실) 글만 수정할 수 있는 권한입니다.' },
+          { status: 403 }
+        );
+      }
     }
 
     const updateSql = `
@@ -135,7 +128,7 @@ export async function PUT(request: Request) {
       views || 0,
       file_url || null,
       file_name || null,
-      id
+      id,
     ]);
 
     return NextResponse.json({ message: '글이 성공적으로 수정되었습니다.' });
@@ -149,7 +142,7 @@ export async function PUT(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const auth = await checkAuth(['super_admin']);
+  const auth = await requireAdminAuth(['super_admin']);
   if (auth.error) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }

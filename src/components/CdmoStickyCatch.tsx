@@ -61,7 +61,7 @@ export default function CdmoStickyCatch({
     const applyMode = (expanded: boolean) => {
       expandedRef.current = expanded;
 
-      if (window.innerWidth < 1024) {
+      if (window.innerWidth < 1024 || window.innerHeight < 540) {
         runway.style.height = '';
         sticky.style.top = '';
         delete runway.dataset.stickyTop;

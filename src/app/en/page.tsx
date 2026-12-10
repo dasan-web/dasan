@@ -10,6 +10,7 @@ import PopupWrapper from '@/components/PopupWrapper';
 import CoreBusinessSection from '@/components/CoreBusinessSection';
 import CdmoStickyCatch from '@/components/CdmoStickyCatch';
 import { query } from '@/lib/db';
+import { buildSeoMetadata } from '@/lib/seo';
 import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 
@@ -17,24 +18,15 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 export async function generateMetadata(): Promise<Metadata> {
-  try {
-    const results = await query('SELECT content FROM admin_contents WHERE page_key = ?', ['seo/main']);
-    if (results && results.length > 0) {
-      const [title, keywords, description] = results[0].content.split('|');
-      return {
-        title: title || 'Dasan Pharmaceutical | Pharmaceutical CDMO',
-        keywords: keywords || 'Dasan Pharmaceutical, Pharmaceutical CDMO, CDMO, dspharm',
-        description: description || 'Dasan Pharmaceutical is a global pharmaceutical company creating a healthy life through continuous R&D and high-quality drug production.',
-      };
-    }
-  } catch (e) {
-    console.error('Failed to load main page metadata:', e);
-  }
-  return {
-    title: 'Dasan Pharmaceutical | Pharmaceutical CDMO',
-    keywords: 'Dasan Pharmaceutical, Pharmaceutical CDMO, CDMO, dspharm',
-    description: 'Dasan Pharmaceutical is a global pharmaceutical company creating a healthy life through continuous R&D and high-quality drug production.',
-  };
+  return buildSeoMetadata({
+    pageKeys: ['seo/en/main'],
+    canonicalPath: '/en',
+    fallbackTitle: 'Dasan Pharmaceutical | Global CDMO Company',
+    fallbackKeywords: 'Dasan Pharmaceutical, Pharmaceutical CDMO, DDS, API, dspharm',
+    fallbackDescription:
+      'Dasan Pharmaceutical is a global CDMO pharmaceutical company creating a healthy life through continuous R&D and high-quality drug production.',
+    locale: 'en',
+  });
 }
 
 export default async function Home() {
@@ -96,12 +88,12 @@ export default async function Home() {
       <PopupWrapper />
       {/* 1. Hero Banner Section (downward-only gentle sticky scroll-catch matching CDMO) */}
       <CdmoStickyCatch id="hero" holdVh={0.55} minTop={96} maxTop={96} downOnly>
-      <section className="relative w-full h-[90vh] md:h-[calc(100vh-96px)] overflow-hidden flex items-start pt-8 sm:pt-10 md:pt-12 lg:pt-14 bg-white select-none">
+      <section className="relative w-full min-h-[90vh] md:min-h-[calc(100vh-96px)] h-auto pb-20 md:pb-24 overflow-x-hidden flex items-start pt-8 sm:pt-10 md:pt-12 lg:pt-14 bg-white select-none">
         {/* Background DNA Helix Image - Spring Mouse Parallax & Ken Burns Zoom */}
         <HeroBackground />
 
         {/* Content Container */}
-        <div className="relative z-10 w-full px-6 md:px-16 lg:px-24 select-none">
+        <div className="relative z-10 w-full px-4 sm:px-6 md:px-16 lg:px-24 select-none">
           <div className="w-full text-left space-y-5 md:space-y-6">
             {/* Main Headline */}
             <div className="space-y-2 md:space-y-3">
@@ -153,7 +145,7 @@ export default async function Home() {
 
       {/* 4. Inquiry Bottom Banner */}
       <ScrollReveal>
-        <div className="w-full bg-gradient-to-r from-brand-green to-brand-green-dark py-8 md:py-10 px-6 md:px-16 lg:px-24 z-10">
+        <div className="w-full bg-gradient-to-r from-brand-green to-brand-green-dark py-8 md:py-10 px-4 sm:px-6 md:px-16 lg:px-24 z-10">
           <div className="w-full flex flex-col md:flex-row md:items-center md:justify-between gap-6 md:gap-8">
             {/* Left Column: Title & Sub */}
             <div className="text-left space-y-1.5 font-pretendard">
@@ -167,16 +159,21 @@ export default async function Home() {
 
             {/* Right Column: Operating Hours & Button */}
             <div className="flex flex-col sm:flex-row sm:items-center gap-4 md:gap-8">
-              <div className="grid grid-cols-[auto_auto_auto_auto] items-center gap-x-2.5 gap-y-1 text-white/85 font-medium text-[11px] md:text-xs leading-relaxed">
-                <span className="font-semibold text-white/95">Weekdays</span>
-                <span className="tabular-nums">09:00 AM</span>
-                <span className="text-white/60 text-center">-</span>
-                <span className="tabular-nums">06:00 PM</span>
+              <div className="flex flex-col items-center gap-1">
+                <span className="text-white font-bold text-base md:text-lg tracking-wider tabular-nums leading-tight">
+                  02.2679.5206
+                </span>
+                <div className="grid grid-cols-[auto_auto_auto_auto] items-center gap-x-2.5 gap-y-0.5 text-white/85 font-medium text-[11px] md:text-xs leading-relaxed">
+                  <span className="font-semibold text-white/95">Weekdays</span>
+                  <span className="tabular-nums">09:00 AM</span>
+                  <span className="text-white/60 text-center">-</span>
+                  <span className="tabular-nums">06:00 PM</span>
 
-                <span className="font-semibold text-white/95">Lunch</span>
-                <span className="tabular-nums">12:30 PM</span>
-                <span className="text-white/60 text-center">-</span>
-                <span className="tabular-nums">01:30 PM</span>
+                  <span className="font-semibold text-white/95">Lunch</span>
+                  <span className="tabular-nums">12:30 PM</span>
+                  <span className="text-white/60 text-center">-</span>
+                  <span className="tabular-nums">01:30 PM</span>
+                </div>
               </div>
               <div>
                 <Link

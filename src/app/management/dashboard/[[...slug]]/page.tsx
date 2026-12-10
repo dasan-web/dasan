@@ -15,7 +15,7 @@ import {
   ChevronRight, ChevronDown, CheckCircle2, ListFilter, Search, Download, Globe, X,
   Heart, BookOpen, MessageSquare, LineChart,
   CheckCircle, ShieldCheck, Truck, Layers, RotateCcw,
-  Mail, Send, UploadCloud, Image as ImageIcon, Award, Building2, Users, Zap, Factory, MapPin, Sparkles
+  Mail, Send, UploadCloud, Image as ImageIcon, Award, Building2, Users, Zap, Factory, MapPin, Sparkles, Eye, EyeOff
 } from 'lucide-react';
 import DetailedFinancialTables from '@/components/DetailedFinancialTables';
 import TalentValuesInteractive from '@/components/TalentValuesInteractive';
@@ -33,6 +33,7 @@ import LocationMapSection from '@/components/LocationMapSection';
 import PhilosophyGraphic from '@/components/PhilosophyGraphic';
 import { parseBusinessApiData, serializeBusinessApiData, DEFAULT_BUSINESS_API_DATA, BusinessApiData } from '@/lib/businessApi';
 import { parseBusinessCdmoData, serializeBusinessCdmoData, DEFAULT_BUSINESS_CDMO_DATA, BusinessCdmoData } from '@/lib/businessCdmo';
+import { sanitizeHtml } from '@/lib/sanitize';
 
 
 const seoSubpages: { [key: string]: { key: string; label: string }[] } = {
@@ -80,9 +81,9 @@ const seoSubpages: { [key: string]: { key: string; label: string }[] } = {
   ],
 };
 
-export const DEFAULT_ANNOUNCEMENT_CONTENT = '주주 중심 경영과 공정한 기업 가치 평가|다산제약의 경영 실적 및 투자 공시 자료는 관련 법령에 의거하여 명확하고 성실하게 공개되고 있습니다. 주주 및 투자자 여러분의 이해를 돕기 위해 실시간 재무 핵심 지표를 제공합니다.|https://dart.fss.or.kr/html/search/SearchCompanyIR3_M.html?textCrpNM=%EB%8B%A4%EC%82%B0%EC%A0%9C%EC%95%BD';
+const DEFAULT_ANNOUNCEMENT_CONTENT = '주주 중심 경영과 공정한 기업 가치 평가|다산제약의 경영 실적 및 투자 공시 자료는 관련 법령에 의거하여 명확하고 성실하게 공개되고 있습니다. 주주 및 투자자 여러분의 이해를 돕기 위해 실시간 재무 핵심 지표를 제공합니다.|https://dart.fss.or.kr/html/search/SearchCompanyIR3_M.html?textCrpNM=%EB%8B%A4%EC%82%B0%EC%A0%9C%EC%95%BD';
 
-export const DEFAULT_FINANCIAL_CONTENT = `주주 중심 경영과 공정한 기업 가치 평가
+const DEFAULT_FINANCIAL_CONTENT = `주주 중심 경영과 공정한 기업 가치 평가
 다산제약의 경영 실적 및 투자 공시 자료는 관련 법령에 의거하여 명확하고 성실하게 공개되고 있습니다. 주주 및 투자자 여러분의 이해를 돕기 위해 실시간 재무 핵심 지표를 제공합니다.
 2023년 (개별)|2024년 (개별)|2025년 (연결)
 매출액 | 79,275 | 92,734 | 110,191
@@ -214,13 +215,13 @@ export default function AdminDashboardPage() {
   const [activeSeoTab, setActiveSeoTab] = useState('seo/main');
   const [activeSeoSubpage, setActiveSeoSubpage] = useState('seo/main');
   const [showDataDropdown, setShowDataDropdown] = useState(false);
-  const [previewWidthMode, setPreviewWidthMode] = useState<'normal' | 'wide' | 'expanded'>('wide');
+  const [previewWidthMode, setPreviewWidthMode] = useState<'hidden' | 'normal' | 'wide' | 'expanded'>('wide');
   const [financialEditorTab, setFinancialEditorTab] = useState<'summary' | 'cons_bs' | 'sep_bs' | 'cons_is' | 'sep_is'>('summary');
 
   useEffect(() => {
     try {
       const saved = localStorage.getItem('dasan_preview_width_mode');
-      if (saved === 'normal' || saved === 'wide' || saved === 'expanded') {
+      if (saved === 'hidden' || saved === 'normal' || saved === 'wide' || saved === 'expanded') {
         setPreviewWidthMode(saved);
       }
     } catch {
@@ -228,7 +229,7 @@ export default function AdminDashboardPage() {
     }
   }, []);
 
-  const handleSetPreviewWidthMode = (mode: 'normal' | 'wide' | 'expanded') => {
+  const handleSetPreviewWidthMode = (mode: 'hidden' | 'normal' | 'wide' | 'expanded') => {
     setPreviewWidthMode(mode);
     try {
       localStorage.setItem('dasan_preview_width_mode', mode);
@@ -431,6 +432,14 @@ export default function AdminDashboardPage() {
     if (currentUser.username === 'editor3') {
       if (currentSubPath !== 'business/finished/search') {
         navigateTo('business/finished/search', true);
+      }
+    } else if (currentUser.username === 'junmyoung.lee') {
+      if (
+        currentSubPath !== 'rd/intro' &&
+        currentSubPath !== 'rd/activities' &&
+        currentSubPath !== 'rd/pipeline'
+      ) {
+        navigateTo('rd/intro', true);
       }
     } else if (currentUser.role === 'connect_editor') {
       if (
@@ -1842,6 +1851,19 @@ export default function AdminDashboardPage() {
                     }));
                   return { ...grand, majors: filteredMajors };
                 }
+                if (currentUser?.username === 'junmyoung.lee') {
+                  if (grand.name !== 'Innovation') return null;
+                  const filteredMajors = grand.majors.map((major) => ({
+                    ...major,
+                    subMenus: major.subMenus.filter(
+                      (sub) =>
+                        sub.link === '/rd/intro' ||
+                        sub.link === '/rd/activities' ||
+                        sub.link === '/rd/pipeline'
+                    ),
+                  }));
+                  return { ...grand, majors: filteredMajors };
+                }
                 if (currentUser?.role === 'connect_editor') {
                   if (grand.name !== 'Connect') return null;
                   const filteredMajors = grand.majors
@@ -1945,7 +1967,7 @@ export default function AdminDashboardPage() {
             })}
 
             {/* Custom SEO Settings Accordion */}
-            {currentUser?.role !== 'connect_editor' && currentUser?.username !== 'editor3' && (
+            {currentUser?.role !== 'connect_editor' && currentUser?.username !== 'editor3' && currentUser?.username !== 'junmyoung.lee' && (
               <div className="pt-2.5 mt-2.5 border-t border-white/5 space-y-1">
                 <button
                   onClick={() => {
@@ -2950,13 +2972,15 @@ export default function AdminDashboardPage() {
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                     {/* Left: Content Editor Form */}
                     <div className={`${
-                      previewWidthMode === 'expanded' 
+                      previewWidthMode === 'hidden'
+                        ? 'lg:col-span-12 2xl:col-span-12'
+                        : previewWidthMode === 'expanded' 
                         ? 'lg:col-span-4 2xl:col-span-3' 
                         : previewWidthMode === 'normal' 
                         ? 'lg:col-span-6 2xl:col-span-6' 
                         : 'lg:col-span-5 2xl:col-span-4'
                     } bg-[#0a1120]/65 border border-white/10 rounded-2xl p-5 md:p-6 shadow-2xl backdrop-blur-md space-y-4 text-white transition-all duration-300 min-w-0`}>
-                      <div className="flex items-center justify-between pb-2 border-b border-white/10">
+                      <div className="flex items-center justify-between pb-2 border-b border-white/10 gap-2">
                         <h3 className="text-sm font-extrabold text-white">
                           {currentSubPath === 'about/intro'
                             ? '문구 에디터 (기업개요)'
@@ -2965,37 +2989,50 @@ export default function AdminDashboardPage() {
                             : currentSubPath === 'about/ir/financial' ? '재무정보 관리'
                             : '문구 에디터'}
                         </h3>
-                        {currentUser?.role !== 'viewer' && (
-                          <button
-                            onClick={async () => {
-                              const activeKey = currentSubPath === 'about/intro' ? activeIntroTab : currentSubPath;
-                              setSavingStatic(true);
-                              try {
-                                const res = await fetch('/api/management/contents', {
-                                  method: 'PUT',
-                                  headers: { 'Content-Type': 'application/json' },
-                                  body: JSON.stringify({ page_key: activeKey, content: staticContent }),
-                                });
-                                if (res.ok) {
-                                  alert('콘텐츠가 성공적으로 저장되었습니다.');
-                                  fetchStaticContent(activeKey);
-                                } else {
-                                  alert('저장에 실패했습니다.');
+                        <div className="flex items-center gap-2">
+                          {previewWidthMode === 'hidden' && (
+                            <button
+                              type="button"
+                              onClick={() => handleSetPreviewWidthMode('wide')}
+                              className="inline-flex items-center space-x-1.5 bg-white/10 hover:bg-white/15 border border-white/15 text-gray-200 hover:text-white px-3 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer"
+                              title="실시간 미리보기 다시 표시"
+                            >
+                              <Eye size={13} />
+                              <span>미리보기 표시</span>
+                            </button>
+                          )}
+                          {currentUser?.role !== 'viewer' && (
+                            <button
+                              onClick={async () => {
+                                const activeKey = currentSubPath === 'about/intro' ? activeIntroTab : currentSubPath;
+                                setSavingStatic(true);
+                                try {
+                                  const res = await fetch('/api/management/contents', {
+                                    method: 'PUT',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ page_key: activeKey, content: staticContent }),
+                                  });
+                                  if (res.ok) {
+                                    alert('콘텐츠가 성공적으로 저장되었습니다.');
+                                    fetchStaticContent(activeKey);
+                                  } else {
+                                    alert('저장에 실패했습니다.');
+                                  }
+                                } catch (e) {
+                                  console.error(e);
+                                  alert('저장 중 오류 발생');
+                                } finally {
+                                  setSavingStatic(false);
                                 }
-                              } catch (e) {
-                                console.error(e);
-                                alert('저장 중 오류 발생');
-                              } finally {
-                                setSavingStatic(false);
-                              }
-                            }}
-                            disabled={savingStatic}
-                            className="inline-flex items-center space-x-1 bg-brand-green hover:bg-brand-green-dark text-white px-3.5 py-2 rounded-lg text-xs font-bold transition-all hover:scale-[1.02] shadow-md shadow-brand-green/10 cursor-pointer disabled:opacity-50"
-                          >
-                            <Save size={14} />
-                            <span>저장하기</span>
-                          </button>
-                        )}
+                              }}
+                              disabled={savingStatic}
+                              className="inline-flex items-center space-x-1 bg-brand-green hover:bg-brand-green-dark text-white px-3.5 py-2 rounded-lg text-xs font-bold transition-all hover:scale-[1.02] shadow-md shadow-brand-green/10 cursor-pointer disabled:opacity-50"
+                            >
+                              <Save size={14} />
+                              <span>저장하기</span>
+                            </button>
+                          )}
+                        </div>
                       </div>
 
                       <div className="space-y-4">
@@ -5026,6 +5063,66 @@ export default function AdminDashboardPage() {
                                     placeholder="차별화된 R&D 파이프라인과 글로벌 네트워크를 기반으로 세계 시장과 함께 성장하는 연구 파트너가 되겠습니다."
                                   />
                                 </div>
+                                <div className="space-y-1.5 pt-1">
+                                  <label className="text-[11px] font-bold text-gray-400 block">대표 배너 이미지 첨부</label>
+                                  <div className="flex flex-col sm:flex-row items-center gap-3 p-2.5 rounded-xl bg-black/20 border border-white/10">
+                                    <div className="w-36 h-16 rounded-lg overflow-hidden bg-black/40 border border-white/10 shrink-0">
+                                      <img
+                                        src={rdData.heroImage || '/poster_rd.jpg'}
+                                        alt="R&D Center Hero Banner"
+                                        className="w-full h-full object-cover"
+                                      />
+                                    </div>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <input
+                                        type="file"
+                                        accept="image/*"
+                                        id="rd-hero-img-upload"
+                                        className="hidden"
+                                        disabled={uploadingHeroBanner}
+                                        onChange={async (e) => {
+                                          const file = e.target.files?.[0];
+                                          if (!file) return;
+                                          setUploadingHeroBanner(true);
+                                          try {
+                                            const formData = new FormData();
+                                            formData.append('file', file);
+                                            const res = await fetch('/api/upload', { method: 'POST', body: formData });
+                                            if (res.ok) {
+                                              const data = await res.json();
+                                              updateRdIntro(prev => ({ ...prev, heroImage: data.url }));
+                                            } else {
+                                              alert('이미지 업로드에 실패했습니다.');
+                                            }
+                                          } catch (err) {
+                                            console.error(err);
+                                            alert('업로드 중 오류가 발생했습니다.');
+                                          } finally {
+                                            setUploadingHeroBanner(false);
+                                            e.target.value = '';
+                                          }
+                                        }}
+                                      />
+                                      <label
+                                        htmlFor="rd-hero-img-upload"
+                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brand-green hover:bg-brand-green-dark text-white rounded-lg text-xs font-bold cursor-pointer transition-colors"
+                                      >
+                                        <UploadCloud size={13} />
+                                        <span>{uploadingHeroBanner ? '업로드 중...' : '파일 첨부 / 변경'}</span>
+                                      </label>
+                                      {rdData.heroImage && rdData.heroImage !== '/poster_rd.jpg' && (
+                                        <button
+                                          type="button"
+                                          onClick={() => updateRdIntro(prev => ({ ...prev, heroImage: '/poster_rd.jpg' }))}
+                                          className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-white/10 hover:bg-white/20 text-gray-200 rounded-lg text-xs font-semibold cursor-pointer transition-colors"
+                                        >
+                                          <RotateCcw size={12} />
+                                          <span>기본 복원</span>
+                                        </button>
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
                               </div>
 
                               {/* 2. 중앙연구소 소개 */}
@@ -5088,9 +5185,82 @@ export default function AdminDashboardPage() {
                                   />
                                 </div>
                                 <div className="space-y-4 pt-2 border-t border-white/10">
-                                  {rdData.divisions.map((div, dIdx) => (
+                                  {rdData.divisions.map((div, dIdx) => {
+                                    const defaultImg = div.id === 'A' ? '/core_business_api.jpg' : '/rd_synthesis_lab.jpg';
+                                    const currentImg = div.image || defaultImg;
+                                    const hasCustomImg = Boolean(div.image && div.image !== defaultImg);
+                                    const uploadInputId = `rd-division-img-upload-${div.id}`;
+                                    return (
                                     <div key={div.id} className="p-3.5 rounded-xl bg-black/20 border border-white/10 space-y-3">
                                       <span className="text-xs font-bold text-brand-green">{div.name} ({div.subTitle})</span>
+                                      <div className="space-y-1.5">
+                                        <label className="text-[10px] text-gray-400 block">대표 이미지 첨부</label>
+                                        <div className="flex flex-col sm:flex-row items-center gap-3 p-2.5 rounded-lg bg-white/5 border border-white/10">
+                                          <div className="w-28 h-20 rounded-md overflow-hidden bg-black/40 border border-white/10 shrink-0">
+                                            <img
+                                              src={currentImg}
+                                              alt={div.name}
+                                              className="w-full h-full object-cover"
+                                            />
+                                          </div>
+                                          <div className="flex flex-wrap items-center gap-2">
+                                            <input
+                                              type="file"
+                                              accept="image/*"
+                                              id={uploadInputId}
+                                              className="hidden"
+                                              disabled={uploadingHeroBanner}
+                                              onChange={async (e) => {
+                                                const file = e.target.files?.[0];
+                                                if (!file) return;
+                                                setUploadingHeroBanner(true);
+                                                try {
+                                                  const formData = new FormData();
+                                                  formData.append('file', file);
+                                                  const res = await fetch('/api/upload', { method: 'POST', body: formData });
+                                                  if (res.ok) {
+                                                    const data = await res.json();
+                                                    updateRdIntro(prev => {
+                                                      const newDivs = [...prev.divisions];
+                                                      newDivs[dIdx] = { ...newDivs[dIdx], image: data.url };
+                                                      return { ...prev, divisions: newDivs };
+                                                    });
+                                                  } else {
+                                                    alert('이미지 업로드에 실패했습니다.');
+                                                  }
+                                                } catch (err) {
+                                                  console.error(err);
+                                                  alert('업로드 중 오류가 발생했습니다.');
+                                                } finally {
+                                                  setUploadingHeroBanner(false);
+                                                  e.target.value = '';
+                                                }
+                                              }}
+                                            />
+                                            <label
+                                              htmlFor={uploadInputId}
+                                              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brand-green hover:bg-brand-green-dark text-white rounded-lg text-xs font-bold cursor-pointer transition-colors"
+                                            >
+                                              <UploadCloud size={13} />
+                                              <span>{uploadingHeroBanner ? '업로드 중...' : '파일 첨부 / 변경'}</span>
+                                            </label>
+                                            {hasCustomImg && (
+                                              <button
+                                                type="button"
+                                                onClick={() => updateRdIntro(prev => {
+                                                  const newDivs = [...prev.divisions];
+                                                  newDivs[dIdx] = { ...newDivs[dIdx], image: defaultImg };
+                                                  return { ...prev, divisions: newDivs };
+                                                })}
+                                                className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-white/10 hover:bg-white/20 text-gray-200 rounded-lg text-xs font-semibold cursor-pointer transition-colors"
+                                              >
+                                                <RotateCcw size={12} />
+                                                <span>기본 복원</span>
+                                              </button>
+                                            )}
+                                          </div>
+                                        </div>
+                                      </div>
                                       <div className="space-y-1">
                                         <label className="text-[10px] text-gray-400 block">개요 설명</label>
                                         <textarea
@@ -5152,7 +5322,8 @@ export default function AdminDashboardPage() {
                                         </div>
                                       )}
                                     </div>
-                                  ))}
+                                    );
+                                  })}
                                 </div>
                               </div>
                             </div>
@@ -5217,6 +5388,66 @@ export default function AdminDashboardPage() {
                                     className="w-full bg-white/5 border border-white/10 rounded-xl outline-none p-3 text-xs md:text-sm text-white placeholder-gray-500 min-h-[90px] leading-relaxed resize-y focus:border-brand-green focus:bg-white/[0.07] transition-all font-normal"
                                   />
                                 </div>
+                                <div className="space-y-1.5 pt-1">
+                                  <label className="text-[11px] font-bold text-gray-400 block">대표 배너 이미지 첨부</label>
+                                  <div className="flex flex-col sm:flex-row items-center gap-3 p-2.5 rounded-xl bg-black/20 border border-white/10">
+                                    <div className="w-36 h-16 rounded-lg overflow-hidden bg-black/40 border border-white/10 shrink-0">
+                                      <img
+                                        src={actData.heroImage || '/rd_activities_hero.jpg?v=3'}
+                                        alt="R&D Activities Hero Banner"
+                                        className="w-full h-full object-cover"
+                                      />
+                                    </div>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <input
+                                        type="file"
+                                        accept="image/*"
+                                        id="rd-activities-hero-img-upload"
+                                        className="hidden"
+                                        disabled={uploadingHeroBanner}
+                                        onChange={async (e) => {
+                                          const file = e.target.files?.[0];
+                                          if (!file) return;
+                                          setUploadingHeroBanner(true);
+                                          try {
+                                            const formData = new FormData();
+                                            formData.append('file', file);
+                                            const res = await fetch('/api/upload', { method: 'POST', body: formData });
+                                            if (res.ok) {
+                                              const data = await res.json();
+                                              updateActivities(prev => ({ ...prev, heroImage: data.url }));
+                                            } else {
+                                              alert('이미지 업로드에 실패했습니다.');
+                                            }
+                                          } catch (err) {
+                                            console.error(err);
+                                            alert('업로드 중 오류가 발생했습니다.');
+                                          } finally {
+                                            setUploadingHeroBanner(false);
+                                            e.target.value = '';
+                                          }
+                                        }}
+                                      />
+                                      <label
+                                        htmlFor="rd-activities-hero-img-upload"
+                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brand-green hover:bg-brand-green-dark text-white rounded-lg text-xs font-bold cursor-pointer transition-colors"
+                                      >
+                                        <UploadCloud size={13} />
+                                        <span>{uploadingHeroBanner ? '업로드 중...' : '파일 첨부 / 변경'}</span>
+                                      </label>
+                                      {actData.heroImage && actData.heroImage !== '/rd_activities_hero.jpg?v=3' && (
+                                        <button
+                                          type="button"
+                                          onClick={() => updateActivities(prev => ({ ...prev, heroImage: '/rd_activities_hero.jpg?v=3' }))}
+                                          className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-white/10 hover:bg-white/20 text-gray-200 rounded-lg text-xs font-semibold cursor-pointer transition-colors"
+                                        >
+                                          <RotateCcw size={12} />
+                                          <span>기본 복원</span>
+                                        </button>
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
                               </div>
 
                               {/* 2. 연구 활동 연혁 (연구활동 리스트) */}
@@ -5257,7 +5488,7 @@ export default function AdminDashboardPage() {
                                             nextEras[eIdx] = { ...nextEras[eIdx], eraTitle: e.target.value };
                                             return { ...prev, historyEras: nextEras };
                                           })}
-                                          className="bg-white/5 border border-white/10 rounded px-2.5 py-1 text-xs font-bold text-white outline-none focus:border-brand-green w-40"
+                                          className="bg-white/5 border border-white/10 rounded-lg px-3 py-1.5 text-xs md:text-sm font-bold text-white outline-none focus:border-brand-green w-44"
                                         />
                                       </div>
 
@@ -5275,7 +5506,7 @@ export default function AdminDashboardPage() {
                                                   nextEras[eIdx] = { ...nextEras[eIdx], events: nextEvents };
                                                   return { ...prev, historyEras: nextEras };
                                                 })}
-                                                className="w-full bg-white/5 border border-white/10 rounded p-2 text-xs font-bold text-brand-green outline-none focus:border-brand-green"
+                                                className="w-full bg-white/5 border border-white/10 rounded-xl p-2.5 text-xs md:text-sm font-bold text-brand-green outline-none focus:border-brand-green"
                                                 placeholder="연도"
                                               />
                                             </div>
@@ -5289,7 +5520,7 @@ export default function AdminDashboardPage() {
                                                   nextEras[eIdx] = { ...nextEras[eIdx], events: nextEvents };
                                                   return { ...prev, historyEras: nextEras };
                                                 })}
-                                                className="w-full bg-black/30 border border-white/10 rounded p-2 text-[11px] text-gray-200 outline-none focus:border-brand-green min-h-[58px] resize-y"
+                                                className="w-full bg-black/30 border border-white/10 rounded-xl p-3 text-xs md:text-sm text-white leading-relaxed outline-none focus:border-brand-green min-h-[76px] resize-y"
                                                 placeholder="연구활동 항목 (줄바꿈 구분)"
                                               />
                                             </div>
@@ -7391,6 +7622,7 @@ export default function AdminDashboardPage() {
                     </div>
 
                     {/* Right: Live Preview Panel */}
+                    {previewWidthMode !== 'hidden' && (
                     <div className={`${
                       previewWidthMode === 'expanded' 
                         ? 'lg:col-span-8 2xl:col-span-9' 
@@ -7444,6 +7676,15 @@ export default function AdminDashboardPage() {
                             title="미리보기 최대 (3:9 분할)"
                           >
                             최대 (3:9)
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleSetPreviewWidthMode('hidden')}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-bold text-[11px] transition-all cursor-pointer text-gray-400 hover:text-white hover:bg-white/10"
+                            title="미리보기 숨기고 에디터 전체 화면으로 보기"
+                          >
+                            <EyeOff size={11} />
+                            <span>숨김</span>
                           </button>
                         </div>
                       </div>
@@ -7507,7 +7748,7 @@ export default function AdminDashboardPage() {
                                           {data.body && (data.body.includes('<p') || data.body.includes('<h') || data.body.includes('<br')) ? (
                                             <div 
                                               className="space-y-4 [&_p]:leading-[1.95] [&_p]:text-gray-700 [&_strong]:font-bold [&_strong]:text-gray-900 [&_h4]:font-bold [&_h4]:text-sm [&_h4]:text-gray-900" 
-                                              dangerouslySetInnerHTML={{ __html: data.body }} 
+                                              dangerouslySetInnerHTML={{ __html: sanitizeHtml(data.body) }} 
                                             />
                                           ) : (
                                             <div className="space-y-4">
@@ -7690,7 +7931,7 @@ export default function AdminDashboardPage() {
                                     {(body.includes('<p') || body.includes('<h') || body.includes('<br')) ? (
                                       <div 
                                         className="space-y-3 [&_p]:leading-[1.85] [&_p]:text-gray-600 [&_strong]:font-bold [&_strong]:text-gray-900 [&_h3]:font-black [&_h3]:text-gray-900 [&_h3]:text-sm [&_h4]:font-bold [&_h4]:text-gray-900"
-                                        dangerouslySetInnerHTML={{ __html: body }}
+                                        dangerouslySetInnerHTML={{ __html: sanitizeHtml(body) }}
                                       />
                                     ) : (
                                       <div className="space-y-3">
@@ -7799,7 +8040,7 @@ export default function AdminDashboardPage() {
                                     <div>
                                       <h3 className="text-base sm:text-lg font-black text-gray-900 tracking-tight">{historyTitle}</h3>
                                       {(typeof historyIntro === 'string' && (historyIntro.includes('<p') || historyIntro.includes('<h'))) ? (
-                                        <div dangerouslySetInnerHTML={{ __html: historyIntro }} className="text-xs text-gray-600 mt-1 [&_p]:text-gray-600" />
+                                        <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(historyIntro) }} className="text-xs text-gray-600 mt-1 [&_p]:text-gray-600" />
                                       ) : (
                                         <p className="text-xs text-gray-600 mt-1">{historyIntro}</p>
                                       )}
@@ -7866,7 +8107,7 @@ export default function AdminDashboardPage() {
                                   <div className="space-y-2 text-xs sm:text-[13.5px] leading-relaxed text-gray-600">
                                     <h4 className="font-bold text-[#2A5C43] text-sm sm:text-base">Corporate Identity</h4>
                                     {(typeof ciIntro === 'string' && (ciIntro.includes('<p') || ciIntro.includes('<h') || ciIntro.includes('<br'))) ? (
-                                      <div dangerouslySetInnerHTML={{ __html: ciIntro }} className="[&_p]:text-gray-600 [&_p]:leading-relaxed [&_p]:whitespace-pre-line" />
+                                      <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(ciIntro) }} className="[&_p]:text-gray-600 [&_p]:leading-relaxed [&_p]:whitespace-pre-line" />
                                     ) : (
                                       <p className="whitespace-pre-line font-normal">{ciIntro}</p>
                                     )}
@@ -7876,7 +8117,7 @@ export default function AdminDashboardPage() {
                                     <div className="p-4 rounded-xl bg-gray-50 border border-gray-100 space-y-1">
                                       <h5 className="font-bold text-[#2A5C43] text-xs sm:text-sm">심볼마크의 의미</h5>
                                       {(typeof ciSymbol === 'string' && (ciSymbol.includes('<p') || ciSymbol.includes('<h') || ciSymbol.includes('<br'))) ? (
-                                        <div dangerouslySetInnerHTML={{ __html: ciSymbol }} className="text-xs text-gray-600 leading-relaxed whitespace-pre-line" />
+                                        <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(ciSymbol) }} className="text-xs text-gray-600 leading-relaxed whitespace-pre-line" />
                                       ) : (
                                         <p className="text-xs text-gray-600 leading-relaxed font-normal whitespace-pre-line">{ciSymbol}</p>
                                       )}
@@ -7887,7 +8128,7 @@ export default function AdminDashboardPage() {
                                   <div className="space-y-3">
                                     <h4 className="font-bold text-[#2A5C43] text-sm sm:text-base">Primary Logo</h4>
                                     {(typeof primaryLogoDesc === 'string' && (primaryLogoDesc.includes('<p') || primaryLogoDesc.includes('<h') || primaryLogoDesc.includes('<br'))) ? (
-                                      <div dangerouslySetInnerHTML={{ __html: primaryLogoDesc }} className="text-xs text-gray-600 leading-relaxed whitespace-pre-line" />
+                                      <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(primaryLogoDesc) }} className="text-xs text-gray-600 leading-relaxed whitespace-pre-line" />
                                     ) : (
                                       <p className="text-xs text-gray-600 leading-relaxed whitespace-pre-line">{primaryLogoDesc}</p>
                                     )}
@@ -8179,7 +8420,7 @@ export default function AdminDashboardPage() {
                                     <h3 className="text-lg sm:text-xl font-bold text-gray-900 mb-6 tracking-tight">{esgData.title}</h3>
                                     <div className="space-y-4 text-gray-800 text-xs sm:text-sm leading-[1.85] font-normal mb-6 break-keep">
                                       {esgData.statement && (esgData.statement.includes('<p') || esgData.statement.includes('<div') || esgData.statement.includes('<h')) ? (
-                                        <div className="prose prose-sm max-w-none text-gray-800 leading-[1.85]" dangerouslySetInnerHTML={{ __html: esgData.statement }} />
+                                        <div className="prose prose-sm max-w-none text-gray-800 leading-[1.85]" dangerouslySetInnerHTML={{ __html: sanitizeHtml(esgData.statement) }} />
                                       ) : (
                                         <p className="whitespace-pre-line">{esgData.statement}</p>
                                       )}
@@ -8470,7 +8711,7 @@ export default function AdminDashboardPage() {
                                   <div className="space-y-3">
                                     <h5 className="font-black text-gray-900 text-base pb-2 border-b border-gray-100 whitespace-pre-wrap">{title.replace(/\\n/g, '\n')}</h5>
                                     {body && (body.includes('<p') || body.includes('<div') || body.includes('<h') || body.includes('<ul')) ? (
-                                        <div className="text-xs sm:text-[13px] text-gray-700 leading-relaxed" dangerouslySetInnerHTML={{ __html: body }} />
+                                        <div className="text-xs sm:text-[13px] text-gray-700 leading-relaxed" dangerouslySetInnerHTML={{ __html: sanitizeHtml(body) }} />
                                       ) : (
                                         <p className="text-xs sm:text-[13px] text-gray-700 leading-relaxed whitespace-pre-wrap">{body}</p>
                                       )}
@@ -8478,7 +8719,7 @@ export default function AdminDashboardPage() {
                                 );
                               }
                               return body && (body.includes('<p') || body.includes('<div') || body.includes('<h') || body.includes('<ul')) ? (
-                                <div className="text-xs sm:text-[13px] text-gray-700 leading-relaxed" dangerouslySetInnerHTML={{ __html: body }} />
+                                <div className="text-xs sm:text-[13px] text-gray-700 leading-relaxed" dangerouslySetInnerHTML={{ __html: sanitizeHtml(body) }} />
                               ) : (
                                 <p className="text-xs sm:text-[13px] text-gray-700 leading-relaxed whitespace-pre-wrap">
                                   {body}
@@ -8489,6 +8730,7 @@ export default function AdminDashboardPage() {
                         )}
                       </div>
                     </div>
+                    )}
                   </div>
                 </div>
               )}

@@ -1,24 +1,37 @@
 import { NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
 import { query } from '@/lib/db';
-import { decryptSession } from '@/lib/auth';
+import { requireAdminAuth } from '@/lib/auth';
 import nodemailer from 'nodemailer';
-import { getBaseOrigin, generateSecureDownloadLink, renderAttachmentEmailRow } from '@/lib/secureLink';
+import {
+  getBaseOrigin,
+  generateSecureDownloadLink,
+  renderAttachmentEmailRow,
+  isAllowedDownloadUrl,
+} from '@/lib/secureLink';
+import { escapeHtml } from '@/lib/sanitize';
 
-// Helper function to verify admin authentication
-async function checkAdminAuth() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get('dasan-admin-session')?.value;
-  const session = token ? decryptSession(token) : null;
+const ALLOWED_RESEND_DOMAINS = new Set(['dspharm.com']);
 
-  if (!session || !session.expiresAt || Date.now() > session.expiresAt) {
-    return { error: '인증 세션이 만료되었습니다. 다시 로그인해주세요.', status: 401 };
+function parseAndValidateRecipients(raw: string): string[] | null {
+  const list = raw
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  if (list.length === 0 || list.length > 10) return null;
+
+  for (const addr of list) {
+    const match = addr.match(/^[^\s@]+@([^\s@]+)$/);
+    if (!match) return null;
+    if (!ALLOWED_RESEND_DOMAINS.has(match[1])) {
+      return null;
+    }
   }
-  return { user: session };
+  return list;
 }
 
 export async function POST(request: Request) {
-  const auth = await checkAdminAuth();
+  // Strictly restrict resend to super_admin and editor (blocks viewer, connect_editor, editor3)
+  const auth = await requireAdminAuth(['super_admin', 'editor']);
   if (auth.error) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
@@ -48,32 +61,40 @@ export async function POST(request: Request) {
     const isCorruption = subject.startsWith('[부패신고 문의]');
     const isSales = subject.startsWith('[영업 문의]') || subject.startsWith('[1:1 문의]');
 
-    // Determine default recipients if not custom specified
-    let recipients = targetEmail?.trim();
-    if (!recipients) {
-      if (isCareer || isCorruption) {
-        recipients = 'insa@dspharm.com, jssong@dspharm.com';
-      } else if (isSales) {
-        recipients = 'dssale1996@dspharm.com, jssong@dspharm.com';
-      } else {
-        recipients = 'jssong@dspharm.com';
+    let recipients = '';
+    if (typeof targetEmail === 'string' && targetEmail.trim()) {
+      const validated = parseAndValidateRecipients(targetEmail);
+      if (!validated) {
+        return NextResponse.json(
+          { error: '사내 이메일(@dspharm.com) 주소로만 재발송할 수 있습니다.' },
+          { status: 400 }
+        );
       }
+      recipients = validated.join(', ');
+    } else if (isCareer || isCorruption) {
+      recipients = 'insa@dspharm.com, jssong@dspharm.com';
+    } else if (isSales) {
+      recipients = 'dssale1996@dspharm.com, jssong@dspharm.com';
+    } else {
+      recipients = 'jssong@dspharm.com';
     }
 
-    const smtpUser = process.env.SMTP_USER || 'admin@dspharm.com';
-    const smtpPass = process.env.SMTP_PASSWORD || '*UZyO0Ku51g(CrByzE4}';
+    const smtpUser = process.env.SMTP_USER;
+    const smtpPass = process.env.SMTP_PASSWORD;
+    const smtpHost = process.env.SMTP_HOST || 'smtp.mailplug.co.kr';
+    const smtpPort = parseInt(process.env.SMTP_PORT || '465', 10);
 
-    if (!smtpPass) {
+    if (!smtpUser || !smtpPass) {
       return NextResponse.json(
-        { error: 'SMTP 비밀번호 설정이 누락되었습니다.' },
+        { error: 'SMTP 환경변수 설정이 누락되었습니다.' },
         { status: 500 }
       );
     }
 
     const transporter = nodemailer.createTransport({
-      host: 'smtp.mailplug.co.kr',
-      port: 465,
-      secure: true,
+      host: smtpHost,
+      port: smtpPort,
+      secure: smtpPort === 465,
       auth: {
         user: smtpUser,
         pass: smtpPass,
@@ -81,7 +102,7 @@ export async function POST(request: Request) {
     });
 
     let fileAttachmentHtml = '';
-    if (file_url) {
+    if (file_url && isAllowedDownloadUrl(file_url)) {
       const origin = getBaseOrigin(request);
       const secureDownloadUrl = generateSecureDownloadLink(
         origin,
@@ -105,7 +126,7 @@ export async function POST(request: Request) {
 
     await transporter.sendMail({
       from: `"${fromTitle}" <${smtpUser}>`,
-      replyTo: email ? `"${name}" <${email}>` : undefined,
+      replyTo: email || undefined,
       to: recipients,
       subject: mailTitle,
       html: `
@@ -119,19 +140,19 @@ export async function POST(request: Request) {
           <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
             <tr>
               <td style="width: 130px; font-weight: bold; padding: 8px 0; color: #475569;">작성자/지원자:</td>
-              <td style="padding: 8px 0; color: #0f172a; font-weight: bold;">${name}</td>
+              <td style="padding: 8px 0; color: #0f172a; font-weight: bold;">${escapeHtml(name)}</td>
             </tr>
             <tr>
               <td style="font-weight: bold; padding: 8px 0; color: #475569;">연락처:</td>
-              <td style="padding: 8px 0; color: #0f172a;">${phone || '미기재'}</td>
+              <td style="padding: 8px 0; color: #0f172a;">${escapeHtml(phone || '미기재')}</td>
             </tr>
             <tr>
               <td style="font-weight: bold; padding: 8px 0; color: #475569;">이메일:</td>
-              <td style="padding: 8px 0; color: #0f172a;">${email || '미기재'}</td>
+              <td style="padding: 8px 0; color: #0f172a;">${escapeHtml(email || '미기재')}</td>
             </tr>
             <tr>
               <td style="font-weight: bold; padding: 8px 0; color: #475569;">제목:</td>
-              <td style="padding: 8px 0; color: #1565c0; font-weight: bold;">${subject}</td>
+              <td style="padding: 8px 0; color: #1565c0; font-weight: bold;">${escapeHtml(subject)}</td>
             </tr>
             ${fileAttachmentHtml}
             <tr>
@@ -140,12 +161,12 @@ export async function POST(request: Request) {
               </td>
             </tr>
             <tr>
-              <td colspan="2" style="background-color: #f8fafc; padding: 16px; border-radius: 8px; white-space: pre-wrap; color: #334155; font-size: 14px; border: 1px solid #e2e8f0;">${content || '(내용 없음)'}</td>
+              <td colspan="2" style="background-color: #f8fafc; padding: 16px; border-radius: 8px; white-space: pre-wrap; color: #334155; font-size: 14px; border: 1px solid #e2e8f0;">${escapeHtml(content || '(내용 없음)')}</td>
             </tr>
           </table>
           <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #e2e8f0; font-size: 12px; color: #64748b;">
             • 원 접수 일시: ${new Date(created_at).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}<br/>
-            • 재발송 수신처: ${recipients}<br/>
+            • 재발송 수신처: ${escapeHtml(recipients)}<br/>
             • 본 메일은 다산제약 공식 웹사이트 관리자 대시보드를 통해 발송되었습니다.
           </div>
         </div>
@@ -160,7 +181,7 @@ export async function POST(request: Request) {
   } catch (error: any) {
     console.error('Email resend error:', error);
     return NextResponse.json(
-      { error: '메일 재발송 중 오류가 발생했습니다: ' + (error.message || '알 수 없는 오류') },
+      { error: '메일 재발송 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.' },
       { status: 500 }
     );
   }

@@ -351,15 +351,15 @@ export default function CoreBusinessSection() {
       id="core-business" 
       ref={containerRef}
       style={{ overflowAnchor: 'none' }}
-      className="relative h-[320vh] font-pretendard select-none bg-white"
+      className="relative h-[320vh] max-lg:!h-auto max-lg:py-10 [@media(max-height:540px)]:!h-auto [@media(max-height:540px)]:py-8 font-pretendard select-none bg-white"
     >
       {/* Sticky Stage: Positioned directly below Header (Header is h-24 = 96px) so content is never clipped */}
-      <div ref={stickyRef} className="sticky top-24 h-[calc(100vh-6rem)] w-full overflow-hidden flex flex-col justify-center items-center">
+      <div ref={stickyRef} className="sticky top-24 h-[calc(100vh-6rem)] max-lg:!static max-lg:!h-auto max-lg:overflow-visible [@media(max-height:540px)]:!static [@media(max-height:540px)]:!h-auto [@media(max-height:540px)]:overflow-visible w-full overflow-hidden flex flex-col justify-center items-center">
         
         {/* ========================================================================= */}
         {/* 1. SCROLL-EXPANDING HEXAGON & 3-LINE SLOGAN LAYER (그림 1) */}
         {/* ========================================================================= */}
-        <div ref={sloganLayerRef} className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-20 px-6">
+        <div ref={sloganLayerRef} className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-20 px-6 max-lg:hidden [@media(max-height:540px)]:hidden">
           <div className="flex flex-col items-center text-center max-w-4xl 2xl:max-w-6xl 3xl:max-w-7xl w-full">
             {/* 1. 기술과 혁신으로 */}
             <motion.h3 
@@ -410,7 +410,7 @@ export default function CoreBusinessSection() {
             y: contentY,
             pointerEvents: contentPointerEvents as any
           }}
-          className="w-full px-6 md:px-16 lg:px-24 mx-auto z-30 my-auto py-1 sm:py-2"
+          className="w-full px-4 sm:px-6 md:px-16 lg:px-24 mx-auto z-30 my-auto py-1 sm:py-2 max-lg:!opacity-100 max-lg:!transform-none max-lg:!pointer-events-auto [@media(max-height:540px)]:!opacity-100 [@media(max-height:540px)]:!transform-none [@media(max-height:540px)]:!pointer-events-auto"
         >
           {/* Section Headline */}
           <div className="mb-2 sm:mb-2.5 lg:mb-3 flex flex-col items-start">
@@ -428,7 +428,7 @@ export default function CoreBusinessSection() {
           <button
             onClick={prevSlide}
             aria-label="Previous Slide"
-            className="absolute -left-4 sm:-left-5 md:-left-7 lg:-left-9 xl:-left-10 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full bg-white text-gray-700 hover:text-brand-green border border-gray-200/90 shadow-sm hover:shadow-md flex items-center justify-center transition-all duration-300 hover:scale-105 cursor-pointer focus:outline-none"
+            className="absolute left-2 sm:left-3 md:-left-7 lg:-left-9 xl:-left-10 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full bg-white/95 text-gray-700 hover:text-brand-green border border-gray-200/90 shadow-sm hover:shadow-md flex items-center justify-center transition-all duration-300 hover:scale-105 cursor-pointer focus:outline-none"
           >
             <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2]" />
           </button>
@@ -437,7 +437,7 @@ export default function CoreBusinessSection() {
           <button
             onClick={nextSlide}
             aria-label="Next Slide"
-            className="absolute -right-4 sm:-right-5 md:-right-7 lg:-right-9 xl:-right-10 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full bg-white text-gray-700 hover:text-brand-green border border-gray-200/90 shadow-sm hover:shadow-md flex items-center justify-center transition-all duration-300 hover:scale-105 cursor-pointer focus:outline-none"
+            className="absolute right-2 sm:right-3 md:-right-7 lg:-right-9 xl:-right-10 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full bg-white/95 text-gray-700 hover:text-brand-green border border-gray-200/90 shadow-sm hover:shadow-md flex items-center justify-center transition-all duration-300 hover:scale-105 cursor-pointer focus:outline-none"
           >
             <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2]" />
           </button>
@@ -474,7 +474,7 @@ export default function CoreBusinessSection() {
                       <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent pointer-events-none" />
                     </div>
 
-                    <div className="bg-gray-200 px-6 sm:px-8 lg:px-10 xl:px-12 h-[120px] sm:h-[130px] lg:h-[135px] flex items-center shrink-0 border-t-2 border-brand-green relative overflow-hidden">
+                    <div className="bg-gray-200 px-6 sm:px-8 lg:px-10 xl:px-12 min-h-[120px] sm:min-h-[130px] lg:min-h-[135px] py-4 flex items-center shrink-0 border-t-2 border-brand-green relative">
                       <p className="text-base sm:text-lg md:text-[20px] lg:text-[21px] xl:text-[23px] font-extrabold leading-snug sm:leading-normal text-gray-900 break-keep">
                         {slides[0].title}
                       </p>

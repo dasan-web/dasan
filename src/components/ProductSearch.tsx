@@ -102,18 +102,6 @@ export default function ProductSearch() {
   const [isClient, setIsClient] = useState(false);
   
   const [currentPage, setCurrentPage] = useState<number>(() => {
-    if (typeof window !== 'undefined') {
-      const urlPage = new URLSearchParams(window.location.search).get('page');
-      if (urlPage) {
-        const parsed = parseInt(urlPage, 10);
-        if (!isNaN(parsed) && parsed >= 1) return parsed;
-      }
-      const savedPage = sessionStorage.getItem('product_search_page');
-      if (savedPage) {
-        const parsed = parseInt(savedPage, 10);
-        if (!isNaN(parsed) && parsed >= 1) return parsed;
-      }
-    }
     const paramPage = searchParams?.get('page');
     if (paramPage) {
       const parsed = parseInt(paramPage, 10);

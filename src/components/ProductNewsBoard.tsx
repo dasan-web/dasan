@@ -1,7 +1,29 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { Search, ChevronDown, ChevronsLeft, ChevronLeft, ChevronRight, ChevronsRight, Download, Sparkles } from 'lucide-react';
+import { Search, ChevronDown, ChevronsLeft, ChevronLeft, ChevronRight, ChevronsRight, Download, Sparkles, FileText } from 'lucide-react';
+import { sanitizeHtml } from '@/lib/sanitize';
+
+const isHtmlContent = (str?: string): boolean => {
+  if (!str) return false;
+  return /<[a-z][\s\S]*>/i.test(str);
+};
+
+const stripHtmlTags = (str?: string): string => {
+  if (!str) return '';
+  return str.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ').trim();
+};
+
+const getFileExtLabel = (fileName?: string | null): string => {
+  if (!fileName) return 'FILE';
+  const match = fileName.trim().match(/\.([a-zA-Z0-9]+)$/);
+  if (!match) return 'FILE';
+  const ext = match[1].toUpperCase();
+  if (ext === 'JPG' || ext === 'JPEG' || ext === 'PNG' || ext === 'WEBP' || ext === 'GIF') return 'IMG';
+  if (ext === 'HWPX' || ext === 'WPX') return 'HWP';
+  if (ext === 'LSX') return 'XLSX';
+  return ext.slice(0, 4);
+};
 
 export interface ProductNewsItem {
   id: number;
@@ -289,13 +311,13 @@ export default function ProductNewsBoard({
       if (searchField === '제목') {
         return item.title.toLowerCase().includes(q);
       } else if (searchField === '내용') {
-        return (item.content || '').toLowerCase().includes(q);
+        return stripHtmlTags(item.content).toLowerCase().includes(q);
       } else if (searchField === '구분') {
         return item.category.toLowerCase().includes(q);
       } else {
         return (
           item.title.toLowerCase().includes(q) ||
-          (item.content || '').toLowerCase().includes(q) ||
+          stripHtmlTags(item.content).toLowerCase().includes(q) ||
           item.category.toLowerCase().includes(q)
         );
       }
@@ -351,35 +373,20 @@ export default function ProductNewsBoard({
     return pages;
   }, [currentPage, totalPages]);
 
-  // Category Pill Badge Generator (Using Exact Dasan Logo Colors)
+  // Category Pill Badge Generator (Matching Top Category Filter Pill Style)
   const renderCategoryBadge = (category: string) => {
-    switch (category) {
-      case '신제품':
-        return (
-          <span className="inline-flex items-center gap-1 bg-[#84bd00] text-white font-extrabold px-2.5 py-0.5 rounded-full text-xs shadow-2xs">
-            <Sparkles className="w-3 h-3 text-white" />
-            {isEnglish ? 'New' : '신제품'}
-          </span>
-        );
-      case '허가변경':
-        return (
-          <span className="inline-flex items-center bg-brand-green/10 text-brand-green border border-brand-green/30 font-bold px-2.5 py-0.5 rounded-full text-xs">
-            {isEnglish ? 'Regulatory' : '허가변경'}
-          </span>
-        );
-      case '낱알변경':
-        return (
-          <span className="inline-flex items-center bg-teal-50 text-teal-800 border border-teal-200/70 font-semibold px-2.5 py-0.5 rounded-full text-xs">
-            {isEnglish ? 'Pill Spec' : '낱알변경'}
-          </span>
-        );
-      default:
-        return (
-          <span className="inline-flex items-center bg-gray-100 text-gray-700 border border-gray-200 font-semibold px-2.5 py-0.5 rounded-full text-xs">
-            {category}
-          </span>
-        );
+    let label = category;
+    if (isEnglish) {
+      if (category === '신제품') label = 'New';
+      else if (category === '허가변경') label = 'Regulatory';
+      else if (category === '낱알변경') label = 'Pill Spec';
+      else if (category === '기타변경') label = 'Other';
     }
+    return (
+      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gray-100/90 text-gray-600 border border-gray-200/60 select-none whitespace-nowrap">
+        {label}
+      </span>
+    );
   };
 
   return (
@@ -396,7 +403,7 @@ export default function ProductNewsBoard({
               className={`px-4 md:px-5 py-2 md:py-2.5 rounded-full text-xs md:text-sm font-semibold transition-all duration-200 cursor-pointer select-none whitespace-nowrap ${
                 isActive
                   ? 'bg-brand-green text-white font-bold shadow-xs scale-[1.02]'
-                  : 'bg-gray-100/90 text-gray-600 hover:bg-brand-green/10 hover:text-brand-green border border-gray-200/60'
+                  : 'bg-gray-100/90 text-gray-600 border border-gray-200/60'
               }`}
             >
               {cat.label}
@@ -409,7 +416,6 @@ export default function ProductNewsBoard({
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-5">
         {/* Left: Total Count Info */}
         <div className="flex items-center space-x-2 text-xs md:text-sm text-gray-700">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#84bd00] animate-pulse"></span>
           <span className="font-semibold text-gray-800">
             Total: <strong className="text-brand-green font-extrabold text-sm md:text-base">{totalItems}</strong>건
           </span>
@@ -425,7 +431,7 @@ export default function ProductNewsBoard({
             <select
               value={searchField}
               onChange={(e) => setSearchField(e.target.value)}
-              className="appearance-none border border-gray-200 rounded-full bg-white pl-4 pr-8 py-2 text-xs md:text-sm font-medium text-gray-700 hover:border-brand-green focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 focus:outline-none transition-all cursor-pointer shadow-2xs"
+              className="appearance-none border border-gray-200 rounded-full bg-white pl-4 pr-8 py-2 text-xs md:text-sm font-medium text-gray-700 focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 focus:outline-none transition-all cursor-pointer shadow-2xs"
             >
               <option value="제목">{isEnglish ? 'Title' : '제목'}</option>
               <option value="내용">{isEnglish ? 'Content' : '내용'}</option>
@@ -436,13 +442,13 @@ export default function ProductNewsBoard({
           </div>
 
           {/* Search Input Box */}
-          <div className="relative w-48 sm:w-60 md:w-72">
+          <div className="relative flex-1 sm:flex-none sm:w-60 md:w-72 min-w-0">
             <input
               type="text"
               value={searchQuery}
               onChange={handleSearchChange}
               placeholder={isEnglish ? 'Enter search keyword' : '검색어를 입력해주세요'}
-              className="w-full border border-gray-200 rounded-full bg-white pl-4 pr-9 py-2 text-xs md:text-sm text-gray-800 placeholder-gray-400 hover:border-brand-green focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 focus:outline-none transition-all shadow-2xs"
+              className="w-full border border-gray-200 rounded-full bg-white pl-4 pr-9 py-2 text-xs md:text-sm text-gray-800 placeholder-gray-400 focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 focus:outline-none transition-all shadow-2xs"
             />
             <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 text-brand-green w-4 h-4 pointer-events-none" />
           </div>
@@ -487,17 +493,29 @@ export default function ProductNewsBoard({
                     {/* Row Item */}
                     <tr
                       onClick={() => handleRowClick(item.id)}
-                      className="hover:bg-gray-50/50 transition-colors text-gray-700 cursor-pointer border-b border-gray-100"
+                      className={`transition-colors text-gray-700 cursor-pointer border-b border-gray-100 ${
+                        isExpanded ? 'bg-gray-100' : 'hover:bg-gray-50/50'
+                      }`}
                     >
                       <td className="py-4.5 px-4 text-center font-medium text-xs md:text-sm text-gray-400">
                         {itemNumber}
                       </td>
                       <td className="py-4.5 px-5 text-left">
-                        <div className="flex items-center justify-between font-semibold text-brand-blue hover:text-brand-green transition-colors text-xs md:text-sm leading-snug">
-                          <span className="flex-1 pr-3 flex items-center gap-2">
+                        <div className={`flex items-center justify-between ${isExpanded ? 'font-bold' : 'font-normal'} text-brand-blue transition-colors text-xs md:text-sm leading-snug`}>
+                          <span className="flex-1 pr-3 flex items-start gap-2">
                             <span>{item.title}</span>
+                            {(item.file_name || item.file_url) && (
+                              <span
+                                title={item.file_name || (isEnglish ? 'Attachment' : '첨부파일')}
+                                aria-label={isEnglish ? 'Has attachment' : '첨부파일 있음'}
+                                className="inline-flex items-center gap-1 text-gray-500 text-[10px] font-semibold tracking-tight leading-none shrink-0 mt-[3px]"
+                              >
+                                <FileText className="w-3 h-3 stroke-[2.2]" />
+                                <span>{getFileExtLabel(item.file_name)}</span>
+                              </span>
+                            )}
                             {item.isNew && (
-                              <span className="text-[10px] bg-[#74b816] text-white font-bold px-1.5 py-0.2 rounded uppercase shrink-0">
+                              <span className="text-[10px] bg-[#74b816] text-white font-bold px-1.5 py-0.2 rounded uppercase shrink-0 mt-[2px]">
                                 NEW
                               </span>
                             )}
@@ -519,42 +537,44 @@ export default function ProductNewsBoard({
 
                     {/* Accordion Detail View Row */}
                     {isExpanded && (
-                      <tr className="bg-gray-50/30">
-                        <td colSpan={4} className="py-6 px-6 md:px-8 text-gray-700 text-xs md:text-sm leading-relaxed border-b border-gray-150">
-                          <div className="bg-white p-5 md:p-6 rounded-lg border border-gray-100 shadow-sm animate-fade-in space-y-4">
+                      <tr className="bg-white">
+                        <td className="border-b border-gray-150" />
+                        <td colSpan={3} className="py-6 pl-5 pr-6 text-left text-gray-900 leading-relaxed border-b border-gray-150">
+                          <div className="bg-white animate-fade-in space-y-4">
                             <div className="flex items-center justify-between border-b border-gray-100 pb-3">
                               <div className="flex items-center space-x-2">
                                 {renderCategoryBadge(item.category)}
-                                <span className="text-xs text-gray-400 font-medium pl-2">{item.date.replace(/-/g, '.')}</span>
                               </div>
-                              <span className="text-xs text-brand-green font-semibold bg-brand-green/10 px-2.5 py-1 rounded-full border border-brand-green/20">
-                                {isEnglish ? 'Views' : '조회수'}: {item.views}
-                              </span>
                             </div>
 
-                            <h4 className="font-bold text-brand-blue text-sm md:text-base leading-snug">
-                              {item.title}
-                            </h4>
-
-                            <div className="text-xs md:text-sm text-gray-700 leading-relaxed whitespace-pre-line py-1 bg-gray-50/60 p-4 rounded-xl border border-gray-100">
-                              {item.content || (isEnglish ? 'Detailed content for this notice.' : '본 제품소식에 대한 세부 내용입니다.')}
+                            <div className="font-sans font-normal text-[11pt] text-gray-900 antialiased leading-relaxed py-1 overflow-x-auto">
+                              {isHtmlContent(item.content) ? (
+                                <div
+                                  className="space-y-1.5 font-sans font-normal text-[11pt] text-gray-900 antialiased [&_*]:![font-family:inherit] [&_*]:!font-normal [&_*]:!text-[11pt] [&_*]:!text-gray-900 [&_p]:mb-1.5 [&_img]:max-w-full [&_img]:h-auto [&_table]:max-w-full [&_table]:border-collapse [&_a]:!text-brand-green [&_a]:underline"
+                                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(item.content) }}
+                                />
+                              ) : (
+                                <div className="whitespace-pre-line font-sans font-normal text-[11pt] text-gray-900 antialiased">
+                                  {item.content || (isEnglish ? 'Detailed content for this notice.' : '본 제품소식에 대한 세부 내용입니다.')}
+                                </div>
+                              )}
                             </div>
 
                             {item.file_name && (
-                              <div className="pt-3 border-t border-gray-100 flex justify-start">
+                              <div className="pt-2 flex justify-start">
                                 <a
-                                  href={item.file_url || '#'}
+                                  href={item.file_url ? `/api/news/download?id=${item.id}` : '#'}
                                   download={item.file_name}
                                   onClick={(e) => {
                                     if (!item.file_url) {
                                       e.preventDefault();
-                                      alert(isEnglish ? 'File download ready.' : '첨부파일 다운로드 안내입니다.');
+                                      alert(isEnglish ? 'Attachment file is not yet available.' : '첨부파일이 아직 준비되지 않았습니다.');
                                     }
                                   }}
-                                  className="inline-flex items-center space-x-2 text-xs md:text-sm text-gray-600 hover:text-brand-green bg-gray-50 hover:bg-gray-100 px-3.5 py-2 rounded-lg border border-gray-200 transition-colors font-semibold shadow-2xs"
+                                  className="group inline-flex items-center space-x-2 text-[11pt] text-gray-900 transition-colors font-semibold py-1"
                                 >
-                                  <Download className="w-4 h-4 text-brand-green" />
                                   <span>{item.file_name}</span>
+                                  <Download className="w-4 h-4 text-gray-900 group-hover:text-brand-green transition-colors" />
                                 </a>
                               </div>
                             )}

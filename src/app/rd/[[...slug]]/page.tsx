@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
+import { redirect, notFound } from 'next/navigation';
 import { navigationData } from '@/lib/navigation';
 import SubmenuTabBar from '@/components/SubmenuTabBar';
 import PipelineChart from '@/components/PipelineChart';
@@ -10,41 +10,27 @@ import { Beaker, Shield, Zap, Search, HelpCircle, Layers } from 'lucide-react';
 import type { Metadata } from 'next';
 
 import { query } from '@/lib/db';
+import { buildSeoMetadata, findNavTitle } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const resolvedParams = await params;
   const slug = resolvedParams.slug || [];
-  const pageKey = `rd/${slug.join('/')}`;
+  const joined = slug.join('/');
+  const pageKey = `rd/${joined}`;
+  const canonicalPath = joined ? `/rd/${joined}` : '/rd/intro';
+  const navTitle = findNavTitle(canonicalPath, false);
 
-  try {
-    let results = await query('SELECT content FROM admin_contents WHERE page_key = ?', [`seo/${pageKey}`]);
-    
-    if (!results || results.length === 0 || !results[0].content) {
-      results = await query('SELECT content FROM admin_contents WHERE page_key = ?', ['seo/rd']);
-    }
-
-    if (results && results.length > 0 && results[0].content) {
-      const [title, keywords, description] = results[0].content.split('|');
-      let finalTitle = title;
-      if (!finalTitle || finalTitle.includes('R&D') || finalTitle === '연구소 소개' || finalTitle === '연구 활동' || finalTitle === '파이프라인') {
-        finalTitle = '다산제약_R&D';
-      }
-      return {
-        title: finalTitle,
-        keywords: keywords || 'DDS 플랫폼 기술, 유동층 코팅 기술, 제품센터',
-        description: description || '다산제약의 약물전달시스템(DDS) 플랫폼 기술, 유동층 코팅 기술 등 독보적인 제제 기술 연구개발 역량을 소개합니다.',
-      };
-    }
-  } catch (e) {
-    console.error('Failed to load rd page metadata:', e);
-  }
-  return {
-    title: '다산제약_R&D',
-    description: '다산제약의 약물전달시스템(DDS) 플랫폼 기술, 유동층 코팅 기술 등 독보적인 제제 기술 연구개발 역량을 소개합니다.',
-    keywords: 'DDS 플랫폼 기술, 유동층 코팅 기술, 제품센터',
-  };
+  return buildSeoMetadata({
+    pageKeys: [`seo/${pageKey}`, 'seo/rd'],
+    canonicalPath,
+    fallbackTitle: navTitle ? `${navTitle} | 다산제약 R&D` : 'R&D 연구개발 | 다산제약',
+    fallbackKeywords: '다산제약 R&D, DDS 플랫폼 기술, 유동층 코팅 기술, 중앙연구소, 파이프라인',
+    fallbackDescription:
+      '다산제약의 약물전달시스템(DDS) 플랫폼 기술, 유동층 코팅 기술 등 독보적인 제제 기술 연구개발 역량을 소개합니다.',
+    locale: 'ko',
+  });
 }
 
 interface Params {
@@ -112,11 +98,7 @@ export default async function RdCatchAllPage({ params }: Params) {
         );
 
       default:
-        return (
-          <div className="text-center py-12 text-slate-400 text-sm">
-            상세 정보를 준비 중입니다.
-          </div>
-        );
+        notFound();
     }
   };
 
@@ -181,7 +163,11 @@ export default async function RdCatchAllPage({ params }: Params) {
                 )}
               </div>
               
-              <h2 className="text-3xl md:text-4xl font-black text-slate-950 tracking-tight text-center mb-6">{activeTitle}</h2>
+              {currentPath === '/rd/pipeline' ? (
+                <h1 className="text-3xl md:text-4xl font-black text-slate-950 tracking-tight text-center mb-6">{activeTitle}</h1>
+              ) : (
+                <h2 className="text-3xl md:text-4xl font-black text-slate-950 tracking-tight text-center mb-6">{activeTitle}</h2>
+              )}
 
               <SubmenuTabBar subMenus={activeMajorObj?.subMenus || []} currentPath={currentPath} />
             </div>

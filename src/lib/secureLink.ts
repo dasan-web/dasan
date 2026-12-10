@@ -1,7 +1,20 @@
 import crypto from 'crypto';
+import { getSiteUrl } from '@/lib/siteUrl';
+import { escapeHtml } from '@/lib/sanitize';
 
-const SECRET = process.env.DB_PASSWORD || 'dasan-secure-file-download-secret-key-32';
-const key = crypto.createHash('sha256').update(SECRET).digest();
+function getDownloadKey(): Buffer {
+  const secret =
+    process.env.DOWNLOAD_TOKEN_SECRET?.trim() ||
+    process.env.SESSION_SECRET?.trim() ||
+    process.env.DB_PASSWORD ||
+    'dasan-dev-download-token';
+  return crypto.createHash('sha256').update(`dasan-download-v2:${secret}`).digest();
+}
+
+function getLegacyDownloadKey(): Buffer {
+  const secret = process.env.DB_PASSWORD || 'dasan-secure-file-download-secret-key-32';
+  return crypto.createHash('sha256').update(secret).digest();
+}
 
 export interface SecureDownloadPayload {
   url: string;
@@ -10,19 +23,65 @@ export interface SecureDownloadPayload {
 }
 
 /**
- * Get base origin from request headers
+ * Validate that a file download URL points strictly to trusted storage (Cloudinary account or own site).
+ * Prevents SSRF against internal network or cloud metadata endpoints.
  */
-export function getBaseOrigin(request: Request): string {
-  const host = request.headers.get('x-forwarded-host') || request.headers.get('host');
-  const proto = request.headers.get('x-forwarded-proto') || 'http';
-  if (host) {
-    return `${proto}://${host}`;
+export function isAllowedDownloadUrl(rawUrl: string | null | undefined): boolean {
+  if (!rawUrl || typeof rawUrl !== 'string') return false;
+  const trimmed = rawUrl.trim();
+
+  // Allow relative local upload paths if any legacy records exist
+  if (trimmed.startsWith('/uploads/') && !trimmed.includes('..')) {
+    return true;
   }
-  return process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return false;
+  }
+
+  if (parsed.protocol !== 'https:') return false;
+  if (parsed.username || parsed.password) return false;
+
+  const hostname = parsed.hostname.toLowerCase();
+
+  // 1. Allow Cloudinary storage for this account
+  if (hostname === 'res.cloudinary.com') {
+    const cloudName = process.env.CLOUDINARY_CLOUD_NAME?.trim();
+    if (cloudName) {
+      return parsed.pathname.startsWith(`/${cloudName}/`);
+    }
+    return true;
+  }
+
+  // 2. Allow trusted public site origin's /uploads/ path only
+  try {
+    const siteHost = new URL(getSiteUrl()).hostname.toLowerCase();
+    if (hostname === siteHost && parsed.pathname.startsWith('/uploads/')) {
+      return true;
+    }
+  } catch {}
+
+  return false;
 }
 
 /**
- * Generate a 30-day security expiring download link
+ * Return trusted base origin without trusting arbitrary Host / X-Forwarded-Host headers (prevents Host Header Injection).
+ */
+export function getBaseOrigin(request?: Request): string {
+  if (process.env.NODE_ENV !== 'production' && request) {
+    const host = request.headers.get('host');
+    if (host && /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(host)) {
+      return `http://${host}`;
+    }
+  }
+  return getSiteUrl();
+}
+
+/**
+ * Generate a 30-day security expiring download link using authenticated AES-256-GCM.
  */
 export function generateSecureDownloadLink(
   origin: string,
@@ -30,6 +89,10 @@ export function generateSecureDownloadLink(
   fileName: string,
   days = 30
 ): string {
+  if (!isAllowedDownloadUrl(fileUrl)) {
+    throw new Error('허용되지 않은 첨부파일 URL입니다.');
+  }
+
   const expiresAt = Date.now() + days * 24 * 60 * 60 * 1000;
   const payload: SecureDownloadPayload = {
     url: fileUrl,
@@ -37,36 +100,71 @@ export function generateSecureDownloadLink(
     expiresAt,
   };
 
-  const iv = crypto.randomBytes(16);
-  const cipher = crypto.createCipheriv('aes-256-cbc', key, iv);
-  let encrypted = cipher.update(JSON.stringify(payload), 'utf8', 'hex');
-  encrypted += cipher.final('hex');
-  const token = `${iv.toString('hex')}_${encrypted}`;
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', getDownloadKey(), iv);
+  const encrypted = Buffer.concat([cipher.update(JSON.stringify(payload), 'utf8'), cipher.final()]);
+  const authTag = cipher.getAuthTag();
+  const token = `v2_${iv.toString('hex')}_${authTag.toString('hex')}_${encrypted.toString('hex')}`;
 
-  return `${origin}/api/download/secure?token=${token}`;
+  return `${origin}/api/download/secure?token=${encodeURIComponent(token)}`;
 }
 
 /**
- * Verify token and check expiration
+ * Verify token, check expiration, and enforce URL allowlist.
+ * Supports both new v2 (AES-256-GCM) and legacy 30-day links already sent in emails.
  */
 export function verifySecureDownloadToken(token: string): SecureDownloadPayload | { error: string } {
   try {
-    if (!token || !token.includes('_')) {
+    if (!token) {
       return { error: '유효하지 않은 다운로드 링크입니다.' };
     }
-    const [ivHex, encryptedHex] = token.split('_');
-    const iv = Buffer.from(ivHex, 'hex');
-    const decipher = crypto.createDecipheriv('aes-256-cbc', key, iv);
-    let decrypted = decipher.update(encryptedHex, 'hex', 'utf8');
-    decrypted += decipher.final('utf8');
-    const payload: SecureDownloadPayload = JSON.parse(decrypted);
+
+    let payload: SecureDownloadPayload;
+
+    if (token.startsWith('v2_')) {
+      const parts = token.split('_');
+      if (parts.length !== 4) {
+        return { error: '유효하지 않은 다운로드 링크입니다.' };
+      }
+      const [, ivHex, authTagHex, encryptedHex] = parts;
+      const iv = Buffer.from(ivHex, 'hex');
+      const authTag = Buffer.from(authTagHex, 'hex');
+      if (iv.length !== 12 || authTag.length !== 16) {
+        return { error: '유효하지 않은 다운로드 링크입니다.' };
+      }
+      const decipher = crypto.createDecipheriv('aes-256-gcm', getDownloadKey(), iv);
+      decipher.setAuthTag(authTag);
+      const decrypted = Buffer.concat([
+        decipher.update(Buffer.from(encryptedHex, 'hex')),
+        decipher.final(),
+      ]).toString('utf8');
+      payload = JSON.parse(decrypted);
+    } else if (token.includes('_')) {
+      // Legacy CBC verification for previously emailed links within their 30-day window
+      const [ivHex, encryptedHex] = token.split('_');
+      const iv = Buffer.from(ivHex, 'hex');
+      const decipher = crypto.createDecipheriv('aes-256-cbc', getLegacyDownloadKey(), iv);
+      let decrypted = decipher.update(encryptedHex, 'hex', 'utf8');
+      decrypted += decipher.final('utf8');
+      payload = JSON.parse(decrypted);
+    } else {
+      return { error: '유효하지 않은 다운로드 링크입니다.' };
+    }
+
+    if (!payload || typeof payload.url !== 'string' || typeof payload.expiresAt !== 'number') {
+      return { error: '유효하지 않은 다운로드 링크입니다.' };
+    }
 
     if (Date.now() > payload.expiresAt) {
       return { error: '다운로드 유효기간(30일)이 만료된 보안 링크입니다.' };
     }
 
+    if (!isAllowedDownloadUrl(payload.url)) {
+      return { error: '보안 정책상 허용되지 않는 파일 경로입니다.' };
+    }
+
     return payload;
-  } catch (err) {
+  } catch {
     return { error: '다운로드 링크 검증에 실패했습니다.' };
   }
 }
@@ -116,7 +214,8 @@ export function renderAttachmentEmailRow(
   days = 30
 ): string {
   const { startStr, endStr, endDateTimeStr } = formatExpiryPeriod(sendDate, days);
-  const displayName = fileName || '첨부파일';
+  const safeName = escapeHtml(fileName || '첨부파일');
+  const safeUrl = escapeHtml(secureDownloadUrl);
 
   return `
     <tr>
@@ -124,8 +223,8 @@ export function renderAttachmentEmailRow(
       <td style="padding: 10px 0;">
         <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px;">
           <div style="margin-bottom: 10px;">
-            <a href="${secureDownloadUrl}" target="_blank" style="display: inline-block; background-color: #047857; color: #ffffff !important; text-decoration: none; font-weight: bold; font-size: 13px; padding: 9px 18px; border-radius: 7px;">
-              📎 ${displayName} 다운로드
+            <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" style="display: inline-block; background-color: #047857; color: #ffffff !important; text-decoration: none; font-weight: bold; font-size: 13px; padding: 9px 18px; border-radius: 7px;">
+              📎 ${safeName} 다운로드
             </a>
           </div>
           <div style="background-color: #fff1f2; border: 1px solid #fecdd3; border-radius: 8px; padding: 12px 14px; font-size: 12px; line-height: 1.6; color: #9f1239;">
@@ -143,4 +242,3 @@ export function renderAttachmentEmailRow(
     </tr>
   `;
 }
-

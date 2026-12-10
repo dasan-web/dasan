@@ -3,6 +3,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { sanitizeHtml } from '@/lib/sanitize';
 import { 
   ArrowRight, 
   ChevronLeft, 
@@ -476,7 +477,7 @@ export default function MainProductNews({ initialItems, initialPressNews }: Main
                   e.stopPropagation();
                   handlePrev();
                 }}
-                className="absolute -left-3 sm:-left-6 md:-left-9 lg:-left-12 xl:-left-[54px] top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11 rounded-full bg-white border border-gray-200 text-gray-700 hover:border-brand-green hover:text-white hover:bg-brand-green shadow-lg flex items-center justify-center transition-all duration-200 cursor-pointer z-40 active:scale-95 group"
+                className="absolute left-1.5 sm:-left-4 md:-left-9 lg:-left-12 xl:-left-[54px] top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11 rounded-full bg-white/95 border border-gray-200 text-gray-700 hover:border-brand-green hover:text-white hover:bg-brand-green shadow-lg flex items-center justify-center transition-all duration-200 cursor-pointer z-40 active:scale-95 group"
                 aria-label={isEnglish ? "Previous slide" : "이전"}
                 title={isEnglish ? "Previous" : "이전"}
               >
@@ -492,7 +493,7 @@ export default function MainProductNews({ initialItems, initialPressNews }: Main
                   e.stopPropagation();
                   handleNext();
                 }}
-                className="absolute -right-3 sm:-right-6 md:-right-9 lg:-right-12 xl:-right-[54px] top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11 rounded-full bg-white border border-gray-200 text-gray-700 hover:border-brand-green hover:text-white hover:bg-brand-green shadow-lg flex items-center justify-center transition-all duration-200 cursor-pointer z-40 active:scale-95 group"
+                className="absolute right-1.5 sm:-right-4 md:-right-9 lg:-right-12 xl:-right-[54px] top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11 rounded-full bg-white/95 border border-gray-200 text-gray-700 hover:border-brand-green hover:text-white hover:bg-brand-green shadow-lg flex items-center justify-center transition-all duration-200 cursor-pointer z-40 active:scale-95 group"
                 aria-label={isEnglish ? "Next slide" : "다음"}
                 title={isEnglish ? "Next" : "다음"}
               >
@@ -548,8 +549,7 @@ export default function MainProductNews({ initialItems, initialPressNews }: Main
                         <div
                           key={`${activeTab}-${item.id}-${idx}`}
                           onClick={() => setSelectedModalItem(item)}
-                          className="relative bg-white rounded-3xl overflow-hidden transition-all duration-300 border border-gray-200/80 hover:border-transparent hover:shadow-none shadow-xs flex flex-col cursor-pointer group h-[420px]"
-                          style={{ height: '420px', minHeight: '420px' }}
+                          className="relative bg-white rounded-3xl overflow-hidden transition-all duration-300 border border-gray-200/80 hover:border-transparent hover:shadow-none shadow-xs flex flex-col cursor-pointer group min-h-[380px] md:h-[420px]"
                         >
                           {/* Upper Section: Photo container (가로 사진 꽉 채움 + 세로/정사각형 사진 잘림 방지 및 블러 배경 채움) */}
                           <NewsCardImage
@@ -558,9 +558,9 @@ export default function MainProductNews({ initialItems, initialPressNews }: Main
                           />
 
                           {/* Bottom Footer: 제목과 날짜가 깔끔하게 표시되는 영역 */}
-                          <div className="relative -mt-px z-10 flex-1 pl-3.5 pr-6 sm:pl-4 sm:pr-8 lg:pl-5 lg:pr-10 flex flex-col justify-center items-start border-none bg-[#f8f9fa] group-hover:bg-brand-green transition-colors duration-[1000ms] overflow-hidden">
-                            {/* 제목 한 줄 표시 (점점점 없이, 살짝 덜 크게) */}
-                            <h3 className="text-[15px] sm:text-[16px] md:text-[17px] lg:text-[18px] xl:text-[18.5px] font-bold text-gray-900 group-hover:text-white leading-tight tracking-tighter transition-colors duration-[1000ms] whitespace-nowrap w-full mb-4 sm:mb-5 relative z-20">
+                          <div className="relative -mt-px z-10 flex-1 py-4 pl-4 pr-5 sm:pl-4 sm:pr-8 lg:pl-5 lg:pr-10 flex flex-col justify-center items-start border-none bg-[#f8f9fa] group-hover:bg-brand-green transition-colors duration-[1000ms] overflow-hidden">
+                            {/* 제목 표시 (모바일 줄바꿈 허용, 데스크탑 한 줄) */}
+                            <h3 className="text-[15px] sm:text-[16px] md:text-[17px] lg:text-[18px] xl:text-[18.5px] font-bold text-gray-900 group-hover:text-white leading-snug md:leading-tight tracking-tighter transition-colors duration-[1000ms] break-keep line-clamp-2 md:line-clamp-1 md:whitespace-nowrap md:truncate w-full mb-3 sm:mb-4 relative z-20">
                               {item.title}
                             </h3>
 
@@ -595,8 +595,7 @@ export default function MainProductNews({ initialItems, initialPressNews }: Main
                       <div
                         key={`${activeTab}-${item.id}-${idx}`}
                         onClick={() => setSelectedModalItem(item)}
-                        className="relative bg-[#f8f9fa] rounded-3xl overflow-hidden transition-all duration-300 border border-gray-200/80 hover:border-transparent hover:shadow-none shadow-xs flex flex-col justify-between cursor-pointer group p-6 sm:p-7 h-[420px]"
-                        style={{ height: '420px', minHeight: '420px' }}
+                        className="relative bg-[#f8f9fa] rounded-3xl overflow-hidden transition-all duration-300 border border-gray-200/80 hover:border-transparent hover:shadow-none shadow-xs flex flex-col justify-between cursor-pointer group p-5 sm:p-7 min-h-[340px] md:h-[420px]"
                       >
                         {/* Expanding Circle Background Ripple Effect */}
                         <div
@@ -787,7 +786,7 @@ export default function MainProductNews({ initialItems, initialPressNews }: Main
                     <div
                       className="modal-rich-text text-xs sm:text-sm text-gray-700 leading-relaxed space-y-1.5 [&_h1]:!text-sm sm:[&_h1]:!text-[15px] [&_h1]:!font-bold [&_h1]:!text-gray-900 [&_h1]:!mt-1 [&_h1]:!mb-1.5 [&_h1]:!leading-snug [&_h2]:!text-xs sm:[&_h2]:!text-sm [&_h2]:!font-bold [&_h2]:!text-gray-800 [&_h2]:!mt-1 [&_h2]:!mb-1.5 [&_h2]:!leading-snug [&_h3]:!text-xs sm:[&_h3]:!text-sm [&_h3]:!font-semibold [&_h3]:!text-gray-800 [&_h3]:!mb-1 [&_p]:!text-xs sm:[&_p]:!text-sm [&_p]:!leading-relaxed [&_p]:!mb-1.5 [&_p]:!text-gray-700 [&_span]:!text-xs sm:[&_span]:!text-sm [&_span]:!bg-transparent [&_a]:!text-xs sm:[&_a]:!text-sm [&_a]:!text-brand-green [&_a]:hover:!underline [&_a]:!break-all"
                       dangerouslySetInnerHTML={{
-                        __html: cleanHtmlContent(selectedModalItem.content)
+                        __html: sanitizeHtml(cleanHtmlContent(selectedModalItem.content))
                       }}
                     />
                   ) : (

@@ -190,7 +190,7 @@ export default function ProductDetail({ productId, isEnglish = false }: ProductD
               )}
 
               {product.appearance && (
-                <div className="p-3.5 bg-slate-50/80 rounded-2xl border border-slate-100 flex flex-col justify-start space-y-1 relative z-10 sm:w-[calc(100%+28px)]">
+                <div className="p-3.5 bg-slate-50/80 rounded-2xl border border-slate-100 flex flex-col justify-start space-y-1 relative z-10 lg:w-[calc(100%+28px)]">
                   <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
                     {isEnglish ? 'Appearance' : '성상'}
                   </span>
@@ -223,7 +223,7 @@ export default function ProductDetail({ productId, isEnglish = false }: ProductD
               )}
 
               {product.packaging_unit && (
-                <div className="p-3.5 bg-slate-50/80 rounded-2xl border border-slate-100 flex flex-col justify-start space-y-1 relative z-10 sm:w-[calc(100%+28px)]">
+                <div className="p-3.5 bg-slate-50/80 rounded-2xl border border-slate-100 flex flex-col justify-start space-y-1 relative z-10 lg:w-[calc(100%+28px)]">
                   <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
                     {isEnglish ? 'Packaging' : '포장단위'}
                   </span>

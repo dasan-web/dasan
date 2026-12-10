@@ -3,11 +3,13 @@ const xlsx = require('xlsx');
 
 const dbConfig = {
   host: process.env.DB_HOST || 'localhost',
-  port: process.env.DB_PORT ? parseInt(process.env.DB_PORT) : 3306,
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASSWORD || 'ektks0518!',
+  port: process.env.DB_PORT ? parseInt(process.env.DB_PORT, 10) : 3306,
+  user: process.env.DB_USER || '',
+  password: process.env.DB_PASSWORD || '',
   database: process.env.DB_DATABASE || 'dasan_homepage',
-  ssl: { rejectUnauthorized: false },
+  ssl: process.env.DB_HOST && process.env.DB_HOST !== 'localhost' && process.env.DB_HOST !== '127.0.0.1'
+    ? { minVersion: 'TLSv1.2', rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED !== 'false' }
+    : undefined,
 };
 
 // 초성 추출 함수

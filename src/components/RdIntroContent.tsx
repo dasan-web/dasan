@@ -33,7 +33,7 @@ export default function RdIntroContent({ dbContent }: RdIntroContentProps) {
       return {
         ...div,
         icon: isDivA ? Pill : FlaskConical,
-        image: isDivA ? '/core_business_api.jpg' : '/rd_synthesis_lab.jpg',
+        image: div.image || (isDivA ? '/core_business_api.jpg' : '/rd_synthesis_lab.jpg'),
         imageAlt: isDivA 
           ? '다산제약 제제연구 약물전달시스템 및 제형 설계' 
           : '다산제약 합성연구 유기합성 및 고순도 API 공정 개발',
@@ -68,7 +68,7 @@ export default function RdIntroContent({ dbContent }: RdIntroContentProps) {
         <div className="w-full aspect-[21/9] sm:aspect-[21/9] rounded-[24px] sm:rounded-[32px] md:rounded-[36px] overflow-hidden shadow-2xl bg-black border border-gray-100/90 relative group">
           <img 
             className="w-full h-full object-cover"
-            src="/poster_rd.jpg"
+            src={data.heroImage || '/poster_rd.jpg'}
             alt="DASAN Pharmaceutical R&D CENTER"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
@@ -78,7 +78,7 @@ export default function RdIntroContent({ dbContent }: RdIntroContentProps) {
         <div className="flex flex-col lg:flex-row gap-6 lg:gap-10 mt-10 md:mt-12 pt-4 items-start w-full">
           {/* Left Title Column - One single line (whitespace-nowrap) without fixed width limit to prevent overlap */}
           <div className="shrink-0">
-            <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900 tracking-tight whitespace-nowrap">
+            <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900 tracking-tight break-keep sm:whitespace-nowrap">
               {data.centerTitle}
             </h2>
           </div>

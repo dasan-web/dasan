@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { redirect } from 'next/navigation';
+import { redirect, notFound } from 'next/navigation';
 import { navigationData } from '@/lib/navigation';
 import SubmenuTabBar from '@/components/SubmenuTabBar';
 import { Building2, Award, Users, Landmark, MapPin, Calendar, Heart, ShieldAlert, LineChart, Target, Shield, Zap, TrendingUp, Sparkles, Quote, BookOpen, MessageSquare, Factory, Download, Leaf } from 'lucide-react';
@@ -25,8 +25,10 @@ import ScrollAntiCorruptionImage from '@/components/ScrollAntiCorruptionImage';
 import ScrollEthicsImage from '@/components/ScrollEthicsImage';
 import ScrollGreetingImage from '@/components/ScrollGreetingImage';
 import { query } from '@/lib/db';
+import { sanitizeHtml, escapeHtml } from '@/lib/sanitize';
 import { parseGreetingData } from '@/lib/greeting';
 import { parseEsgData, parseCodeOfEthicsData, parseEsgEthicsOverviewData } from '@/lib/esg';
+import { buildSeoMetadata, findNavTitle } from '@/lib/seo';
 import type { Metadata } from 'next';
 
 export const dynamic = 'force-dynamic';
@@ -34,38 +36,20 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const resolvedParams = await params;
   const slug = resolvedParams.slug || [];
-  const pageKey = `about/${slug.join('/')}`;
+  const joined = slug.join('/');
+  const pageKey = `about/${joined}`;
+  const canonicalPath = joined ? `/about/${joined}` : '/about/greeting';
+  const navTitle = findNavTitle(canonicalPath, false);
 
-  try {
-    // 1. Try page-specific SEO
-    let results = await query('SELECT content FROM admin_contents WHERE page_key = ?', [`seo/${pageKey}`]);
-    
-    // If not found or empty, fall back to main About Us SEO
-    if (!results || results.length === 0 || !results[0].content) {
-      results = await query('SELECT content FROM admin_contents WHERE page_key = ?', ['seo/about']);
-    }
-
-    if (results && results.length > 0 && results[0].content) {
-      const [title, keywords, description] = results[0].content.split('|');
-      // If the admin page has configured a title, let's prepend '다산제약_About us' if it doesn't contain it, or enforce '다산제약_About us'
-      let finalTitle = title;
-      if (!finalTitle || finalTitle.includes('About Us') || finalTitle.includes('About us') || finalTitle === '회사소개' || finalTitle === '기업개요') {
-        finalTitle = '다산제약_About us';
-      }
-      return {
-        title: finalTitle,
-        keywords: keywords || '다산제약 연혁, 류형선 대표, 아산 공장 시설, cGMP 인증 제약사',
-        description: description || '다산제약의 기업개요, 연혁, 대표이사 메시지, 아산 공장 시설 및 연구소를 소개합니다. cGMP 인증을 획득한 신뢰받는 제약사입니다.',
-      };
-    }
-  } catch (e) {
-    console.error('Failed to load about page metadata:', e);
-  }
-  return {
-    title: '다산제약_About us',
-    description: '다산제약의 기업개요, 연혁, 대표이사 메시지, 아산 공장 시설 및 연구소를 소개합니다. cGMP 인증을 획득한 신뢰받는 제약사입니다.',
-    keywords: '다산제약 연혁, 류형선 대표, 아산 공장 시설, cGMP 인증 제약사',
-  };
+  return buildSeoMetadata({
+    pageKeys: [`seo/${pageKey}`, 'seo/about'],
+    canonicalPath,
+    fallbackTitle: navTitle ? `${navTitle} | 다산제약` : '회사소개 | 다산제약',
+    fallbackKeywords: '다산제약, 회사소개, 연혁, 기업개요, 아산 공장 시설, ESG, IR, cGMP 인증 제약사',
+    fallbackDescription:
+      '다산제약의 기업개요, 연혁, 대표이사 메시지, 글로벌 인프라, ESG 및 IR 정보를 소개합니다.',
+    locale: 'ko',
+  });
 }
 
 interface Params {
@@ -321,9 +305,9 @@ export default async function AboutCatchAllPage({ params }: Params) {
                   <span className="text-gray-300">/</span>
                   <span className="text-gray-400">{activeMajor}</span>
                 </div>
-                <h2 className="text-3xl md:text-4xl font-black text-gray-900 tracking-tight text-center mb-4">
+                <h1 className="text-3xl md:text-4xl font-black text-gray-900 tracking-tight text-center mb-4">
                   {activeTitle}
-                </h2>
+                </h1>
                 <SubmenuTabBar
                   subMenus={activeMajorObj?.subMenus || []}
                   currentPath={currentPath}
@@ -392,7 +376,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                       // 2.5 다산제약은 조선 최고의 실학자이자... (한 줄로 표시)
                       processed = processed.replace(
                         /(?:<p[^>]*>)?\s*(다산제약은\s*조선\s*최고의\s*실학자이자.*?노력합니다\.?)\s*(?:<\/p>)?/g,
-                        '<p class="mb-5 text-gray-600 leading-[1.8] text-[12px] sm:text-[13px] md:text-[13.5px] lg:text-[14px] xl:text-[15px] font-normal tracking-tight whitespace-normal sm:whitespace-nowrap">$1</p>'
+                        '<p class="mb-5 text-gray-600 leading-[1.8] text-[13px] sm:text-[13.5px] lg:text-[14px] xl:text-[15px] font-normal tracking-tight break-keep whitespace-normal lg:whitespace-nowrap">$1</p>'
                       );
                       
                       return processed;
@@ -416,7 +400,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                               [&_li]:text-gray-600 [&_li]:font-normal [&_li]:text-[15px] sm:[&_li]:text-[16px] [&_li]:leading-[1.8] [&_li::marker]:text-brand-green
                               [&_strong]:text-gray-900 [&_strong]:font-bold
                             "
-                            dangerouslySetInnerHTML={{ __html: `<h3 class="text-2xl sm:text-3xl md:text-4xl font-black text-gray-900 mb-6 pb-4 border-b border-gray-200">${introTitle}</h3>` + beforeHtml }} 
+                            dangerouslySetInnerHTML={{ __html: `<h3 class="text-2xl sm:text-3xl md:text-4xl font-black text-gray-900 mb-6 pb-4 border-b border-gray-200">${escapeHtml(introTitle)}</h3>` + sanitizeHtml(beforeHtml) }} 
                           />
                         </div>
 
@@ -452,7 +436,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                             }
                             if (line.startsWith('다산제약은 조선 최고의 실학자이자') || line.includes('조선 최고의 실학자이자')) {
                               return (
-                                <p key={i} className="mb-5 text-gray-600 leading-[1.8] text-[12px] sm:text-[13px] md:text-[13.5px] lg:text-[14px] xl:text-[15px] font-normal tracking-tight whitespace-normal sm:whitespace-nowrap">
+                                <p key={i} className="mb-5 text-gray-600 leading-[1.8] text-[13px] sm:text-[13.5px] lg:text-[14px] xl:text-[15px] font-normal tracking-tight break-keep whitespace-normal lg:whitespace-nowrap">
                                   {line}
                                 </p>
                               );
@@ -527,7 +511,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                     {greetingData.body && (greetingData.body.includes('<p') || greetingData.body.includes('<h') || greetingData.body.includes('<br')) ? (
                       <div 
                         className="space-y-4 sm:space-y-5 [&_p]:leading-relaxed [&_p]:text-gray-700 [&_strong]:font-bold [&_strong]:text-gray-900 [&_h4]:font-bold [&_h4]:text-gray-900 [&_h4]:text-xl" 
-                        dangerouslySetInnerHTML={{ __html: greetingData.body }} 
+                        dangerouslySetInnerHTML={{ __html: sanitizeHtml(greetingData.body) }} 
                       />
                     ) : (
                       <div className="space-y-4 sm:space-y-5">
@@ -880,7 +864,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                   {historyIntroTitle || '성장 연혁 (History)'}
                 </h3>
                 {(typeof historyIntroBody === 'string' && (historyIntroBody.includes('<p') || historyIntroBody.includes('<h'))) ? (
-                  <div dangerouslySetInnerHTML={{ __html: historyIntroBody }} className="mt-4 animate-fade-in-up max-w-2xl [&_p]:text-gray-600 [&_p]:leading-relaxed [&_p]:text-sm [&_p]:md:text-base [&_strong]:font-bold" style={{animationDelay: '300ms'}} />
+                  <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(historyIntroBody) }} className="mt-4 animate-fade-in-up max-w-2xl [&_p]:text-gray-600 [&_p]:leading-relaxed [&_p]:text-sm [&_p]:md:text-base [&_strong]:font-bold" style={{animationDelay: '300ms'}} />
                 ) : (
                   <p className="text-gray-600 mt-4 text-sm md:text-base leading-relaxed animate-fade-in-up max-w-2xl" style={{animationDelay: '300ms'}}>
                     {historyIntroBody}
@@ -997,7 +981,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
               <div className="pt-8">
                 <h3 className="text-2xl font-bold text-[#2A5C43] mb-4">{ciSubtitle}</h3>
                 {(typeof ciIntro === 'string' && (ciIntro.includes('<p') || ciIntro.includes('<h') || ciIntro.includes('<br'))) ? (
-                  <div dangerouslySetInnerHTML={{ __html: ciIntro }} className="[&_p]:text-gray-600 [&_p]:leading-relaxed [&_p]:break-keep [&_p]:whitespace-pre-line [&_p]:text-[15px] [&_h4]:font-bold [&_strong]:font-bold" />
+                  <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(ciIntro) }} className="[&_p]:text-gray-600 [&_p]:leading-relaxed [&_p]:break-keep [&_p]:whitespace-pre-line [&_p]:text-[15px] [&_h4]:font-bold [&_strong]:font-bold" />
                 ) : (
                   <p className="text-gray-600 leading-relaxed break-keep whitespace-pre-line text-[15px]">{ciIntro}</p>
                 )}
@@ -1006,7 +990,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                   <div className="mt-8 bg-gray-50 p-6 rounded-2xl">
                     <h4 className="text-lg font-bold text-[#2A5C43] mb-3">심볼마크의 의미</h4>
                     {(typeof ciSymbol === 'string' && (ciSymbol.includes('<p') || ciSymbol.includes('<h') || ciSymbol.includes('<br'))) ? (
-                      <div dangerouslySetInnerHTML={{ __html: ciSymbol }} className="[&_p]:text-gray-600 [&_p]:leading-relaxed [&_p]:break-keep [&_p]:whitespace-pre-line [&_p]:text-[14px] [&_h4]:font-bold [&_strong]:font-bold" />
+                      <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(ciSymbol) }} className="[&_p]:text-gray-600 [&_p]:leading-relaxed [&_p]:break-keep [&_p]:whitespace-pre-line [&_p]:text-[14px] [&_h4]:font-bold [&_strong]:font-bold" />
                     ) : (
                       <p className="text-gray-600 leading-relaxed break-keep whitespace-pre-line text-[14px]">{ciSymbol}</p>
                     )}
@@ -1017,7 +1001,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
               <div className="pt-12">
                 <h3 className="text-2xl font-bold text-[#2A5C43] mb-4">{primaryLogoTitle}</h3>
                 {(typeof primaryLogoDesc === 'string' && (primaryLogoDesc.includes('<p') || primaryLogoDesc.includes('<h') || primaryLogoDesc.includes('<br'))) ? (
-                  <div dangerouslySetInnerHTML={{ __html: primaryLogoDesc }} className="text-gray-600 leading-relaxed break-keep whitespace-pre-line mb-8 text-[15px] [&_p]:text-gray-600 [&_p]:leading-relaxed [&_p]:break-keep [&_p]:whitespace-pre-line [&_p]:mb-8 [&_p]:text-[15px] [&_h4]:font-bold [&_strong]:font-bold" />
+                  <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(primaryLogoDesc) }} className="text-gray-600 leading-relaxed break-keep whitespace-pre-line mb-8 text-[15px] [&_p]:text-gray-600 [&_p]:leading-relaxed [&_p]:break-keep [&_p]:whitespace-pre-line [&_p]:mb-8 [&_p]:text-[15px] [&_h4]:font-bold [&_strong]:font-bold" />
                 ) : (
                   <p className="text-gray-600 leading-relaxed break-keep whitespace-pre-line mb-8 text-[15px]">{primaryLogoDesc}</p>
                 )}
@@ -1053,7 +1037,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                   </div>
                 </div>
                 {(typeof primaryLogoFooter === 'string' && (primaryLogoFooter.includes('<p') || primaryLogoFooter.includes('<h'))) ? (
-                  <div dangerouslySetInnerHTML={{ __html: primaryLogoFooter }} className="[&_p]:text-gray-500 [&_p]:mt-6 [&_p]:text-sm [&_p]:whitespace-pre-line [&_p]:leading-relaxed [&_h4]:font-bold [&_strong]:font-bold" />
+                  <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(primaryLogoFooter) }} className="[&_p]:text-gray-500 [&_p]:mt-6 [&_p]:text-sm [&_p]:whitespace-pre-line [&_p]:leading-relaxed [&_h4]:font-bold [&_strong]:font-bold" />
                 ) : (
                   <p className="text-gray-500 mt-6 text-sm whitespace-pre-line break-keep leading-relaxed">{primaryLogoFooter}</p>
                 )}
@@ -1084,7 +1068,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
             <div className="pt-16 border-t border-gray-100">
               <h3 className="text-2xl font-bold text-[#2A5C43] mb-4">{primaryColorTitle}</h3>
               {(typeof primaryColorDesc === 'string' && (primaryColorDesc.includes('<p') || primaryColorDesc.includes('<h'))) ? (
-                <div dangerouslySetInnerHTML={{ __html: primaryColorDesc }} className="[&_p]:text-gray-600 [&_p]:leading-relaxed [&_p]:break-keep [&_p]:mb-10 [&_p]:text-[15px] [&_p]:whitespace-pre-line [&_h4]:font-bold [&_strong]:font-bold" />
+                <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(primaryColorDesc) }} className="[&_p]:text-gray-600 [&_p]:leading-relaxed [&_p]:break-keep [&_p]:mb-10 [&_p]:text-[15px] [&_p]:whitespace-pre-line [&_h4]:font-bold [&_strong]:font-bold" />
               ) : (
                 <p className="text-gray-600 leading-relaxed break-keep mb-10 text-[15px] whitespace-pre-line">{primaryColorDesc}</p>
               )}
@@ -1097,25 +1081,25 @@ export default async function AboutCatchAllPage({ params }: Params) {
                   if (c.name === 'DASAN CHARCOAL') finalHex = '#63666A';
                   
                   return (
-                  <div key={i} className="rounded-3xl p-8 text-white flex flex-col justify-between shadow-md" style={{backgroundColor: finalHex}}>
+                  <div key={i} className="rounded-3xl p-5 sm:p-8 text-white flex flex-col justify-between shadow-md" style={{backgroundColor: finalHex}}>
                     <div>
-                      <h4 className="text-2xl font-bold mb-4">{c.name}</h4>
+                      <h4 className="text-xl sm:text-2xl font-bold mb-4">{c.name}</h4>
                       {(typeof c.desc === 'string' && (c.desc.includes('<p') || c.desc.includes('<h'))) ? (
-                        <div dangerouslySetInnerHTML={{ __html: c.desc }} className={`[&_p]:text-[12px] xl:[&_p]:text-[13px] [&_p]:opacity-90 [&_p]:leading-relaxed [&_p]:mb-8 ${c.name === 'Dasan Light Green' ? '[&_p]:break-keep' : '[&_p]:whitespace-nowrap'} [&_p]:tracking-tight [&_p]:font-medium [&_h4]:font-bold [&_strong]:font-bold`} />
+                        <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(c.desc) }} className={`[&_p]:text-[12px] xl:[&_p]:text-[13px] [&_p]:opacity-90 [&_p]:leading-relaxed [&_p]:mb-8 [&_p]:break-keep ${c.name === 'Dasan Light Green' ? '' : 'xl:[&_p]:whitespace-nowrap'} [&_p]:tracking-tight [&_p]:font-medium [&_h4]:font-bold [&_strong]:font-bold`} />
                       ) : (
-                        <p className={`text-[12px] xl:text-[13px] opacity-90 leading-relaxed mb-8 ${c.name === 'Dasan Light Green' ? 'break-keep' : 'whitespace-nowrap'} tracking-tight font-medium`}>{c.desc}</p>
+                        <p className={`text-[12px] xl:text-[13px] opacity-90 leading-relaxed mb-8 break-keep ${c.name === 'Dasan Light Green' ? '' : 'xl:whitespace-nowrap'} tracking-tight font-medium`}>{c.desc}</p>
                       )}
                     </div>
-                    <div className="flex justify-between text-xs font-mono bg-black/10 p-4 rounded-2xl gap-2">
+                    <div className="flex flex-col sm:flex-row justify-between text-xs font-mono bg-black/10 p-4 rounded-2xl gap-3 sm:gap-2">
                       <div className="flex-1 min-w-0">
                          <span className="inline-block border border-white/40 rounded-full px-2 py-1 text-[10px] mb-3 text-center w-full bg-white/5 whitespace-nowrap">인쇄 기준용</span>
-                         <p className="mb-1 text-[9.5px] whitespace-nowrap tracking-tighter">CMYK: {c.cmyk}</p>
-                         <p className="text-[9.5px] whitespace-nowrap tracking-tighter">Pantone: {c.pantone}</p>
+                         <p className="mb-1 text-[10px] sm:text-[9.5px] break-words sm:whitespace-nowrap tracking-tighter">CMYK: {c.cmyk}</p>
+                         <p className="text-[10px] sm:text-[9.5px] break-words sm:whitespace-nowrap tracking-tighter">Pantone: {c.pantone}</p>
                       </div>
                       <div className="flex-1 min-w-0">
                          <span className="inline-block border border-white/40 rounded-full px-2 py-1 text-[10px] mb-3 text-center w-full bg-white/5 whitespace-nowrap">디지털 화면용</span>
-                         <p className="mb-1 text-[9.5px] whitespace-nowrap tracking-tighter">RGB: {c.rgb}</p>
-                         <p className="text-[9.5px] whitespace-nowrap tracking-tighter">HEX: {c.hex}</p>
+                         <p className="mb-1 text-[10px] sm:text-[9.5px] break-words sm:whitespace-nowrap tracking-tighter">RGB: {c.rgb}</p>
+                         <p className="text-[10px] sm:text-[9.5px] break-words sm:whitespace-nowrap tracking-tighter">HEX: {c.hex}</p>
                       </div>
                     </div>
                   </div>
@@ -1616,7 +1600,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
               <div className="flex items-center justify-between flex-wrap gap-4 pb-2 border-b border-gray-100">
                 <div className="flex items-center space-x-2 sm:space-x-3 text-brand-green">
                   <LineChart size={22} className="flex-shrink-0" />
-                  <h4 className="text-xs sm:text-base md:text-lg font-bold whitespace-nowrap tracking-tight leading-tight">{title}</h4>
+                  <h4 className="text-sm sm:text-base md:text-lg font-bold break-keep sm:whitespace-nowrap tracking-tight leading-tight">{title}</h4>
                 </div>
               </div>
               <div className="space-y-3">
@@ -1729,11 +1713,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
       }
 
       default:
-        return (
-          <div className="text-center py-12 text-gray-500 text-sm">
-            상세 정보를 준비 중입니다.
-          </div>
-        );
+        notFound();
     }
   };
 
@@ -1808,7 +1788,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                 <span className="text-gray-400">{activeMajor}</span>
               </div>
               
-              <h2 className="text-3xl md:text-4xl font-black text-gray-900 tracking-tight text-center mb-6">{activeTitle}</h2>
+              <h1 className="text-3xl md:text-4xl font-black text-gray-900 tracking-tight text-center mb-6">{activeTitle}</h1>
 
               {/* Premium Glassmorphic Tab Bar with Sliding Animation */}
               <SubmenuTabBar 

@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, Eye, Download } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import TalentPoolSection from '@/components/TalentPoolSection';
+import { sanitizeHtml } from '@/lib/sanitize';
 
 interface NewsItem {
   id: number;
@@ -199,7 +200,7 @@ export default function JobList({ initialJobs }: JobListProps) {
                             {isHtml(parsed.description) ? (
                               <div 
                                 className="rich-text-content text-left" 
-                                dangerouslySetInnerHTML={{ __html: parsed.description }} 
+                                dangerouslySetInnerHTML={{ __html: sanitizeHtml(parsed.description) }} 
                               />
                             ) : (
                               <div className="whitespace-pre-line text-left">

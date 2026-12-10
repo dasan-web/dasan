@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { redirect } from 'next/navigation';
+import { redirect, notFound } from 'next/navigation';
 import { navigationData } from '@/lib/navigation';
 import SubmenuTabBar from '@/components/SubmenuTabBar';
 import { Building2, Award, Users, Landmark, MapPin, Calendar, Heart, ShieldAlert, LineChart, Target, Shield, Zap, TrendingUp, Sparkles, Quote, BookOpen, MessageSquare, Factory, Download } from 'lucide-react';
@@ -24,6 +24,8 @@ import ScrollAntiCorruptionImage from '@/components/ScrollAntiCorruptionImage';
 import ScrollEthicsImage from '@/components/ScrollEthicsImage';
 import ScrollGreetingImage from '@/components/ScrollGreetingImage';
 import { query } from '@/lib/db';
+import { sanitizeHtml, escapeHtml } from '@/lib/sanitize';
+import { buildSeoMetadata, findNavTitle } from '@/lib/seo';
 import type { Metadata } from 'next';
 
 export const dynamic = 'force-dynamic';
@@ -31,38 +33,21 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const resolvedParams = await params;
   const slug = resolvedParams.slug || [];
-  const pageKey = `en/about/${slug.join('/')}`;
+  const joined = slug.join('/');
+  const pageKey = `en/about/${joined}`;
+  const normalizedPath = joined ? `/about/${joined}` : '/about/greeting';
+  const canonicalPath = `/en${normalizedPath}`;
+  const navTitle = findNavTitle(normalizedPath, true);
 
-  try {
-    // 1. Try page-specific SEO
-    let results = await query('SELECT content FROM admin_contents WHERE page_key = ?', [`seo/${pageKey}`]);
-    
-    // If not found or empty, fall back to main About Us SEO
-    if (!results || results.length === 0 || !results[0].content) {
-      results = await query('SELECT content FROM admin_contents WHERE page_key = ?', ['seo/en/about']);
-    }
-
-    if (results && results.length > 0 && results[0].content) {
-      const [title, keywords, description] = results[0].content.split('|');
-      // If the admin page has configured a title, let's prepend 'Dasan_About Us' if it doesn't contain it, or enforce 'Dasan_About Us'
-      let finalTitle = title;
-      if (!finalTitle || finalTitle.includes('About Us') || finalTitle.includes('About us') || finalTitle === 'Company Overview' || finalTitle === 'Company Overview') {
-        finalTitle = 'Dasan_About Us';
-      }
-      return {
-        title: finalTitle,
-        keywords: keywords || 'Dasan Pharmaceutical history, CEO Ryu Hyung-sun, Asan plant facility, cGMP certified pharmaceutical company',
-        description: description || 'Introducing Asan plant facilities and R&D center. A trusted pharmaceutical company with cGMP certification.',
-      };
-    }
-  } catch (e) {
-    console.error('Failed to load about page metadata:', e);
-  }
-  return {
-    title: 'Dasan_About Us',
-    description: 'Introducing Asan plant facilities and R&D center. A trusted pharmaceutical company with cGMP certification.',
-    keywords: 'Dasan Pharmaceutical history, CEO Ryu Hyung-sun, Asan plant facility, cGMP certified pharmaceutical company',
-  };
+  return buildSeoMetadata({
+    pageKeys: [`seo/${pageKey}`, 'seo/en/about'],
+    canonicalPath,
+    fallbackTitle: navTitle ? `${navTitle} | Dasan Pharmaceutical` : 'About Us | Dasan Pharmaceutical',
+    fallbackKeywords: 'Dasan Pharmaceutical, company overview, history, Asan plant, ESG, IR, cGMP',
+    fallbackDescription:
+      'Learn about Dasan Pharmaceutical — company overview, history, global facilities, ESG management, and investor relations.',
+    locale: 'en',
+  });
 }
 
 interface Params {
@@ -393,7 +378,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                               [&_li]:text-gray-600 [&_li]:font-normal [&_li]:text-[15px] sm:[&_li]:text-[16px] [&_li]:leading-[1.8] [&_li::marker]:text-brand-green
                               [&_strong]:text-gray-900 [&_strong]:font-bold
                             "
-                            dangerouslySetInnerHTML={{ __html: `<h3 class="text-2xl sm:text-3xl md:text-4xl font-black text-gray-900 mb-6 pb-4 border-b border-gray-200">${introTitle}</h3>` + beforeHtml }} 
+                            dangerouslySetInnerHTML={{ __html: `<h3 class="text-2xl sm:text-3xl md:text-4xl font-black text-gray-900 mb-6 pb-4 border-b border-gray-200">${escapeHtml(introTitle)}</h3>` + sanitizeHtml(beforeHtml) }} 
                           />
                         </div>
 
@@ -814,7 +799,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                   {historyIntroTitle || 'Growth History'}
                 </h3>
                 {(typeof historyIntroBody === 'string' && (historyIntroBody.includes('<p') || historyIntroBody.includes('<h'))) ? (
-                  <div dangerouslySetInnerHTML={{ __html: historyIntroBody }} className="mt-4 animate-fade-in-up max-w-2xl [&_p]:text-gray-600 [&_p]:leading-relaxed [&_p]:text-sm [&_p]:md:text-base [&_strong]:font-bold" style={{animationDelay: '300ms'}} />
+                  <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(historyIntroBody) }} className="mt-4 animate-fade-in-up max-w-2xl [&_p]:text-gray-600 [&_p]:leading-relaxed [&_p]:text-sm [&_p]:md:text-base [&_strong]:font-bold" style={{animationDelay: '300ms'}} />
                 ) : (
                   <p className="text-gray-600 mt-4 text-sm md:text-base leading-relaxed animate-fade-in-up max-w-2xl" style={{animationDelay: '300ms'}}>
                     {historyIntroBody}
@@ -926,7 +911,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
               <div className="pt-8">
                 <h3 className="text-2xl font-bold text-[#2A5C43] mb-4">{ciSubtitle}</h3>
                 {(typeof ciIntro === 'string' && (ciIntro.includes('<p') || ciIntro.includes('<h'))) ? (
-                  <div dangerouslySetInnerHTML={{ __html: ciIntro }} className="[&_p]:text-gray-600 [&_p]:leading-relaxed [&_p]:break-keep [&_p]:whitespace-pre-line [&_p]:text-[15px] [&_h4]:font-bold [&_strong]:font-bold" />
+                  <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(ciIntro) }} className="[&_p]:text-gray-600 [&_p]:leading-relaxed [&_p]:break-keep [&_p]:whitespace-pre-line [&_p]:text-[15px] [&_h4]:font-bold [&_strong]:font-bold" />
                 ) : (
                   <p className="text-gray-600 leading-relaxed break-keep whitespace-pre-line text-[15px]">{ciIntro}</p>
                 )}
@@ -935,7 +920,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                   <div className="mt-8 bg-gray-50 p-6 rounded-2xl">
                     <h4 className="text-lg font-bold text-[#2A5C43] mb-3">Meaning of Symbol Mark</h4>
                     {(typeof ciSymbol === 'string' && (ciSymbol.includes('<p') || ciSymbol.includes('<h'))) ? (
-                      <div dangerouslySetInnerHTML={{ __html: ciSymbol }} className="[&_p]:text-gray-600 [&_p]:leading-relaxed [&_p]:break-keep [&_p]:whitespace-pre-line [&_p]:text-[14px] [&_h4]:font-bold [&_strong]:font-bold" />
+                      <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(ciSymbol) }} className="[&_p]:text-gray-600 [&_p]:leading-relaxed [&_p]:break-keep [&_p]:whitespace-pre-line [&_p]:text-[14px] [&_h4]:font-bold [&_strong]:font-bold" />
                     ) : (
                       <p className="text-gray-600 leading-relaxed break-keep whitespace-pre-line text-[14px]">{ciSymbol}</p>
                     )}
@@ -946,7 +931,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
               <div className="pt-12">
                 <h3 className="text-2xl font-bold text-[#2A5C43] mb-4">{primaryLogoTitle}</h3>
                 {(typeof primaryLogoDesc === 'string' && (primaryLogoDesc.includes('<p') || primaryLogoDesc.includes('<h'))) ? (
-                  <div dangerouslySetInnerHTML={{ __html: primaryLogoDesc }} className="[&_p]:text-gray-600 [&_p]:leading-relaxed [&_p]:break-keep [&_p]:whitespace-pre-line [&_p]:mb-8 [&_p]:text-[15px] [&_h4]:font-bold [&_strong]:font-bold" />
+                  <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(primaryLogoDesc) }} className="[&_p]:text-gray-600 [&_p]:leading-relaxed [&_p]:break-keep [&_p]:whitespace-pre-line [&_p]:mb-8 [&_p]:text-[15px] [&_h4]:font-bold [&_strong]:font-bold" />
                 ) : (
                   <p className="text-gray-600 leading-relaxed break-keep whitespace-pre-line mb-8 text-[15px]">{primaryLogoDesc}</p>
                 )}
@@ -982,7 +967,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                   </div>
                 </div>
                 {(typeof primaryLogoFooter === 'string' && (primaryLogoFooter.includes('<p') || primaryLogoFooter.includes('<h'))) ? (
-                  <div dangerouslySetInnerHTML={{ __html: primaryLogoFooter }} className="[&_p]:text-gray-500 [&_p]:mt-6 [&_p]:text-sm [&_p]:whitespace-pre-line [&_p]:leading-relaxed [&_h4]:font-bold [&_strong]:font-bold" />
+                  <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(primaryLogoFooter) }} className="[&_p]:text-gray-500 [&_p]:mt-6 [&_p]:text-sm [&_p]:whitespace-pre-line [&_p]:leading-relaxed [&_h4]:font-bold [&_strong]:font-bold" />
                 ) : (
                   <p className="text-gray-500 mt-6 text-sm whitespace-pre-line leading-relaxed">{primaryLogoFooter}</p>
                 )}
@@ -1013,23 +998,23 @@ export default async function AboutCatchAllPage({ params }: Params) {
             <div className="pt-16 border-t border-gray-100">
               <h3 className="text-2xl font-bold text-[#2A5C43] mb-4">{primaryColorTitle}</h3>
               {(typeof primaryColorDesc === 'string' && (primaryColorDesc.includes('<p') || primaryColorDesc.includes('<h'))) ? (
-                <div dangerouslySetInnerHTML={{ __html: primaryColorDesc }} className="[&_p]:text-gray-600 [&_p]:leading-relaxed [&_p]:break-keep [&_p]:mb-10 [&_p]:text-[15px] [&_p]:whitespace-pre-line [&_h4]:font-bold [&_strong]:font-bold" />
+                <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(primaryColorDesc) }} className="[&_p]:text-gray-600 [&_p]:leading-relaxed [&_p]:break-keep [&_p]:mb-10 [&_p]:text-[15px] [&_p]:whitespace-pre-line [&_h4]:font-bold [&_strong]:font-bold" />
               ) : (
                 <p className="text-gray-600 leading-relaxed break-keep mb-10 text-[15px] whitespace-pre-line">{primaryColorDesc}</p>
               )}
               
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-20">
                 {colors.map((c, i) => (
-                  <div key={i} className="rounded-3xl p-8 text-white flex flex-col justify-between shadow-md" style={{backgroundColor: c.hex}}>
+                  <div key={i} className="rounded-3xl p-5 sm:p-8 text-white flex flex-col justify-between shadow-md" style={{backgroundColor: c.hex}}>
                     <div>
-                      <h4 className="text-2xl font-bold mb-4">{c.name}</h4>
+                      <h4 className="text-xl sm:text-2xl font-bold mb-4">{c.name}</h4>
                       {(typeof c.desc === 'string' && (c.desc.includes('<p') || c.desc.includes('<h'))) ? (
-                        <div dangerouslySetInnerHTML={{ __html: c.desc }} className="[&_p]:text-[13px] [&_p]:opacity-90 [&_p]:leading-relaxed [&_p]:mb-8 [&_p]:break-keep [&_p]:whitespace-pre-line [&_p]:font-medium [&_h4]:font-bold [&_strong]:font-bold" />
+                        <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(c.desc) }} className="[&_p]:text-[13px] [&_p]:opacity-90 [&_p]:leading-relaxed [&_p]:mb-8 [&_p]:break-keep [&_p]:whitespace-pre-line [&_p]:font-medium [&_h4]:font-bold [&_strong]:font-bold" />
                       ) : (
                         <p className="text-[13px] opacity-90 leading-relaxed mb-8 break-keep whitespace-pre-line font-medium">{c.desc}</p>
                       )}
                     </div>
-                    <div className="flex justify-between text-xs font-mono bg-black/10 p-4 rounded-2xl gap-2">
+                    <div className="flex flex-col sm:flex-row justify-between text-xs font-mono bg-black/10 p-4 rounded-2xl gap-3 sm:gap-2">
                       <div className="flex-1">
                          <span className="inline-block border border-white/40 rounded-full px-3 py-1 text-[10px] mb-3 text-center w-full bg-white/5">For Print Standard</span>
                          <p className="mb-1 text-[11px]">CMYK: {c.cmyk}</p>
@@ -1068,7 +1053,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
         if (dbContent && (dbContent.includes('<p') || dbContent.includes('<h'))) {
           return (
              <div className="space-y-10 animate-fade-in-up">
-              <div dangerouslySetInnerHTML={{ __html: dbContent }} className="[&_p]:text-gray-650 [&_p]:text-sm [&_p]:leading-relaxed [&_h4]:font-bold [&_strong]:font-bold" />
+              <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(dbContent) }} className="[&_p]:text-gray-650 [&_p]:text-sm [&_p]:leading-relaxed [&_h4]:font-bold [&_strong]:font-bold" />
             </div>
           );
         }
@@ -1177,7 +1162,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                             <Heart size={24} />
                             <h4 className="text-lg font-bold">{parts[0]}</h4>
                           </div>
-                          {String(parts[1]).includes('<') ? <div dangerouslySetInnerHTML={{__html: parts[1]}} className="[&_p]:text-sm [&_p]:text-gray-600 [&_p]:leading-relaxed [&_p]:whitespace-pre-wrap [&_h4]:font-bold [&_strong]:font-bold [&_ul]:list-disc [&_ul]:pl-4" /> : <p className="text-gray-600 text-sm leading-relaxed whitespace-pre-wrap">{parts[1]}</p>}
+                          {String(parts[1]).includes('<') ? <div dangerouslySetInnerHTML={{__html: sanitizeHtml(parts[1])}} className="[&_p]:text-sm [&_p]:text-gray-600 [&_p]:leading-relaxed [&_p]:whitespace-pre-wrap [&_h4]:font-bold [&_strong]:font-bold [&_ul]:list-disc [&_ul]:pl-4" /> : <p className="text-gray-600 text-sm leading-relaxed whitespace-pre-wrap">{parts[1]}</p>}
                         </>
                       );
                     }
@@ -1187,7 +1172,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                           <Heart size={24} />
                           <h4 className="text-lg font-bold">Environmental Management Policy</h4>
                         </div>
-                        {String(dbContent).includes('<') ? <div dangerouslySetInnerHTML={{__html: dbContent}} className="[&_p]:text-sm [&_p]:text-gray-600 [&_p]:leading-relaxed [&_p]:whitespace-pre-wrap [&_h4]:font-bold [&_strong]:font-bold [&_ul]:list-disc [&_ul]:pl-4" /> : <p className="text-gray-600 text-sm leading-relaxed whitespace-pre-wrap">{dbContent}</p>}
+                        {String(dbContent).includes('<') ? <div dangerouslySetInnerHTML={{__html: sanitizeHtml(dbContent)}} className="[&_p]:text-sm [&_p]:text-gray-600 [&_p]:leading-relaxed [&_p]:whitespace-pre-wrap [&_h4]:font-bold [&_strong]:font-bold [&_ul]:list-disc [&_ul]:pl-4" /> : <p className="text-gray-600 text-sm leading-relaxed whitespace-pre-wrap">{dbContent}</p>}
                       </>
                     );
                   })()
@@ -1229,7 +1214,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                             <Heart size={24} />
                             <h4 className="text-lg font-bold">{parts[0]}</h4>
                           </div>
-                          {String(parts[1]).includes('<') ? <div dangerouslySetInnerHTML={{__html: parts[1]}} className="[&_p]:text-sm [&_p]:text-gray-600 [&_p]:leading-relaxed [&_p]:whitespace-pre-wrap [&_h4]:font-bold [&_strong]:font-bold [&_ul]:list-disc [&_ul]:pl-4" /> : <p className="text-gray-600 text-sm leading-relaxed whitespace-pre-wrap">{parts[1]}</p>}
+                          {String(parts[1]).includes('<') ? <div dangerouslySetInnerHTML={{__html: sanitizeHtml(parts[1])}} className="[&_p]:text-sm [&_p]:text-gray-600 [&_p]:leading-relaxed [&_p]:whitespace-pre-wrap [&_h4]:font-bold [&_strong]:font-bold [&_ul]:list-disc [&_ul]:pl-4" /> : <p className="text-gray-600 text-sm leading-relaxed whitespace-pre-wrap">{parts[1]}</p>}
                         </>
                       );
                     }
@@ -1239,7 +1224,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                           <Heart size={24} />
                           <h4 className="text-lg font-bold">Health & Safety Management Policy</h4>
                         </div>
-                        {String(dbContent).includes('<') ? <div dangerouslySetInnerHTML={{__html: dbContent}} className="[&_p]:text-sm [&_p]:text-gray-600 [&_p]:leading-relaxed [&_p]:whitespace-pre-wrap [&_h4]:font-bold [&_strong]:font-bold [&_ul]:list-disc [&_ul]:pl-4" /> : <p className="text-gray-600 text-sm leading-relaxed whitespace-pre-wrap">{dbContent}</p>}
+                        {String(dbContent).includes('<') ? <div dangerouslySetInnerHTML={{__html: sanitizeHtml(dbContent)}} className="[&_p]:text-sm [&_p]:text-gray-600 [&_p]:leading-relaxed [&_p]:whitespace-pre-wrap [&_h4]:font-bold [&_strong]:font-bold [&_ul]:list-disc [&_ul]:pl-4" /> : <p className="text-gray-600 text-sm leading-relaxed whitespace-pre-wrap">{dbContent}</p>}
                       </>
                     );
                   })()
@@ -1281,7 +1266,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                             <Heart size={24} />
                             <h4 className="text-lg font-bold">{parts[0]}</h4>
                           </div>
-                          {String(parts[1]).includes('<') ? <div dangerouslySetInnerHTML={{__html: parts[1]}} className="[&_p]:text-sm [&_p]:text-gray-600 [&_p]:leading-relaxed [&_p]:whitespace-pre-wrap [&_h4]:font-bold [&_strong]:font-bold [&_ul]:list-disc [&_ul]:pl-4" /> : <p className="text-gray-600 text-sm leading-relaxed whitespace-pre-wrap">{parts[1]}</p>}
+                          {String(parts[1]).includes('<') ? <div dangerouslySetInnerHTML={{__html: sanitizeHtml(parts[1])}} className="[&_p]:text-sm [&_p]:text-gray-600 [&_p]:leading-relaxed [&_p]:whitespace-pre-wrap [&_h4]:font-bold [&_strong]:font-bold [&_ul]:list-disc [&_ul]:pl-4" /> : <p className="text-gray-600 text-sm leading-relaxed whitespace-pre-wrap">{parts[1]}</p>}
                         </>
                       );
                     }
@@ -1291,7 +1276,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                           <Heart size={24} />
                           <h4 className="text-lg font-bold">Anti-Corruption & Bribery Prevention Policy</h4>
                         </div>
-                        {String(dbContent).includes('<') ? <div dangerouslySetInnerHTML={{__html: dbContent}} className="[&_p]:text-sm [&_p]:text-gray-600 [&_p]:leading-relaxed [&_p]:whitespace-pre-wrap [&_h4]:font-bold [&_strong]:font-bold [&_ul]:list-disc [&_ul]:pl-4" /> : <p className="text-gray-600 text-sm leading-relaxed whitespace-pre-wrap">{dbContent}</p>}
+                        {String(dbContent).includes('<') ? <div dangerouslySetInnerHTML={{__html: sanitizeHtml(dbContent)}} className="[&_p]:text-sm [&_p]:text-gray-600 [&_p]:leading-relaxed [&_p]:whitespace-pre-wrap [&_h4]:font-bold [&_strong]:font-bold [&_ul]:list-disc [&_ul]:pl-4" /> : <p className="text-gray-600 text-sm leading-relaxed whitespace-pre-wrap">{dbContent}</p>}
                       </>
                     );
                   })()
@@ -1532,7 +1517,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
               <div className="flex items-center justify-between flex-wrap gap-4 pb-2 border-b border-gray-100">
                 <div className="flex items-center space-x-2 sm:space-x-3 text-brand-green">
                   <LineChart size={22} className="flex-shrink-0" />
-                  <h4 className="text-xs sm:text-base md:text-lg font-bold whitespace-nowrap tracking-tight leading-tight">{title}</h4>
+                  <h4 className="text-sm sm:text-base md:text-lg font-bold break-keep sm:whitespace-nowrap tracking-tight leading-tight">{title}</h4>
                 </div>
               </div>
               <div className="space-y-3">
@@ -1646,11 +1631,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
       }
 
       default:
-        return (
-          <div className="text-center py-12 text-gray-500 text-sm">
-            Detailed information is being prepared.
-          </div>
-        );
+        notFound();
     }
   };
 
@@ -1714,7 +1695,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                 <span className="text-gray-400">{activeMajor}</span>
               </div>
               
-              <h2 className="text-3xl md:text-4xl font-black text-gray-900 tracking-tight text-center mb-6">{activeTitle}</h2>
+              <h1 className="text-3xl md:text-4xl font-black text-gray-900 tracking-tight text-center mb-6">{activeTitle}</h1>
 
               {/* Premium Glassmorphic Tab Bar with Sliding Animation */}
               <SubmenuTabBar 

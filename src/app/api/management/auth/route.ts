@@ -1,21 +1,37 @@
 import { NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
 import { query } from '@/lib/db';
-import { hashPassword, encryptSession, decryptSession } from '@/lib/auth';
+import {
+  hashPassword,
+  verifyPassword,
+  needsPasswordRehash,
+  encryptSession,
+  getValidAdminSession,
+} from '@/lib/auth';
+import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 
 export async function POST(request: Request) {
   try {
     const { username, password } = await request.json();
+    const cleanUsername = typeof username === 'string' ? username.trim() : '';
 
-    if (!username || !password) {
+    if (!cleanUsername || typeof password !== 'string' || !password) {
       return NextResponse.json(
         { error: '아이디와 비밀번호를 모두 입력해주세요.' },
         { status: 400 }
       );
     }
 
-    // Query DB for the user
-    const users = await query('SELECT * FROM admin_users WHERE username = ?', [username]);
+    // Brute-force protection by IP + username
+    const ip = getClientIp(request);
+    const limit = checkRateLimit(`admin:login:${ip}:${cleanUsername.toLowerCase()}`, 10, 15 * 60 * 1000);
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: '로그인 시도 횟수를 초과했습니다. 15분 후 다시 시도해주세요.' },
+        { status: 429, headers: { 'Retry-After': String(limit.retryAfterSec) } }
+      );
+    }
+
+    const users = await query('SELECT * FROM admin_users WHERE username = ?', [cleanUsername]);
     if (users.length === 0) {
       return NextResponse.json(
         { error: '아이디 또는 비밀번호가 잘못되었습니다.' },
@@ -24,9 +40,8 @@ export async function POST(request: Request) {
     }
 
     const user = users[0];
-    const incomingHash = hashPassword(password);
 
-    if (user.password !== incomingHash) {
+    if (!verifyPassword(password, user.password)) {
       return NextResponse.json(
         { error: '아이디 또는 비밀번호가 잘못되었습니다.' },
         { status: 401 }
@@ -38,7 +53,7 @@ export async function POST(request: Request) {
       const now = new Date();
       const lastLogin = new Date(user.last_login_at || user.created_at);
       const diffDays = Math.floor((now.getTime() - lastLogin.getTime()) / (1000 * 60 * 60 * 24));
-      
+
       if (diffDays >= 90) {
         return NextResponse.json(
           { error: '90일 장기 미접속으로 인해 계정이 잠겼습니다. 최고관리자에게 문의하세요.' },
@@ -47,14 +62,21 @@ export async function POST(request: Request) {
       }
     }
 
-    // Update last_login_at
+    // Transparently upgrade legacy SHA-256 hashes to salted scrypt on successful login
     try {
-      await query('UPDATE admin_users SET last_login_at = NOW() WHERE id = ?', [user.id]);
+      if (needsPasswordRehash(user.password)) {
+        const upgradedHash = hashPassword(password);
+        await query('UPDATE admin_users SET password = ?, last_login_at = NOW() WHERE id = ?', [
+          upgradedHash,
+          user.id,
+        ]);
+      } else {
+        await query('UPDATE admin_users SET last_login_at = NOW() WHERE id = ?', [user.id]);
+      }
     } catch (e) {
-      console.error('Failed to update last_login_at', e);
+      console.error('Failed to update last_login_at / password hash', e);
     }
 
-    // Create session payload
     const sessionPayload = {
       username: user.username,
       name: user.name,
@@ -63,13 +85,20 @@ export async function POST(request: Request) {
     };
 
     const token = encryptSession(sessionPayload);
+    if (!token) {
+      return NextResponse.json(
+        { error: '세션 생성 중 오류가 발생했습니다.' },
+        { status: 500 }
+      );
+    }
+
     const response = NextResponse.json({ success: true, message: '로그인 성공' });
-    
-    // Set cookie for session management
+
     response.cookies.set('dasan-admin-session', token, {
       path: '/',
       httpOnly: true,
-      maxAge: 60 * 60 * 2, // 2 hours
+      secure: process.env.NODE_ENV === 'production',
+      maxAge: 60 * 60 * 2,
       sameSite: 'strict',
     });
 
@@ -91,16 +120,8 @@ export async function DELETE() {
 
 export async function GET() {
   try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get('dasan-admin-session')?.value;
-
-    if (!token) {
-      return NextResponse.json({ authenticated: false });
-    }
-
-    const payload = decryptSession(token);
-    if (!payload || !payload.expiresAt || Date.now() > payload.expiresAt) {
-      // Expired or invalid token
+    const payload = await getValidAdminSession();
+    if (!payload) {
       return NextResponse.json({ authenticated: false });
     }
 
@@ -117,4 +138,3 @@ export async function GET() {
     return NextResponse.json({ authenticated: false });
   }
 }
-

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 
 import { parseCareerProcessData, CareerProcessData } from '@/lib/careerProcess';
+import { sanitizeHtml } from '@/lib/sanitize';
 
 interface Props {
   isEnglish?: boolean;
@@ -145,7 +146,7 @@ export default function CareerProcessAlternating({ isEnglish = false, dbContent 
         </h3>
         {typeof intro === 'string' && (intro.includes('<p') || intro.includes('<h')) ? (
           <div 
-            dangerouslySetInnerHTML={{ __html: intro }} 
+            dangerouslySetInnerHTML={{ __html: sanitizeHtml(intro) }} 
             className="mt-1 [&_p]:text-slate-500 [&_p]:text-xs sm:[&_p]:text-sm [&_p]:whitespace-pre-wrap [&_h4]:font-bold [&_strong]:font-bold" 
           />
         ) : (

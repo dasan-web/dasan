@@ -26,16 +26,20 @@ export default function KakaoMap({
   useGoogleMap = false,
 }: KakaoMapProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
+  const resizeHandlerRef = useRef<(() => void) | null>(null);
   const [mapLoaded, setMapLoaded] = useState(false);
   const [scriptLoaded, setScriptLoaded] = useState(false);
-  
+
   const apiKey = process.env.NEXT_PUBLIC_KAKAO_MAP_API_KEY;
 
-  const handleKakaoMapInit = () => {
+  useEffect(() => {
+    if (!scriptLoaded || !apiKey) return;
     if (!window.kakao || !window.kakao.maps) return;
 
+    let cancelled = false;
+
     window.kakao.maps.load(() => {
-      if (!mapContainerRef.current) return;
+      if (cancelled || !mapContainerRef.current) return;
 
       const container = mapContainerRef.current;
       const options = {
@@ -45,26 +49,26 @@ export default function KakaoMap({
 
       const map = new window.kakao.maps.Map(container, options);
 
-      // Add Zoom and MapType Control
       const mapTypeControl = new window.kakao.maps.MapTypeControl();
       map.addControl(mapTypeControl, window.kakao.maps.ControlPosition.TOPRIGHT);
 
       const zoomControl = new window.kakao.maps.ZoomControl();
       map.addControl(zoomControl, window.kakao.maps.ControlPosition.RIGHT);
 
-      // Create Marker
       const markerPosition = new window.kakao.maps.LatLng(latitude, longitude);
       const marker = new window.kakao.maps.Marker({
         position: markerPosition,
       });
       marker.setMap(map);
 
-      // Info Window
+      const safePlaceName = placeName.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch] || ch));
+      const safeAddress = address.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch] || ch));
+
       const iwContent = `
         <div style="padding: 10px; width: 220px; font-family: sans-serif; font-size: 12px; border-radius: 8px;">
-          <div style="font-weight: bold; color: #1e3a8a; margin-bottom: 4px;">${placeName}</div>
-          <div style="color: #6b7280; font-size: 11px; line-height: 1.4; margin-bottom: 6px;">${address}</div>
-          <a href="https://map.kakao.com/link/to/${placeName},${latitude},${longitude}" target="_blank" rel="noopener noreferrer" style="color: #0ea5e9; text-decoration: none; font-weight: bold; display: inline-flex; align-items: center; gap: 2px;">
+          <div style="font-weight: bold; color: #1e3a8a; margin-bottom: 4px;">${safePlaceName}</div>
+          <div style="color: #6b7280; font-size: 11px; line-height: 1.4; margin-bottom: 6px;">${safeAddress}</div>
+          <a href="https://map.kakao.com/link/to/${encodeURIComponent(placeName)},${latitude},${longitude}" target="_blank" rel="noopener noreferrer" style="color: #0ea5e9; text-decoration: none; font-weight: bold; display: inline-flex; align-items: center; gap: 2px;">
             길찾기 바로가기 ↗
           </a>
         </div>
@@ -77,25 +81,26 @@ export default function KakaoMap({
 
       infowindow.open(map, marker);
 
-      // Handle window resize
+      if (resizeHandlerRef.current) {
+        window.removeEventListener('resize', resizeHandlerRef.current);
+      }
       const handleResize = () => {
         map.setCenter(new window.kakao.maps.LatLng(latitude, longitude));
       };
+      resizeHandlerRef.current = handleResize;
       window.addEventListener('resize', handleResize);
 
       setMapLoaded(true);
-
-      return () => {
-        window.removeEventListener('resize', handleResize);
-      };
     });
-  };
 
-  useEffect(() => {
-    if (scriptLoaded && apiKey) {
-      handleKakaoMapInit();
-    }
-  }, [scriptLoaded, apiKey]);
+    return () => {
+      cancelled = true;
+      if (resizeHandlerRef.current) {
+        window.removeEventListener('resize', resizeHandlerRef.current);
+        resizeHandlerRef.current = null;
+      }
+    };
+  }, [scriptLoaded, apiKey, latitude, longitude, placeName, address]);
 
   // Check if location is overseas
   const isOverseas = /중국|中国|China|Liaoning|Shenyang|Anhui|안휘|안후이|Tianchang|톈창|Room\s*\d+/i.test(address) || (latitude > 40 && longitude > 120) || (latitude < 33.5 && longitude < 125);
@@ -121,6 +126,7 @@ export default function KakaoMap({
       <div className="w-full h-full min-h-[320px] rounded-xl overflow-hidden border border-slate-200 shadow-sm relative bg-slate-100 flex flex-col animate-fade-in">
         <iframe
           src={googleMapEmbedUrl}
+          title={`${placeName} 위치 지도`}
           width="100%"
           height="100%"
           style={{ border: 0 }}

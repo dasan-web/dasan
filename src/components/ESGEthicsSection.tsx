@@ -23,6 +23,7 @@ interface Props {
 
 export default function ESGEthicsSection({ lang = 'ko', data }: Props) {
   const isEn = lang === 'en';
+  const basePath = isEn ? '/en' : '';
   const d = data || DEFAULT_ESG_ETHICS_OVERVIEW_DATA;
   const pillarE = d.pillars?.[0] || DEFAULT_ESG_ETHICS_OVERVIEW_DATA.pillars[0];
   const pillarS = d.pillars?.[1] || DEFAULT_ESG_ETHICS_OVERVIEW_DATA.pillars[1];
@@ -80,7 +81,7 @@ export default function ESGEthicsSection({ lang = 'ko', data }: Props) {
                     </div>
 
                     <Link 
-                      href="/about/esg/environment" 
+                      href={`${basePath}/about/esg/environment`} 
                       className="inline-flex items-center gap-1.5 self-start sm:self-center px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-900 text-slate-700 hover:text-white border border-slate-200 text-xs sm:text-[13px] font-semibold transition-all duration-200 shadow-2xs"
                     >
                       <span>{isEn ? 'Environment Policy' : '환경경영방침 바로가기'}</span>
@@ -157,7 +158,7 @@ export default function ESGEthicsSection({ lang = 'ko', data }: Props) {
                     </div>
 
                     <Link 
-                      href="/about/esg/safety" 
+                      href={`${basePath}/about/esg/safety`} 
                       className="inline-flex items-center gap-1.5 self-start sm:self-center px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-900 text-slate-700 hover:text-white border border-slate-200 text-xs sm:text-[13px] font-semibold transition-all duration-200 shadow-2xs"
                     >
                       <span>{isEn ? 'Safety Policy' : '안전보건경영방침 바로가기'}</span>
@@ -255,14 +256,14 @@ export default function ESGEthicsSection({ lang = 'ko', data }: Props) {
 
                     <div className="flex items-center gap-2 flex-wrap">
                       <Link 
-                        href="/about/esg/anti-corruption" 
+                        href={`${basePath}/about/esg/anti-corruption`} 
                         className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-900 text-slate-700 hover:text-white border border-slate-200 text-xs sm:text-[13px] font-semibold transition-all duration-200 shadow-2xs"
                       >
                         <span>{isEn ? 'Anti-Corruption' : '부패방지방침'}</span>
                         <ChevronRight className="w-3.5 h-3.5" />
                       </Link>
                       <Link 
-                        href="/about/esg/code-of-ethics" 
+                        href={`${basePath}/about/esg/code-of-ethics`} 
                         className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-900 text-slate-700 hover:text-white border border-slate-200 text-xs sm:text-[13px] font-semibold transition-all duration-200 shadow-2xs"
                       >
                         <span>{isEn ? 'Code of Ethics' : '윤리강령 바로가기'}</span>

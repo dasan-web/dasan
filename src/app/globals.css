@@ -727,3 +727,17 @@ body:has(.management-root) ::selection,
     font-size: 32px !important;
   }
 }
+
+/* Global mobile overflow & media guard */
+html {
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (max-width: 767px) {
+  main img,
+  main video,
+  main svg {
+    max-width: 100%;
+  }
+}

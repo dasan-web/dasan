@@ -2,18 +2,26 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 export function proxy(request: NextRequest) {
-  // Check if we are running on Vercel
   const isVercel = process.env.VERCEL === '1';
-  
-  // If we are on Vercel and trying to access /management, block it
-  if (isVercel && request.nextUrl.pathname.startsWith('/management')) {
-    // Redirect to home page
-    return NextResponse.redirect(new URL('/', request.url));
+  const { pathname } = request.nextUrl;
+
+  if (isVercel) {
+    if (pathname.startsWith('/api/management') || pathname.startsWith('/api/backup')) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+    if (pathname.startsWith('/management')) {
+      return NextResponse.redirect(new URL('/', request.url));
+    }
   }
 
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: '/management/:path*',
+  matcher: [
+    '/management/:path*',
+    '/api/management/:path*',
+    '/api/backup/:path*',
+    '/api/backup',
+  ],
 };

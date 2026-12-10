@@ -3,13 +3,14 @@ import mysql from 'mysql2/promise';
 const globalForDb = global as unknown as { pool?: mysql.Pool };
 
 function createPoolInstance() {
-  const isLocal = !process.env.DB_HOST || process.env.DB_HOST === 'localhost' || process.env.DB_HOST === '127.0.0.1';
+  const host = process.env.DB_HOST || 'localhost';
+  const isLocal = host === 'localhost' || host === '127.0.0.1';
 
   return mysql.createPool({
-    host: process.env.DB_HOST || 'localhost',
-    port: parseInt(process.env.DB_PORT || '3306'),
-    user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || 'ektks0518!',
+    host,
+    port: parseInt(process.env.DB_PORT || '3306', 10),
+    user: process.env.DB_USER || '',
+    password: process.env.DB_PASSWORD || '',
     database: process.env.DB_DATABASE || 'dasan_homepage',
     waitForConnections: true,
     connectionLimit: parseInt(process.env.DB_CONNECTION_LIMIT || '20', 10),
@@ -19,7 +20,12 @@ function createPoolInstance() {
     connectTimeout: 10000,
     enableKeepAlive: true,
     keepAliveInitialDelay: 10000,
-    ssl: isLocal ? undefined : { rejectUnauthorized: false }
+    ssl: isLocal
+      ? undefined
+      : {
+          minVersion: 'TLSv1.2',
+          rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED !== 'false',
+        },
   });
 }
 
@@ -55,7 +61,6 @@ export async function query<T = any>(sql: string, params?: any[]): Promise<T> {
         (typeof error?.message === 'string' && error.message.includes('ECONNRESET'));
 
       if (isTransient && attempt < maxRetries) {
-        // Recreate pool on final retry in case existing pooled sockets are dead
         if (attempt === 1 && globalForDb.pool) {
           try {
             globalForDb.pool.end().catch(() => {});

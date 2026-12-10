@@ -10,11 +10,8 @@ import { navigationData } from '@/lib/navigation';
 export default function Header() {
   const pathname = usePathname();
   const isEnglish = pathname.startsWith('/en');
+  const isManagement = pathname.startsWith('/management');
   const basePath = isEnglish ? '/en' : '';
-  
-  if (pathname.startsWith('/management')) {
-    return null;
-  }
 
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -32,8 +29,9 @@ export default function Header() {
 
   const [hiddenSlugs, setHiddenSlugs] = useState<string[]>(['business/finished/pharmacy', 'about/location']);
 
-  // Fetch hidden menus on mount
+  // Fetch hidden menus on mount (skip on management routes)
   useEffect(() => {
+    if (isManagement) return;
     fetch('/api/navigation/hidden', { cache: 'no-store' })
       .then(res => {
         if (!res.ok) return null;
@@ -129,25 +127,29 @@ export default function Header() {
     }
   };
 
+  if (isManagement) {
+    return null;
+  }
+
   return (
     <>
       <header
         id="main-header"
-        className="w-full bg-white shadow-sm z-50 sticky top-0 relative"
+        className="w-full bg-white shadow-sm z-50 sticky top-0 [@media(max-height:480px)]:relative"
       >
         <motion.div
           className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand-green origin-left z-50"
           style={{ scaleX }}
         />
-        <div className="w-full px-6 md:px-16 lg:px-24">
-          <div className="flex items-center justify-between h-24">
+        <div className="w-full px-4 sm:px-6 md:px-16 lg:px-24">
+          <div className="flex items-center justify-between h-16 sm:h-20 lg:h-24 [@media(max-height:480px)]:h-14">
             {/* Logo: Hexagon Icon + DASAN | PHARMACEUTICAL */}
             <div className="flex-shrink-0">
               <Link href={`${basePath}/`} className="flex items-center">
                 <img
                   src="/dasan_logo_new_1.png"
                   alt="다산제약"
-                  className="h-9 lg:h-11 w-auto bg-white"
+                  className="h-8 sm:h-9 lg:h-11 w-auto bg-white"
                   style={{ imageRendering: '-webkit-optimize-contrast' }}
                 />
               </Link>
@@ -326,12 +328,12 @@ export default function Header() {
 
         {/* Menu Panel */}
         <div
-          className={`absolute top-0 right-0 w-80 h-full bg-white shadow-2xl flex flex-col transition-transform duration-300 transform ${
+          className={`absolute top-0 right-0 w-80 max-w-[85vw] h-full bg-white shadow-2xl flex flex-col transition-transform duration-300 transform ${
             isMobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
           }`}
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-6 h-24 border-b border-gray-100">
+          <div className="flex items-center justify-between px-5 sm:px-6 h-16 sm:h-20 border-b border-gray-100">
             <span className="text-lg font-bold tracking-wider text-brand-green">
               DASAN MENU
             </span>

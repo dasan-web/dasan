@@ -23,6 +23,7 @@ export interface RdHistoryEra {
 
 export interface RdActivitiesData {
   heroTitle: string;
+  heroImage?: string;
   platformTitle: string;
   platformDesc: string;
   platformBullets: string[];
@@ -161,6 +162,7 @@ export const DEFAULT_RD_HISTORY_ERAS: RdHistoryEra[] = [
 
 export const DEFAULT_RD_ACTIVITIES_DATA: RdActivitiesData = {
   heroTitle: '다산제약은 차별화된 DDS(약물전달시스템) 설계를 통해 \nMulti-Stra™ 라는 특화된 핵심보유기술을 완성해 나가고 있습니다.',
+  heroImage: '/rd_activities_hero.jpg?v=3',
   platformTitle: '환자 맞춤형 제형 설계와 독자 특허 기술로 의약품의 가치를 높입니다.',
   platformDesc: '다산제약은 고난도 제제 기술 개발을 통해 시장 경쟁력을 갖춘 의약품 파이프라인을 지속적으로 확보하고 있습니다.',
   platformBullets: DEFAULT_RD_PLATFORM_BULLETS,
@@ -239,6 +241,9 @@ export function parseRdActivitiesData(raw: string | null | undefined): RdActivit
       const parsed = JSON.parse(trimmed);
       return {
         heroTitle: typeof parsed.heroTitle === 'string' ? parsed.heroTitle : DEFAULT_RD_ACTIVITIES_DATA.heroTitle,
+        heroImage: typeof parsed.heroImage === 'string' && parsed.heroImage.trim()
+          ? parsed.heroImage.trim()
+          : DEFAULT_RD_ACTIVITIES_DATA.heroImage,
         platformTitle: typeof parsed.platformTitle === 'string' ? parsed.platformTitle : DEFAULT_RD_ACTIVITIES_DATA.platformTitle,
         platformDesc: typeof parsed.platformDesc === 'string' ? parsed.platformDesc : DEFAULT_RD_ACTIVITIES_DATA.platformDesc,
         platformBullets: Array.isArray(parsed.platformBullets)

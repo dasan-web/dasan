@@ -10,12 +10,12 @@ cd /d %~dp0
 :: 1. 사용자 설정 (Ngrok 대시보드에서 확인 후 아래에 입력)
 :: =======================================================
 :: Ngrok 가입 후 대시보드(https://dashboard.ngrok.com)에서
-:: "Your Authtoken" 메뉴를 클릭해 아래에 붙여넣으세요.
-set NGROK_AUTHTOKEN=3Ehv26IONEIr85svoh5fBpHPKBH_4EtcczDa8fFQz6fbhmdNV
+:: "Your Authtoken" 값을 시스템 환경변수 NGROK_AUTHTOKEN으로 설정하거나 실행 전 입력하세요.
+if "%NGROK_AUTHTOKEN%"=="" set NGROK_AUTHTOKEN=
 
-:: Ngrok 대시보드 "Domains" 메뉴에 할당된 
-:: 본인만의 무료 고정 도메인을 아래에 붙여넣으세요. (예: abc-def-123.ngrok-free.app)
-set NGROK_DOMAIN=procreate-elk-nibble.ngrok-free.dev
+:: Ngrok 대시보드 "Domains" 메뉴에 할당된
+:: 고정 도메인을 시스템 환경변수 NGROK_DOMAIN으로 설정하거나 실행 전 입력하세요.
+if "%NGROK_DOMAIN%"=="" set NGROK_DOMAIN=
 :: =======================================================
 
 :: 토큰 및 도메인 입력 여부 검사

@@ -25,7 +25,7 @@ export default function CoreTechnology() {
         {/* Section Heading */}
         <ScrollReveal y={50} duration={1.2}>
           <div className="text-center mb-12 md:mb-16">
-            <h2 className="text-[12px] sm:text-[15px] md:text-xl lg:text-2xl xl:text-3xl font-pretendard font-extrabold text-gray-900 tracking-tighter md:tracking-tight leading-snug whitespace-normal sm:whitespace-nowrap max-w-full px-2">
+            <h2 className="text-[14px] sm:text-[16px] md:text-xl lg:text-2xl xl:text-3xl font-pretendard font-extrabold text-gray-900 tracking-tighter md:tracking-tight leading-snug break-keep whitespace-normal lg:whitespace-nowrap max-w-full px-2">
               {isEnglish ? (
                 <>Dasan Pharmaceutical is growing into a <span className="text-brand-green font-extrabold">global DDS</span> company through <span className="text-brand-green font-extrabold">core technology</span>.</>
               ) : (

@@ -3,32 +3,19 @@ import Link from 'next/link';
 import ContactForm from '@/components/ContactForm';
 import { navigationData } from '@/lib/navigation';
 import SubmenuTabBar from '@/components/SubmenuTabBar';
-import { query } from '@/lib/db';
+import { buildSeoMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 
 export async function generateMetadata(): Promise<Metadata> {
-  try {
-    let results = await query('SELECT content FROM admin_contents WHERE page_key = ?', ['seo/contact/inquiry/corruption']);
-    if (!results || results.length === 0 || !results[0].content) {
-      results = await query('SELECT content FROM admin_contents WHERE page_key = ?', ['seo/contact']);
-    }
-
-    if (results && results.length > 0 && results[0].content) {
-      const [title, keywords, description] = results[0].content.split('|');
-      return {
-        title: title || '부패신고 문의(익명) | 다산제약',
-        keywords: keywords || '다산제약 부패신고, 윤리경영 제보, 부조리 신고',
-        description: description || '다산제약의 윤리경영 제보 및 부패신고 문의(익명) 페이지입니다. 제보자의 신원은 철저히 보장됩니다.',
-      };
-    }
-  } catch (e) {
-    console.error('Failed to load contact corruption inquiry page metadata:', e);
-  }
-  return {
-    title: '부패신고 문의(익명) | 다산제약',
-    description: '다산제약의 윤리경영 제보 및 부패신고 문의(익명) 페이지입니다. 제보자의 신원은 철저히 보장됩니다.',
-    keywords: '다산제약 부패신고, 윤리경영 제보, 부조리 신고',
-  };
+  return buildSeoMetadata({
+    pageKeys: ['seo/contact/inquiry/corruption', 'seo/contact'],
+    canonicalPath: '/contact/inquiry/corruption',
+    fallbackTitle: '부패신고 문의(익명) | 다산제약',
+    fallbackKeywords: '다산제약 부패신고, 윤리경영 제보, 부조리 신고',
+    fallbackDescription:
+      '다산제약의 윤리경영 제보 및 부패신고 문의(익명) 페이지입니다. 제보자의 신원은 철저히 보장됩니다.',
+    locale: 'ko',
+  });
 }
 
 export default function ContactCorruptionInquiryPage() {
@@ -99,7 +86,7 @@ export default function ContactCorruptionInquiryPage() {
                 <span className="text-gray-400">{activeMajor}</span>
               </div>
               
-              <h2 className="text-3xl md:text-4xl font-black text-brand-blue tracking-tight text-center mb-6">{activeTitle}</h2>
+              <h1 className="text-3xl md:text-4xl font-black text-brand-blue tracking-tight text-center mb-6">{activeTitle}</h1>
 
               {/* Premium Glassmorphic Tab Bar with Sliding Animation */}
               <SubmenuTabBar subMenus={activeMajorObj?.subMenus || []} currentPath={currentPath} />

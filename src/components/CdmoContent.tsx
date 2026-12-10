@@ -168,7 +168,7 @@ export default function CdmoContent({ dbContent, isPreview = false, activeFacili
                       }
                     >
                       {formattedTitle.split('\n').map((line, lineIdx) => (
-                        <span key={lineIdx} className={isPreview ? 'block break-keep' : 'block whitespace-nowrap'}>
+                        <span key={lineIdx} className={isPreview ? 'block break-keep' : 'block break-keep lg:whitespace-nowrap'}>
                           {line}
                         </span>
                       ))}

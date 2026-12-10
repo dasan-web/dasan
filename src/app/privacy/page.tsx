@@ -202,7 +202,7 @@ export default function PrivacyPolicyPage() {
                   예: 쿠키 설정을 거부하는 방법으로는 회원님이 사용하시는 웹 브라우저의 옵션을 선택함으로써 모든 쿠키를 허용하거나 쿠키를 저장할 때마다 확인을 거치거나, 모든 쿠키의 저장을 거부할 수 있습니다.
                 </p>
                 <p className="text-slate-600 font-medium pt-1">
-                  설정방법 예(인터넷 익스플로러의 경우) : 웹 브라우저 상단의 도구 &gt; 인터넷 옵션 &gt; 개인정보
+                  설정방법 예 (Chrome/Edge 기준) : 브라우저 우측 상단 메뉴 &gt; 설정 &gt; 개인정보 보호 및 보안 &gt; 쿠키 및 기타 사이트 데이터
                 </p>
                 <p className="text-amber-700 font-medium pt-1">
                   단, 귀하께서 쿠키 설치를 거부하였을 경우 서비스 제공에 어려움이 있을 수 있습니다.
@@ -252,10 +252,10 @@ export default function PrivacyPolicyPage() {
                 기타 개인정보침해에 대한 신고나 상담이 필요하신 경우에는 아래 기관에 문의하시기 바랍니다.
               </p>
               <ul className="text-xs sm:text-sm text-slate-600 space-y-1.5 pl-2 pt-1">
-                <li>1. 개인정보침해신고회사 (www.1336.or.kr / 국번없이 118)</li>
-                <li>2. 정보보호마크인증위원회 (www.eprivacy.or.kr / 02-580-0533~4)</li>
-                <li>3. 대검찰청 인터넷범죄수사회사 (http://icic.sppo.go.kr / 02-3480-3600)</li>
-                <li>4. 경찰청 사이버테러대응회사 (www.ctrc.go.kr / 02-392-0330)</li>
+                <li>1. 개인정보침해신고센터 (privacy.kisa.or.kr / 국번없이 118)</li>
+                <li>2. 개인정보분쟁조정위원회 (www.kopico.go.kr / 1833-6972)</li>
+                <li>3. 대검찰청 사이버수사과 (www.spo.go.kr / 국번없이 1301)</li>
+                <li>4. 경찰청 사이버수사국 (ecrm.police.go.kr / 국번없이 182)</li>
               </ul>
             </div>
           </section>

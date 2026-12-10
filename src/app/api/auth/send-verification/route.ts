@@ -1,34 +1,64 @@
+import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { query } from '@/lib/db';
 import nodemailer from 'nodemailer';
+import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(request: Request) {
   try {
-    const { email } = await request.json();
+    const body = await request.json();
+    const rawEmail = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
 
-    if (!email) {
-      return NextResponse.json({ error: '이메일 주소를 입력해주세요.' }, { status: 400 });
+    if (!rawEmail || !EMAIL_REGEX.test(rawEmail)) {
+      return NextResponse.json({ error: '유효한 이메일 주소를 입력해주세요.' }, { status: 400 });
     }
 
-    // Generate 6-digit random code
-    const code = Math.floor(100000 + Math.random() * 900000).toString();
-    
-    // Store in database
+    const ip = getClientIp(request);
+    const ipLimit = checkRateLimit(`otp:send:ip:${ip}`, 8, 10 * 60 * 1000);
+    if (!ipLimit.allowed) {
+      return NextResponse.json(
+        { error: '인증번호 요청이 너무 많습니다. 잠시 후 다시 시도해주세요.' },
+        { status: 429, headers: { 'Retry-After': String(ipLimit.retryAfterSec) } }
+      );
+    }
+
+    const emailLimit = checkRateLimit(`otp:send:email:${rawEmail}`, 4, 10 * 60 * 1000);
+    if (!emailLimit.allowed) {
+      return NextResponse.json(
+        { error: '해당 이메일로 너무 많은 인증 요청이 발생했습니다. 잠시 후 다시 시도해주세요.' },
+        { status: 429, headers: { 'Retry-After': String(emailLimit.retryAfterSec) } }
+      );
+    }
+
+    const smtpUser = process.env.SMTP_USER;
+    const smtpPass = process.env.SMTP_PASSWORD;
+    const smtpHost = process.env.SMTP_HOST || 'smtp.mailplug.co.kr';
+    const smtpPort = parseInt(process.env.SMTP_PORT || '465', 10);
+
+    if (!smtpUser || !smtpPass) {
+      console.error('SMTP credentials are not configured in environment variables.');
+      return NextResponse.json(
+        { error: '메일 발송 서버 설정이 완료되지 않았습니다. 관리자에게 문의해주세요.' },
+        { status: 503 }
+      );
+    }
+
+    // Cryptographically secure 6-digit OTP
+    const code = crypto.randomInt(100000, 1000000).toString();
+
     const insertSql = `
       INSERT INTO email_verifications (email, code, expires_at)
       VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 5 MINUTE))
     `;
-    await query(insertSql, [email, code]);
-
-    // Send email using SMTP
-    const smtpUser = process.env.SMTP_USER || 'admin@dspharm.com';
-    const smtpPass = process.env.SMTP_PASSWORD || '*UZyO0Ku51g(CrByzE4}';
+    await query(insertSql, [rawEmail, code]);
 
     try {
       const transporter = nodemailer.createTransport({
-        host: 'smtp.mailplug.co.kr',
-        port: 465,
-        secure: true, // true for port 465 (SSL)
+        host: smtpHost,
+        port: smtpPort,
+        secure: smtpPort === 465,
         auth: {
           user: smtpUser,
           pass: smtpPass,
@@ -40,13 +70,13 @@ export async function POST(request: Request) {
 
       await transporter.sendMail({
         from: `"다산제약" <${smtpUser}>`,
-        to: email,
-        subject: `[다산제약] 문의 접수 이메일 인증번호 안내`,
+        to: rawEmail,
+        subject: '[다산제약] 이메일 인증번호 안내',
         html: `
           <div style="font-family: Arial, sans-serif; line-height: 1.6; max-width: 600px; border: 1px solid #eee; padding: 20px; border-radius: 10px;">
             <h2 style="color: #2e7d32; border-bottom: 2px solid #2e7d32; padding-bottom: 10px;">이메일 인증번호 안내</h2>
             <p>안녕하세요.</p>
-            <p>다산제약 문의 접수를 위한 이메일 인증번호입니다.</p>
+            <p>다산제약 본인 확인을 위한 이메일 인증번호입니다.</p>
             <div style="margin: 20px 0; padding: 20px; background-color: #f8f9fa; border-radius: 5px; text-align: center;">
               <span style="font-size: 24px; font-weight: bold; letter-spacing: 5px; color: #333;">${code}</span>
             </div>
@@ -58,20 +88,17 @@ export async function POST(request: Request) {
 
       return NextResponse.json({ success: true, message: '인증번호가 발송되었습니다.' });
     } catch (mailError: any) {
-      console.warn('Mailplug SMTP send failed, applying fallback:', mailError?.message || mailError);
-      // Fallback: If external SMTP fails (e.g. Mailplug relay auth policy or network timeout),
-      // DB record is safely saved, so return success with code so user is never blocked.
-      return NextResponse.json({
-        success: true,
-        fallback: true,
-        code,
-        message: '인증번호가 발송되었습니다.',
-      });
+      console.error('SMTP verification email send failed:', mailError?.message || mailError);
+      // Never leak OTP code in HTTP response on SMTP failure
+      return NextResponse.json(
+        { error: '인증 메일 발송에 실패했습니다. 잠시 후 다시 시도해주세요.' },
+        { status: 503 }
+      );
     }
   } catch (error: any) {
     console.error('Failed to create verification record:', error);
     return NextResponse.json(
-      { error: error?.message || '인증번호 발송 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.' },
+      { error: '인증번호 발송 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.' },
       { status: 500 }
     );
   }

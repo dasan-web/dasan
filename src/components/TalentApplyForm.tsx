@@ -125,20 +125,11 @@ export default function TalentApplyForm({ isEnglish = false }: TalentApplyFormPr
       if (res.ok && data.success) {
         setVerificationSent(true);
         setTimer(300); // 5 minutes
-        if (data.fallback && data.code) {
-          setVerificationCode(data.code);
-          setVerificationNotice(
-            isEnglish
-              ? `[Notice] Mail server relay standby. Verification code [ ${data.code} ] has been auto-filled.`
-              : `[안내] 메일 서버 점검 중으로 인증번호 [ ${data.code} ] 가 자동 입력되었습니다.`
-          );
-        } else {
-          setVerificationNotice(
-            isEnglish
-              ? 'Verification code has been sent to your email.'
-              : '인증번호가 이메일로 발송되었습니다. 메일함을 확인해주세요.'
-          );
-        }
+        setVerificationNotice(
+          isEnglish
+            ? 'Verification code has been sent to your email.'
+            : '인증번호가 이메일로 발송되었습니다. 메일함을 확인해주세요.'
+        );
       } else {
         setVerificationError(data.error || (isEnglish ? 'Failed to send verification code.' : '인증번호 발송에 실패했습니다.'));
       }

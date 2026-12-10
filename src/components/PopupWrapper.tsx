@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import { X, GripHorizontal } from 'lucide-react';
+import { sanitizeHtml, sanitizeUrl } from '@/lib/sanitize';
 
 interface PopupData {
   id: number;
@@ -78,13 +79,17 @@ function DraggablePopupItem({ popup, closePopup }: { popup: PopupData, closePopu
 
       {/* Content Body */}
       <div className="flex-1 overflow-auto bg-white relative">
-        {popup.link_url ? (
-          <a href={popup.link_url} target="_blank" rel="noreferrer" className="block w-full h-full">
-            <div className="w-full h-full p-6 prose prose-sm prose-gray max-w-none" dangerouslySetInnerHTML={{ __html: popup.content || '' }} />
-          </a>
-        ) : (
-          <div className="w-full h-full p-6 prose prose-sm prose-gray max-w-none" dangerouslySetInnerHTML={{ __html: popup.content || '' }} />
-        )}
+        {(() => {
+          const safeHref = sanitizeUrl(popup.link_url, false);
+          const safeContent = sanitizeHtml(popup.content || '');
+          return safeHref ? (
+            <a href={safeHref} target="_blank" rel="noopener noreferrer" className="block w-full h-full">
+              <div className="w-full h-full p-6 prose prose-sm prose-gray max-w-none" dangerouslySetInnerHTML={{ __html: safeContent }} />
+            </a>
+          ) : (
+            <div className="w-full h-full p-6 prose prose-sm prose-gray max-w-none" dangerouslySetInnerHTML={{ __html: safeContent }} />
+          );
+        })()}
       </div>
 
       {/* Footer Controls */}

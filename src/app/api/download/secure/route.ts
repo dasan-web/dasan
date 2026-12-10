@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { verifySecureDownloadToken } from '@/lib/secureLink';
+import { verifySecureDownloadToken, isAllowedDownloadUrl } from '@/lib/secureLink';
+import { escapeHtml } from '@/lib/sanitize';
 
 export async function GET(request: Request) {
   try {
@@ -17,15 +18,23 @@ export async function GET(request: Request) {
 
     if ('error' in result) {
       return new NextResponse(renderExpiredHtml(result.error), {
-        status: 410, // 410 Gone
+        status: 410,
         headers: { 'Content-Type': 'text/html; charset=utf-8' },
       });
     }
 
     const { url, name } = result;
 
-    // Fetch original file from storage
-    const fileRes = await fetch(url);
+    // Defense-in-depth SSRF allowlist check before outbound fetch
+    if (!isAllowedDownloadUrl(url)) {
+      return new NextResponse(renderExpiredHtml('보안 정책상 허용되지 않는 파일 경로입니다.'), {
+        status: 403,
+        headers: { 'Content-Type': 'text/html; charset=utf-8' },
+      });
+    }
+
+    // Disallow HTTP redirects so an external response cannot redirect to internal hosts
+    const fileRes = await fetch(url, { redirect: 'error' });
     if (!fileRes.ok) {
       return new NextResponse(renderExpiredHtml('파일을 불러올 수 없습니다. 원본 파일이 존재하지 않거나 이동되었을 수 있습니다.'), {
         status: 404,
@@ -34,17 +43,24 @@ export async function GET(request: Request) {
     }
 
     const arrayBuffer = await fileRes.arrayBuffer();
-    const contentType = fileRes.headers.get('content-type') || 'application/octet-stream';
+    const rawContentType = (fileRes.headers.get('content-type') || 'application/octet-stream').toLowerCase();
+    // Never serve inline HTML/SVG/JS from the download proxy
+    const safeContentType =
+      rawContentType.includes('html') || rawContentType.includes('svg') || rawContentType.includes('javascript')
+        ? 'application/octet-stream'
+        : rawContentType;
 
-    // Encode filename for Content-Disposition header
-    const encodedName = encodeURIComponent(name);
+    const cleanName = (name || 'attachment').replace(/[\r\n"]/g, '_');
+    const encodedName = encodeURIComponent(cleanName);
 
     return new NextResponse(arrayBuffer, {
       status: 200,
       headers: {
-        'Content-Type': contentType,
+        'Content-Type': safeContentType,
         'Content-Disposition': `attachment; filename="${encodedName}"; filename*=UTF-8''${encodedName}`,
         'Cache-Control': 'no-store, no-cache, must-revalidate',
+        'X-Content-Type-Options': 'nosniff',
+        'Content-Security-Policy': "default-src 'none'; sandbox",
       },
     });
   } catch (err: any) {
@@ -57,6 +73,7 @@ export async function GET(request: Request) {
 }
 
 function renderExpiredHtml(message: string) {
+  const safeMessage = escapeHtml(message);
   return `<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -136,7 +153,7 @@ function renderExpiredHtml(message: string) {
     <div class="badge-icon">🔒</div>
     <h1>첨부파일 다운로드 만료 안내</h1>
     <p class="msg">
-      ${message}<br/>
+      ${safeMessage}<br/>
       개인정보 보호 및 사내 보안 규정에 따라 <strong>메일 발송 30일 경과 후</strong> 외부 다운로드 링크가 자동으로 비활성화되었습니다.
     </p>
     <div class="notice-box">

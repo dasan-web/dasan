@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
+import { redirect, notFound } from 'next/navigation';
 import { navigationData } from '@/lib/navigation';
 import SubmenuTabBar from '@/components/SubmenuTabBar';
 import PipelineChart from '@/components/PipelineChart';
@@ -8,43 +8,29 @@ import { Beaker, Shield, Zap, Search, HelpCircle, Layers } from 'lucide-react';
 import type { Metadata } from 'next';
 
 import { query } from '@/lib/db';
+import { sanitizeHtml } from '@/lib/sanitize';
+import { buildSeoMetadata, findNavTitle } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const resolvedParams = await params;
   const slug = resolvedParams.slug || [];
-  const pageKey = `en/rd/${slug.join('/')}`;
+  const joined = slug.join('/');
+  const pageKey = `en/rd/${joined}`;
+  const normalizedPath = joined ? `/rd/${joined}` : '/rd/intro';
+  const canonicalPath = `/en${normalizedPath}`;
+  const navTitle = findNavTitle(normalizedPath, true);
 
-  try {
-    // 1. Try page-specific SEO
-    let results = await query('SELECT content FROM admin_contents WHERE page_key = ?', [`seo/${pageKey}`]);
-    
-    // If not found or empty, fall back to main R&D SEO
-    if (!results || results.length === 0 || !results[0].content) {
-      results = await query('SELECT content FROM admin_contents WHERE page_key = ?', ['seo/en/rd']);
-    }
-
-    if (results && results.length > 0 && results[0].content) {
-      const [title, keywords, description] = results[0].content.split('|');
-      let finalTitle = title;
-      if (!finalTitle || finalTitle.includes('R&D') || finalTitle === 'R&D Center Intro' || finalTitle === 'R&D Activities' || finalTitle === 'Pipeline') {
-        finalTitle = 'Dasan Pharmaceutical_R&D';
-      }
-      return {
-        title: finalTitle,
-        keywords: keywords || 'DDS Platform Technology, Fluid Bed Coating Technology, Product Center',
-        description: description || 'We introduce Dasan Pharmaceutical\'s unique formulation technology R&D capabilities such as Drug Delivery System (DDS) platform technology and fluid bed coating technology.',
-      };
-    }
-  } catch (e) {
-    console.error('Failed to load rd page metadata:', e);
-  }
-  return {
-    title: 'Dasan Pharmaceutical_R&D',
-    description: 'We introduce Dasan Pharmaceutical\'s unique formulation technology R&D capabilities such as Drug Delivery System (DDS) platform technology and fluid bed coating technology.',
-    keywords: 'DDS Platform Technology, Fluid Bed Coating Technology, Product Center',
-  };
+  return buildSeoMetadata({
+    pageKeys: [`seo/${pageKey}`, 'seo/en/rd'],
+    canonicalPath,
+    fallbackTitle: navTitle ? `${navTitle} | Dasan Pharmaceutical R&D` : 'R&D Innovation | Dasan Pharmaceutical',
+    fallbackKeywords: 'DDS Platform Technology, Fluid Bed Coating, R&D Center, Pipeline, Dasan Pharmaceutical',
+    fallbackDescription:
+      'Discover Dasan Pharmaceutical R&D capabilities including Drug Delivery System (DDS) platform technology, formulation science, and drug pipeline.',
+    locale: 'en',
+  });
 }
 
 interface Params {
@@ -119,7 +105,7 @@ export default async function RdCatchAllPage({ params }: Params) {
             <div className="bg-white p-6 rounded-xl shadow-none">
               <h4 className="text-base font-bold text-brand-blue mb-2">{title}</h4>
               {(typeof desc === 'string' && (desc.includes('<p') || desc.includes('<h'))) ? (
-                <div dangerouslySetInnerHTML={{ __html: desc }} className="[&_p]:text-xs [&_p]:text-gray-500 [&_p]:leading-relaxed [&_p]:whitespace-pre-wrap [&_h4]:font-bold [&_strong]:font-bold" />
+                <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(desc) }} className="[&_p]:text-xs [&_p]:text-gray-500 [&_p]:leading-relaxed [&_p]:whitespace-pre-wrap [&_h4]:font-bold [&_strong]:font-bold" />
               ) : (
                 <p className="text-xs text-gray-500 leading-relaxed whitespace-pre-wrap">{desc}</p>
               )}
@@ -130,7 +116,7 @@ export default async function RdCatchAllPage({ params }: Params) {
                 <div className="w-10 h-10 bg-brand-teal/10 rounded-lg flex items-center justify-center text-brand-teal"><Search size={18} /></div>
                 <h5 className="font-bold text-brand-blue text-sm">{part1Name}</h5>
                 {(typeof part1Desc === 'string' && (part1Desc.includes('<p') || part1Desc.includes('<h'))) ? (
-                  <div dangerouslySetInnerHTML={{ __html: part1Desc }} className="[&_p]:text-xs [&_p]:text-gray-400 [&_p]:whitespace-pre-wrap [&_h4]:font-bold [&_strong]:font-bold" />
+                  <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(part1Desc) }} className="[&_p]:text-xs [&_p]:text-gray-400 [&_p]:whitespace-pre-wrap [&_h4]:font-bold [&_strong]:font-bold" />
                 ) : (
                   <p className="text-xs text-gray-400 whitespace-pre-wrap">{part1Desc}</p>
                 )}
@@ -139,7 +125,7 @@ export default async function RdCatchAllPage({ params }: Params) {
                 <div className="w-10 h-10 bg-brand-cyan/10 rounded-lg flex items-center justify-center text-brand-cyan"><Layers size={18} /></div>
                 <h5 className="font-bold text-brand-blue text-sm">{part2Name}</h5>
                 {(typeof part2Desc === 'string' && (part2Desc.includes('<p') || part2Desc.includes('<h'))) ? (
-                  <div dangerouslySetInnerHTML={{ __html: part2Desc }} className="[&_p]:text-xs [&_p]:text-gray-400 [&_p]:whitespace-pre-wrap [&_h4]:font-bold [&_strong]:font-bold" />
+                  <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(part2Desc) }} className="[&_p]:text-xs [&_p]:text-gray-400 [&_p]:whitespace-pre-wrap [&_h4]:font-bold [&_strong]:font-bold" />
                 ) : (
                   <p className="text-xs text-gray-400 whitespace-pre-wrap">{part2Desc}</p>
                 )}
@@ -168,7 +154,7 @@ export default async function RdCatchAllPage({ params }: Params) {
         return (
           <div className="space-y-8 animate-fade-in-up">
             {(typeof desc === 'string' && (desc.includes('<p') || desc.includes('<h'))) ? (
-              <div dangerouslySetInnerHTML={{ __html: desc }} className="[&_p]:text-gray-600 [&_p]:text-sm [&_p]:leading-relaxed [&_p]:whitespace-pre-wrap [&_h4]:font-bold [&_strong]:font-bold" />
+              <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(desc) }} className="[&_p]:text-gray-600 [&_p]:text-sm [&_p]:leading-relaxed [&_p]:whitespace-pre-wrap [&_h4]:font-bold [&_strong]:font-bold" />
             ) : (
               <p className="text-gray-600 text-sm leading-relaxed whitespace-pre-wrap">{desc}</p>
             )}
@@ -179,7 +165,7 @@ export default async function RdCatchAllPage({ params }: Params) {
                 <div>
                   <h5 className="font-bold text-brand-blue text-sm">{tech1Name}</h5>
                   {(typeof tech1Desc === 'string' && (tech1Desc.includes('<p') || tech1Desc.includes('<h'))) ? (
-                    <div dangerouslySetInnerHTML={{ __html: tech1Desc }} className="[&_p]:text-xs [&_p]:text-gray-500 [&_p]:mt-1 [&_p]:whitespace-pre-wrap [&_h4]:font-bold [&_strong]:font-bold" />
+                    <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(tech1Desc) }} className="[&_p]:text-xs [&_p]:text-gray-500 [&_p]:mt-1 [&_p]:whitespace-pre-wrap [&_h4]:font-bold [&_strong]:font-bold" />
                   ) : (
                     <p className="text-xs text-gray-500 mt-1 whitespace-pre-wrap">{tech1Desc}</p>
                   )}
@@ -190,7 +176,7 @@ export default async function RdCatchAllPage({ params }: Params) {
                 <div>
                   <h5 className="font-bold text-brand-blue text-sm">{tech2Name}</h5>
                   {(typeof tech2Desc === 'string' && (tech2Desc.includes('<p') || tech2Desc.includes('<h'))) ? (
-                    <div dangerouslySetInnerHTML={{ __html: tech2Desc }} className="[&_p]:text-xs [&_p]:text-gray-500 [&_p]:mt-1 [&_p]:whitespace-pre-wrap [&_h4]:font-bold [&_strong]:font-bold" />
+                    <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(tech2Desc) }} className="[&_p]:text-xs [&_p]:text-gray-500 [&_p]:mt-1 [&_p]:whitespace-pre-wrap [&_h4]:font-bold [&_strong]:font-bold" />
                   ) : (
                     <p className="text-xs text-gray-500 mt-1 whitespace-pre-wrap">{tech2Desc}</p>
                   )}
@@ -209,11 +195,7 @@ export default async function RdCatchAllPage({ params }: Params) {
         );
 
       default:
-        return (
-          <div className="text-center py-12 text-gray-500 text-sm">
-            Detailed information is being prepared.
-          </div>
-        );
+        notFound();
     }
   };
 
@@ -281,7 +263,7 @@ export default async function RdCatchAllPage({ params }: Params) {
                 )}
               </div>
               
-              <h2 className="text-3xl md:text-4xl font-black text-brand-blue tracking-tight text-center mb-6">{activeTitle}</h2>
+              <h1 className="text-3xl md:text-4xl font-black text-brand-blue tracking-tight text-center mb-6">{activeTitle}</h1>
 
               {/* Premium Glassmorphic Tab Bar with Sliding Animation */}
               <SubmenuTabBar subMenus={activeMajorObj?.subMenus || []} currentPath={currentPath} />

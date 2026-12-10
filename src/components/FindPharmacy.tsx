@@ -261,9 +261,9 @@ export default function FindPharmacy() {
             </h3>
           </div>
 
-          <div className="flex flex-col lg:flex-row gap-6 h-[500px]">
+          <div className="flex flex-col lg:flex-row gap-6 lg:h-[500px]">
             {/* List */}
-            <div className="w-full lg:w-1/3 bg-white border border-gray-100 rounded-xl overflow-hidden shadow-sm flex flex-col h-full">
+            <div className="w-full lg:w-1/3 bg-white border border-gray-100 rounded-xl overflow-hidden shadow-sm flex flex-col max-h-[300px] lg:max-h-none lg:h-full">
               {results.length > 0 ? (
                 <div className="overflow-y-auto flex-1 custom-scrollbar">
                   <ul className="divide-y divide-gray-100">
@@ -299,7 +299,7 @@ export default function FindPharmacy() {
             </div>
 
             {/* Map */}
-            <div className="w-full lg:w-2/3 bg-gray-100 rounded-xl overflow-hidden border border-gray-200 h-full relative">
+            <div className="w-full lg:w-2/3 bg-gray-100 rounded-xl overflow-hidden border border-gray-200 h-[320px] lg:h-full relative">
               {selectedPharmacy ? (
                 <iframe
                   width="100%"

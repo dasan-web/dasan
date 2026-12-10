@@ -1,30 +1,69 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { query } from '@/lib/db';
-import { decryptSession } from '@/lib/auth';
+import {
+  requireAdminAuth,
+  hashPassword,
+  verifyPassword,
+  verifyEmailVerificationToken,
+} from '@/lib/auth';
 import nodemailer from 'nodemailer';
-import { getBaseOrigin, generateSecureDownloadLink, renderAttachmentEmailRow } from '@/lib/secureLink';
+import {
+  getBaseOrigin,
+  generateSecureDownloadLink,
+  renderAttachmentEmailRow,
+  isAllowedDownloadUrl,
+} from '@/lib/secureLink';
+import { escapeHtml } from '@/lib/sanitize';
+import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 
-// Helper function to verify user role
-async function checkAuth(allowedRoles: string[]) {
-  const cookieStore = await cookies();
-  const token = cookieStore.get('dasan-admin-session')?.value;
-  const session = token ? decryptSession(token) : null;
-
-  if (!session || !session.expiresAt || Date.now() > session.expiresAt) {
-    return { error: '인증 세션이 만료되었습니다. 다시 로그인해주세요.', status: 401 };
+async function verifyRecaptcha(token: string): Promise<{ ok: boolean; error?: string; status?: number }> {
+  const secretKey = process.env.RECAPTCHA_SECRET_KEY?.trim();
+  if (!secretKey) {
+    console.error('RECAPTCHA_SECRET_KEY is not configured.');
+    return {
+      ok: false,
+      error: '보안 검증 설정이 완료되지 않았습니다. 관리자에게 문의해주세요.',
+      status: 503,
+    };
   }
 
-  if (!allowedRoles.includes(session.role)) {
-    return { error: `이 작업을 수행할 권한이 없습니다.`, status: 403 };
-  }
+  const body = new URLSearchParams({
+    secret: secretKey,
+    response: token,
+  });
 
-  return { session };
+  const verifyRes = await fetch('https://www.google.com/recaptcha/api/siteverify', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: body.toString(),
+  });
+  const verifyData = await verifyRes.json();
+
+  if (!verifyData.success) {
+    return {
+      ok: false,
+      error: 'reCAPTCHA 인증에 실패했습니다. 다시 시도해주세요.',
+      status: 400,
+    };
+  }
+  return { ok: true };
 }
 
 export async function POST(request: Request) {
   try {
-    const { name, email, phone, subject, content, inquiryType, password, recaptchaToken, file_url, file_name } = await request.json();
+    const {
+      name,
+      email,
+      phone,
+      subject,
+      content,
+      inquiryType,
+      password,
+      recaptchaToken,
+      file_url,
+      file_name,
+    } = await request.json();
 
     if (!recaptchaToken) {
       return NextResponse.json(
@@ -33,27 +72,23 @@ export async function POST(request: Request) {
       );
     }
 
-    // Verify reCAPTCHA token with Google
-    const secretKey = '6LdRVT0tAAAAAIydIJLhsveG1wiGGncrpetxPN7z';
-    const verifyRes = await fetch('https://www.google.com/recaptcha/api/siteverify', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      body: `secret=${secretKey}&response=${recaptchaToken}`,
-    });
-    const verifyData = await verifyRes.json();
-    
-    if (!verifyData.success) {
-      return NextResponse.json(
-        { error: 'reCAPTCHA 인증에 실패했습니다. 다시 시도해주세요.' },
-        { status: 400 }
-      );
+    const recaptcha = await verifyRecaptcha(recaptchaToken);
+    if (!recaptcha.ok) {
+      return NextResponse.json({ error: recaptcha.error }, { status: recaptcha.status || 400 });
     }
 
     if (!name || !email || !subject || !content) {
       return NextResponse.json(
         { error: '이름, 이메일, 제목, 내용은 필수 입력 사항입니다.' },
+        { status: 400 }
+      );
+    }
+
+    const cleanEmail = String(email).trim().toLowerCase();
+
+    if (file_url && !isAllowedDownloadUrl(file_url)) {
+      return NextResponse.json(
+        { error: '허용되지 않은 첨부파일 경로입니다.' },
         { status: 400 }
       );
     }
@@ -76,96 +111,127 @@ export async function POST(request: Request) {
       );
     }
 
-    let hashedPassword = null;
-    if (password) {
-      const crypto = require('crypto');
-      hashedPassword = crypto.createHash('sha256').update(password).digest('hex');
+    // Require verified email ownership for non-corruption inquiries
+    if (inquiryType !== 'corruption' && cleanEmail !== 'anonymous@dspharm.com') {
+      const cookieStore = await cookies();
+      const verifiedCookie = verifyEmailVerificationToken(
+        cookieStore.get('dasan-email-verified')?.value,
+        cleanEmail
+      );
+      if (!verifiedCookie) {
+        const recentVerified = await query<any[]>(
+          `SELECT id FROM email_verifications
+           WHERE LOWER(email) = ? AND is_verified = 1 AND expires_at > DATE_SUB(NOW(), INTERVAL 30 MINUTE)
+           ORDER BY id DESC LIMIT 1`,
+          [cleanEmail]
+        );
+        if (!recentVerified || recentVerified.length === 0) {
+          return NextResponse.json(
+            { error: '이메일 인증이 완료되지 않았습니다. 먼저 이메일 인증을 진행해주세요.' },
+            { status: 403 }
+          );
+        }
+      }
     }
+
+    const hashedPassword = password ? hashPassword(String(password)) : null;
 
     const insertSql = `
       INSERT INTO inquiries (name, email, phone, subject, content, password, file_url, file_name)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     `;
-    const result = await query(insertSql, [name, email, phone || null, prefixedSubject, content, hashedPassword, file_url || null, file_name || null]);
+    const result = await query(insertSql, [
+      name,
+      cleanEmail,
+      phone || null,
+      prefixedSubject,
+      content,
+      hashedPassword,
+      file_url || null,
+      file_name || null,
+    ]);
 
-    // Send email notification dynamically based on SMTP configurations
+    // Send email notification dynamically based on SMTP environment variables
     try {
-      const smtpUser = process.env.SMTP_USER || 'admin@dspharm.com';
-      const smtpPass = process.env.SMTP_PASSWORD || '*UZyO0Ku51g(CrByzE4}';
+      const smtpUser = process.env.SMTP_USER;
+      const smtpPass = process.env.SMTP_PASSWORD;
+      const smtpHost = process.env.SMTP_HOST || 'smtp.mailplug.co.kr';
+      const smtpPort = parseInt(process.env.SMTP_PORT || '465', 10);
 
-      const transporter = nodemailer.createTransport({
-        host: 'smtp.mailplug.co.kr',
-        port: 465,
-        secure: true, // true for port 465 (SSL)
-        auth: {
-          user: smtpUser,
-          pass: smtpPass,
-        },
-      });
+      if (smtpUser && smtpPass) {
+        const transporter = nodemailer.createTransport({
+          host: smtpHost,
+          port: smtpPort,
+          secure: smtpPort === 465,
+          auth: {
+            user: smtpUser,
+            pass: smtpPass,
+          },
+        });
 
-      // Determine recipients based on inquiry type
-      let recipients = 'jssong@dspharm.com';
-      if (typePrefix === '[1:1 문의]') {
-        recipients = 'dssale1996@dspharm.com, jssong@dspharm.com';
-      } else if (typePrefix === '[부패신고 문의]') {
-        recipients = 'insa@dspharm.com, jssong@dspharm.com';
-      }
+        let recipients = 'jssong@dspharm.com';
+        if (typePrefix === '[1:1 문의]') {
+          recipients = 'dssale1996@dspharm.com, jssong@dspharm.com';
+        } else if (typePrefix === '[부패신고 문의]') {
+          recipients = 'insa@dspharm.com, jssong@dspharm.com';
+        }
 
-      let fileAttachmentHtml = '';
-      if (file_url) {
-        const origin = getBaseOrigin(request);
-        const secureDownloadUrl = generateSecureDownloadLink(
-          origin,
-          file_url,
-          file_name || '첨부파일',
-          30
-        );
-        fileAttachmentHtml = renderAttachmentEmailRow(
-          secureDownloadUrl,
-          file_name || '첨부파일',
-          new Date(),
-          30
-        );
-      }
+        let fileAttachmentHtml = '';
+        if (file_url) {
+          const origin = getBaseOrigin(request);
+          const secureDownloadUrl = generateSecureDownloadLink(
+            origin,
+            file_url,
+            file_name || '첨부파일',
+            30
+          );
+          fileAttachmentHtml = renderAttachmentEmailRow(
+            secureDownloadUrl,
+            file_name || '첨부파일',
+            new Date(),
+            30
+          );
+        }
 
-      await transporter.sendMail({
-        from: `"다산제약 홈페이지" <${smtpUser}>`,
-        replyTo: `"${name}" <${email}>`,
-        to: recipients,
-        subject: `[문의 접수] ${prefixedSubject}`,
-        html: `
-          <div style="font-family: Arial, sans-serif; line-height: 1.6; max-width: 600px; border: 1px solid #eee; padding: 20px; border-radius: 10px;">
-            <h2 style="color: #2e7d32; border-bottom: 2px solid #2e7d32; padding-bottom: 10px;">새로운 문의가 접수되었습니다.</h2>
-            <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
-              <tr>
-                <td style="width: 120px; font-weight: bold; padding: 8px 0;">작성자:</td>
-                <td style="padding: 8px 0;">${name}</td>
-              </tr>
-              <tr>
-                <td style="font-weight: bold; padding: 8px 0;">이메일:</td>
-                <td style="padding: 8px 0;">${email}</td>
-              </tr>
-              <tr>
-                <td style="font-weight: bold; padding: 8px 0;">연락처:</td>
-                <td style="padding: 8px 0;">${phone || '미기재'}</td>
-              </tr>
-              <tr>
-                <td style="font-weight: bold; padding: 8px 0;">제목:</td>
-                <td style="padding: 8px 0; font-weight: bold; color: #1565c0;">${prefixedSubject}</td>
-              </tr>
-              ${fileAttachmentHtml}
-            </table>
-            <div style="margin-top: 20px; background-color: #f9f9f9; padding: 15px; border-radius: 5px; border-left: 4px solid #2e7d32; white-space: pre-wrap;">
-              ${content}
+        await transporter.sendMail({
+          from: `"다산제약 홈페이지" <${smtpUser}>`,
+          replyTo: cleanEmail,
+          to: recipients,
+          subject: `[문의 접수] ${prefixedSubject}`,
+          html: `
+            <div style="font-family: Arial, sans-serif; line-height: 1.6; max-width: 600px; border: 1px solid #eee; padding: 20px; border-radius: 10px;">
+              <h2 style="color: #2e7d32; border-bottom: 2px solid #2e7d32; padding-bottom: 10px;">새로운 문의가 접수되었습니다.</h2>
+              <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+                <tr>
+                  <td style="width: 120px; font-weight: bold; padding: 8px 0;">작성자:</td>
+                  <td style="padding: 8px 0;">${escapeHtml(name)}</td>
+                </tr>
+                <tr>
+                  <td style="font-weight: bold; padding: 8px 0;">이메일:</td>
+                  <td style="padding: 8px 0;">${escapeHtml(cleanEmail)}</td>
+                </tr>
+                <tr>
+                  <td style="font-weight: bold; padding: 8px 0;">연락처:</td>
+                  <td style="padding: 8px 0;">${escapeHtml(phone || '미기재')}</td>
+                </tr>
+                <tr>
+                  <td style="font-weight: bold; padding: 8px 0;">제목:</td>
+                  <td style="padding: 8px 0; font-weight: bold; color: #1565c0;">${escapeHtml(prefixedSubject)}</td>
+                </tr>
+                ${fileAttachmentHtml}
+              </table>
+              <div style="margin-top: 20px; background-color: #f9f9f9; padding: 15px; border-radius: 5px; border-left: 4px solid #2e7d32; white-space: pre-wrap;">
+                ${escapeHtml(content)}
+              </div>
+              <p style="margin-top: 25px; font-size: 11px; color: #999; text-align: center;">이 메일은 다산제약 홈페이지 시스템에서 자동으로 발송되었습니다.</p>
             </div>
-            <p style="margin-top: 25px; font-size: 11px; color: #999; text-align: center;">이 메일은 다산제약 홈페이지 시스템에서 자동으로 발송되었습니다.</p>
-          </div>
-        `,
-      });
-      console.log('Email sent successfully via Mailplug to jssong@dspharm.com');
+          `,
+        });
+      } else {
+        console.warn('SMTP credentials missing; skipped inquiry notification email.');
+      }
     } catch (mailErr) {
-      // Log the mail error but don't fail the API call since the data has already been saved to the DB.
-      console.error('Mailplug SMTP send failed:', mailErr);
+      console.error('SMTP notification send failed:', mailErr);
     }
 
     return NextResponse.json({
@@ -184,17 +250,16 @@ export async function POST(request: Request) {
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
-    const email = searchParams.get('email');
+    const email = searchParams.get('email')?.trim().toLowerCase();
     const admin = searchParams.get('admin');
     const password = searchParams.get('password');
 
     if (admin === 'true') {
-      const auth = await checkAuth(['super_admin', 'editor', 'viewer']);
+      const auth = await requireAdminAuth(['super_admin', 'editor', 'viewer']);
       if (auth.error) {
         return NextResponse.json({ error: auth.error }, { status: auth.status });
       }
 
-      // Admin request: return all fields including content
       const selectSql = `
         SELECT id, name, email, phone, subject, content, file_url, file_name, created_at
         FROM inquiries
@@ -218,27 +283,55 @@ export async function GET(request: Request) {
           { status: 400 }
         );
       }
-      const crypto = require('crypto');
-      const hashedPassword = crypto.createHash('sha256').update(password).digest('hex');
-      
-      const selectSql = `
-        SELECT id, name, email, phone, subject, content, file_url, file_name, created_at
-        FROM inquiries
-        WHERE email = ? AND password = ?
-        ORDER BY created_at DESC
-      `;
-      const inquiries = await query(selectSql, [email, hashedPassword]);
-      return NextResponse.json(inquiries);
-    } else {
-      const selectSql = `
-        SELECT id, name, email, phone, subject, content, file_url, file_name, created_at
-        FROM inquiries
-        WHERE email = ?
-        ORDER BY created_at DESC
-      `;
-      const inquiries = await query(selectSql, [email]);
-      return NextResponse.json(inquiries);
+
+      const ip = getClientIp(request);
+      const limit = checkRateLimit(`inquiry:anon:${ip}`, 10, 15 * 60 * 1000);
+      if (!limit.allowed) {
+        return NextResponse.json(
+          { error: '조회 시도 횟수를 초과했습니다. 잠시 후 다시 시도해주세요.' },
+          { status: 429, headers: { 'Retry-After': String(limit.retryAfterSec) } }
+        );
+      }
+
+      const rows = await query<any[]>(
+        `SELECT id, name, email, phone, subject, content, password, file_url, file_name, created_at
+         FROM inquiries
+         WHERE LOWER(email) = ?
+         ORDER BY created_at DESC`,
+        [email]
+      );
+
+      const matched = rows
+        .filter((row) => verifyPassword(password, row.password))
+        .map(({ password: _pw, ...safeRow }) => safeRow);
+
+      return NextResponse.json(matched);
     }
+
+    // Prevent unauthenticated PII / IDOR disclosure: require verified email ownership cookie
+    const cookieStore = await cookies();
+    const verified = verifyEmailVerificationToken(
+      cookieStore.get('dasan-email-verified')?.value,
+      email
+    );
+    if (!verified) {
+      return NextResponse.json(
+        {
+          error: '개인정보 보호를 위해 이메일 인증을 완료한 후 문의 내역을 조회하실 수 있습니다.',
+          requiresVerification: true,
+        },
+        { status: 401 }
+      );
+    }
+
+    const selectSql = `
+      SELECT id, name, email, phone, subject, content, file_url, file_name, created_at
+      FROM inquiries
+      WHERE LOWER(email) = ?
+      ORDER BY created_at DESC
+    `;
+    const inquiries = await query(selectSql, [email]);
+    return NextResponse.json(inquiries);
   } catch (err: any) {
     console.error('API Inquiry fetch error:', err);
     return NextResponse.json(
@@ -249,7 +342,7 @@ export async function GET(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const auth = await checkAuth(['super_admin']);
+  const auth = await requireAdminAuth(['super_admin']);
   if (auth.error) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }

@@ -3,32 +3,19 @@ import Link from 'next/link';
 import ContactForm from '@/components/ContactForm';
 import { navigationData } from '@/lib/navigation';
 import SubmenuTabBar from '@/components/SubmenuTabBar';
-import { query } from '@/lib/db';
+import { buildSeoMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 
 export async function generateMetadata(): Promise<Metadata> {
-  try {
-    let results = await query('SELECT content FROM admin_contents WHERE page_key = ?', ['seo/contact/inquiry/sales']);
-    if (!results || results.length === 0 || !results[0].content) {
-      results = await query('SELECT content FROM admin_contents WHERE page_key = ?', ['seo/contact']);
-    }
-
-    if (results && results.length > 0 && results[0].content) {
-      const [title, keywords, description] = results[0].content.split('|');
-      return {
-        title: title || '영업 문의 | 다산제약',
-        keywords: keywords || '다산제약 영업 문의, 구매 제휴, 비즈니스 협력',
-        description: description || '다산제약의 영업 및 비즈니스 관련 문의를 남겨주시면 담당 부서에서 신속히 연락 드리겠습니다.',
-      };
-    }
-  } catch (e) {
-    console.error('Failed to load contact sales inquiry page metadata:', e);
-  }
-  return {
-    title: '영업 문의 | 다산제약',
-    description: '다산제약의 영업 및 비즈니스 관련 문의를 남겨주시면 담당 부서에서 신속히 연락 드리겠습니다.',
-    keywords: '다산제약 영업 문의, 구매 제휴, 비즈니스 협력',
-  };
+  return buildSeoMetadata({
+    pageKeys: ['seo/contact/inquiry/sales', 'seo/contact'],
+    canonicalPath: '/contact/inquiry/sales',
+    fallbackTitle: '비즈니스 문의 | 다산제약',
+    fallbackKeywords: '다산제약 영업 문의, 구매 제휴, 비즈니스 협력, CDMO',
+    fallbackDescription:
+      '다산제약의 영업 및 비즈니스 관련 문의를 남겨주시면 담당 부서에서 신속히 연락 드리겠습니다.',
+    locale: 'ko',
+  });
 }
 
 export default function ContactSalesInquiryPage() {
@@ -99,7 +86,7 @@ export default function ContactSalesInquiryPage() {
                 <span className="text-gray-400">{activeMajor}</span>
               </div>
               
-              <h2 className="text-3xl md:text-4xl font-black text-brand-blue tracking-tight text-center mb-6">{activeTitle}</h2>
+              <h1 className="text-3xl md:text-4xl font-black text-brand-blue tracking-tight text-center mb-6">{activeTitle}</h1>
 
               {/* Premium Glassmorphic Tab Bar with Sliding Animation */}
               <SubmenuTabBar subMenus={activeMajorObj?.subMenus || []} currentPath={currentPath} />

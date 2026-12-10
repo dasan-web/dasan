@@ -21,16 +21,14 @@ WORKDIR /app
 # Set environment to production
 ENV NODE_ENV=production
 
-# Copy built files from the builder stage
+# Copy built files from the builder stage (do NOT bake .env.local or admin scripts into image)
 COPY --from=builder /app/package.json ./
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/public ./public
-COPY --from=builder /app/scripts ./scripts
-COPY --from=builder /app/.env.local ./.env.local
 
 # Expose the port Next.js runs on
 EXPOSE 3000
 
-# Start the application
+# Inject runtime secrets via --env-file or orchestrator environment variables
 CMD ["npm", "run", "start"]

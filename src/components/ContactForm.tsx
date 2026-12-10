@@ -88,20 +88,11 @@ export default function ContactForm({ inquiryType = 'product' }: ContactFormProp
       if (res.ok && data.success) {
         setVerificationSent(true);
         setTimer(300); // 5 minutes
-        if (data.fallback && data.code) {
-          setVerificationCode(data.code);
-          setVerificationNotice(
-            isEnglish 
-              ? `[Notice] Mail server relay standby. Verification code [ ${data.code} ] has been auto-filled.` 
-              : `[안내] 메일 서버 점검 중으로 인증번호 [ ${data.code} ] 가 자동 입력되었습니다.`
-          );
-        } else {
-          setVerificationNotice(
-            isEnglish 
-              ? 'Verification code has been sent to your email.' 
-              : '인증번호가 이메일로 발송되었습니다. 메일함을 확인해주세요.'
-          );
-        }
+        setVerificationNotice(
+          isEnglish
+            ? 'Verification code has been sent to your email.'
+            : '인증번호가 이메일로 발송되었습니다. 메일함을 확인해주세요.'
+        );
       } else {
         setVerificationError(data.error || (isEnglish ? 'Failed to send verification code.' : '인증번호 발송에 실패했습니다.'));
       }
@@ -161,8 +152,14 @@ export default function ContactForm({ inquiryType = 'product' }: ContactFormProp
       const uploadFormData = new FormData();
       uploadFormData.append('file', file);
 
+      const headers: Record<string, string> = {};
+      if (inquiryType === 'corruption') {
+        headers['x-upload-context'] = 'corruption-inquiry';
+      }
+
       const res = await fetch('/api/upload', {
         method: 'POST',
+        headers,
         body: uploadFormData,
       });
 
@@ -613,14 +610,13 @@ export default function ContactForm({ inquiryType = 'product' }: ContactFormProp
             </div>
           </div>
 
-          {/* Privacy Consent Checkbox (Mock) */}
+          {/* Privacy Consent Checkbox */}
           {inquiryType !== 'corruption' && (
             <div className="flex items-start space-x-2.5 pb-2">
               <input
                 type="checkbox"
                 id="privacy"
                 required
-                defaultChecked
                 className="mt-1 w-4 h-4 border-gray-300 rounded text-brand-green focus:ring-brand-green cursor-pointer accent-brand-green"
               />
               <label htmlFor="privacy" className="text-xs text-gray-500 leading-normal font-semibold cursor-pointer select-none">
