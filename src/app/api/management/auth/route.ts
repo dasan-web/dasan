@@ -6,6 +6,7 @@ import {
   needsPasswordRehash,
   encryptSession,
   getValidAdminSession,
+  isSecureRequest,
 } from '@/lib/auth';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 
@@ -94,10 +95,11 @@ export async function POST(request: Request) {
 
     const response = NextResponse.json({ success: true, message: '로그인 성공' });
 
+    const secureCookie = isSecureRequest(request);
     response.cookies.set('dasan-admin-session', token, {
       path: '/',
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: secureCookie,
       maxAge: 60 * 60 * 2,
       sameSite: 'strict',
     });
@@ -112,9 +114,15 @@ export async function POST(request: Request) {
   }
 }
 
-export async function DELETE() {
+export async function DELETE(request: Request) {
   const response = NextResponse.json({ success: true, message: '로그아웃 성공' });
-  response.cookies.delete('dasan-admin-session');
+  response.cookies.set('dasan-admin-session', '', {
+    path: '/',
+    httpOnly: true,
+    secure: isSecureRequest(request),
+    maxAge: 0,
+    sameSite: 'strict',
+  });
   return response;
 }
 

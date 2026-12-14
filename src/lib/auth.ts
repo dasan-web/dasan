@@ -134,6 +134,28 @@ export function decryptSession(token: string): AdminSessionPayload | null {
 }
 
 /**
+ * Determine whether the incoming client request arrived over HTTPS
+ * (either directly or behind a TLS-terminating reverse proxy such as Nginx/Vercel).
+ * Prevents browsers from discarding `Secure` cookies when running in production mode
+ * over plain HTTP (e.g. internal admin server http://192.168.x.x:3000).
+ */
+export function isSecureRequest(request: Request): boolean {
+  const forwardedProto = request.headers
+    .get('x-forwarded-proto')
+    ?.split(',')[0]
+    ?.trim()
+    .toLowerCase();
+  if (forwardedProto) {
+    return forwardedProto === 'https';
+  }
+  try {
+    return new URL(request.url).protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Read and validate the current admin session cookie including expiration check.
  */
 export async function getValidAdminSession(): Promise<AdminSessionPayload | null> {
