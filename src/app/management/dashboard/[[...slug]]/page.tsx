@@ -1427,7 +1427,7 @@ export default function AdminDashboardPage() {
     setNewsContent('');
     setNewsFileUrl('');
     setNewsFileName('');
-    setNewsSubCategory('신제품');
+    setNewsSubCategory(currentSubPath === 'contact/newsroom/press' ? '보도자료' : '신제품');
 
     setJobType('신입/경력');
     setJobQualifications('');
@@ -1485,7 +1485,7 @@ export default function AdminDashboardPage() {
       setNewsContent(item.content);
       setNewsFileUrl(item.file_url || '');
       setNewsFileName(item.file_name || '');
-      setNewsSubCategory(item.sub_category || '신제품');
+      setNewsSubCategory(item.sub_category || (currentSubPath === 'contact/newsroom/press' ? '보도자료' : '신제품'));
 
       if (currentSubPath === 'contact/careers/jobs') {
         const parts = (item.content || '').split('|');
@@ -1579,7 +1579,12 @@ export default function AdminDashboardPage() {
 
       bodyData = {
         category: getNewsCategory(currentSubPath),
-        sub_category: currentSubPath === 'business/finished/news' ? (newsSubCategory || '신제품') : undefined,
+        sub_category:
+          currentSubPath === 'business/finished/news'
+            ? (newsSubCategory || '신제품')
+            : currentSubPath === 'contact/newsroom/press'
+              ? (newsSubCategory === '공지' ? '공지' : '보도자료')
+              : undefined,
         title: newsTitle,
         content: finalContent,
         file_url: newsFileUrl,
@@ -2652,9 +2657,15 @@ export default function AdminDashboardPage() {
                                 ) : (
                                   <>
                                     <td className="px-5 py-4">
-                                      <span className="bg-brand-teal/10 text-brand-teal border border-brand-teal/20 px-2 py-0.5 rounded text-[10px] font-bold">
-                                        {getNewsCategoryLabel(n.category)}
-                                      </span>
+                                      {n.category === 'press' && n.sub_category === '공지' ? (
+                                        <span className="bg-brand-green/15 text-brand-green border border-brand-green/30 px-2 py-0.5 rounded text-[10px] font-bold">
+                                          공지
+                                        </span>
+                                      ) : (
+                                        <span className="bg-brand-teal/10 text-brand-teal border border-brand-teal/20 px-2 py-0.5 rounded text-[10px] font-bold">
+                                          {getNewsCategoryLabel(n.category)}
+                                        </span>
+                                      )}
                                     </td>
                                     <td className="px-5 py-4 font-bold text-white">
                                       {currentUser?.role !== 'viewer' ? (
@@ -10188,6 +10199,18 @@ export default function AdminDashboardPage() {
                         <option value="기타변경" className="bg-[#0a1120] text-white">기타변경</option>
                       </select>
                     </div>
+                  )}
+                  {currentSubPath === 'contact/newsroom/press' && (
+                    <label className="flex items-center gap-2.5 p-3 rounded-xl bg-white/5 border border-white/10 cursor-pointer select-none hover:bg-white/[0.07] transition-colors">
+                      <input
+                        type="checkbox"
+                        checked={newsSubCategory === '공지'}
+                        onChange={(e) => setNewsSubCategory(e.target.checked ? '공지' : '보도자료')}
+                        className="w-4 h-4 accent-[#84bd00] rounded cursor-pointer"
+                      />
+                      <span className="text-xs md:text-sm font-semibold text-white">상단 공지 고정</span>
+                      <span className="text-[11px] text-gray-400">체크 시 보도자료 게시판 최상단에 공지로 고정됩니다.</span>
+                    </label>
                   )}
                   <div className="space-y-1">
                     <label className="font-bold text-gray-400 block">제목</label>

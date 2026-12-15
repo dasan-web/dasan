@@ -126,12 +126,12 @@ export default async function ContactCatchAllPage({ params }: Params) {
       case '/contact/newsroom/press': {
         const pressNews = await getPressNews('press');
         return (
-          <div className="space-y-6 animate-fade-in-up">
+          <div className="space-y-4 animate-fade-in-up w-full max-w-[1100px] mx-auto">
             <p className="text-gray-600 text-sm leading-relaxed">
               다산제약의 기업 성과 및 주요 미디어 보도자료 피드입니다.
             </p>
             
-            <PressList initialNews={pressNews} />
+            <PressList initialNews={pressNews} category="press" isEnglish={false} />
           </div>
         );
       }
