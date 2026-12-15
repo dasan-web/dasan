@@ -36,9 +36,9 @@ const newsCards: NewsCard[] = [
   {
     id: 2,
     image: '/press_factory.png',
-    title: "다산제약, 코스닥 상장 '청신호'... 130억 규모 프리IPO 유치",
+    title: "다산제약, 코스닥 상장 '청신호'... 130억 원 규모 프리IPO 유치",
     date: '2025.12.23',
-    content: "다산제약이 성공적인 코스닥 시장 상장을 위해 130억원 규모의 프리IPO 유치에 성공하였습니다. 이를 바탕으로 글로벌 CDMO 역량을 대폭 강화할 계획입니다.",
+    content: "다산제약이 성공적인 코스닥 시장 상장을 위해 130억 원 규모의 프리IPO 유치에 성공하였습니다. 이를 바탕으로 글로벌 CDMO 역량을 대폭 강화할 계획입니다.",
     views: 289
   },
   {
@@ -70,7 +70,7 @@ const newsCards: NewsCard[] = [
     image: '/press_ceo.png',
     title: "다산제약, 혁신 신약 서방성 복합제 국내 특허 등록 완료",
     date: '2025.06.12',
-    content: "독자적인 마이크로 펠렛 코팅 기술을 적용한 차세대 서방형 복합제 제제에 대한 특허 등록을 완료하여 기술 경쟁력을 확고히 하였습니다.",
+    content: "독자적인 마이크로 펠릿 코팅 기술을 적용한 차세대 서방형 복합제 제제에 대한 특허 등록을 완료하여 기술 경쟁력을 확고히 하였습니다.",
     views: 180
   }
 ];
@@ -120,11 +120,13 @@ export default function PressReleaseSlider({ initialNews }: PressReleaseSliderPr
     : [];
 
   const cards: NewsCard[] = [...dbCards];
-  const fallbackCards = newsCards.filter(
-    defaultCard => !dbCards.some(dbCard => dbCard.title === defaultCard.title)
-  );
-  for (const fb of fallbackCards) {
-    cards.push(fb);
+  if (!isEnglish) {
+    const fallbackCards = newsCards.filter(
+      defaultCard => !dbCards.some(dbCard => dbCard.title === defaultCard.title)
+    );
+    for (const fb of fallbackCards) {
+      cards.push(fb);
+    }
   }
 
   const cardsPerPage = 3;

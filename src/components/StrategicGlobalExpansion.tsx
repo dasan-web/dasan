@@ -47,7 +47,7 @@ const GLOBAL_COUNTRIES: CountryTarget[] = [
   // 3. 유럽 및 중동 (Europe & Middle East - 5 countries)
   { id: 'es', name: '스페인', enName: 'Spain', flag: '🇪🇸', region: 'europe_me', regionLabel: '유럽/중동', x: 5.9, y: 33.7, highlight: true },
   { id: 'ch', name: '스위스', enName: 'Switzerland', flag: '🇨🇭', region: 'europe_me', regionLabel: '유럽/중동', x: 9.5, y: 30.2 },
-  { id: 'tr', name: '터키', enName: 'Turkey', flag: '🇹🇷', region: 'europe_me', regionLabel: '유럽/중동', x: 16.7, y: 34.7 },
+  { id: 'tr', name: '튀르키예', enName: 'Türkiye', flag: '🇹🇷', region: 'europe_me', regionLabel: '유럽/중동', x: 16.7, y: 34.7 },
   { id: 'ae', name: 'UAE', enName: 'United Arab Emirates', flag: '🇦🇪', region: 'europe_me', regionLabel: '유럽/중동', x: 22.1, y: 43.8, highlight: true },
   { id: 'ir', name: '이란', enName: 'Iran', flag: '🇮🇷', region: 'europe_me', regionLabel: '유럽/중동', x: 21.9, y: 39.5 },
 ];
@@ -893,7 +893,7 @@ export default function StrategicGlobalExpansion({
             <svg
               ref={arrowsLayerRef}
               style={revealDone ? undefined : INITIAL_ARROWS_STYLE}
-              className="absolute inset-0 w-full h-full pointer-events-none select-none z-[15]"
+              className="absolute inset-0 w-full h-full pointer-events-none select-none z-10"
               viewBox="0 -16 1000 520"
               preserveAspectRatio="none"
               fill="none"
@@ -977,8 +977,8 @@ export default function StrategicGlobalExpansion({
                     isActive
                       ? 'z-40 scale-125 opacity-100'
                       : activeCountryId
-                      ? 'z-10 opacity-45 hover:opacity-100 hover:z-30 hover:scale-120'
-                      : 'z-10 hover:z-30 hover:scale-120'
+                      ? `${country.id === 'jp' ? 'z-[25]' : 'z-20'} opacity-45 hover:opacity-100 hover:z-30 hover:scale-120`
+                      : `${country.id === 'jp' ? 'z-[25]' : 'z-20'} hover:z-30 hover:scale-120`
                   }`}
                   style={{ left: `${country.x}%`, top: `${toMapTopPct(country.y)}%` }}
                   onMouseEnter={() => setHoveredCountry(country)}
@@ -1005,7 +1005,13 @@ export default function StrategicGlobalExpansion({
 
                     {/* Hover or Selected Country Card Popup */}
                     <div
-                      className={`absolute bottom-full mb-2 left-1/2 -translate-x-1/2 px-2.5 py-1.5 rounded-xl bg-white/90 backdrop-blur-xs text-slate-900 border border-slate-300/90 shadow-sm transition-all duration-200 pointer-events-none whitespace-nowrap z-50 ${
+                      className={`absolute ${
+                        country.id === 'jp' || country.id === 'tw'
+                          ? 'left-full ml-2 top-1/2 -translate-y-1/2'
+                          : country.id === 'cn'
+                          ? 'right-full mr-2 top-1/2 -translate-y-1/2'
+                          : 'bottom-full mb-2 left-1/2 -translate-x-1/2'
+                      } px-2.5 py-1.5 rounded-xl bg-white/95 backdrop-blur-xs text-slate-900 border border-slate-300/90 shadow-sm transition-all duration-200 pointer-events-none whitespace-nowrap z-50 ${
                         isActive ? 'opacity-100 scale-100' : 'opacity-0 scale-90 pointer-events-none'
                       }`}
                     >

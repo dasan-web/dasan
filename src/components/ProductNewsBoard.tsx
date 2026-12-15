@@ -96,11 +96,11 @@ export const sampleNewsItems: ProductNewsItem[] = [
   {
     id: 4,
     category: '신제품',
-    title: "만성 소화불량 개선 개량신약 '모사프리드 서방정 15mg' 신규 제형 런칭",
+    title: "만성 소화불량 개선 개량신약 '모사프리드 서방정 15mg' 신규 제형 론칭",
     date: '2026-07-19',
     views: 520,
     isNew: true,
-    content: `위장관 운동조절제 모사프리드 서방형 15mg 제형이 다산제약중앙연구소의 이중층 타정 기술을 통해 새롭게 출시되었습니다. 기존 1일 3회 복용을 1일 1회로 단축하여 환자의 편의성을 대폭 높였습니다.`
+    content: `위장관 운동조절제 모사프리드 서방형 15mg 제형이 다산제약 중앙연구소의 이중층 타정 기술을 통해 새롭게 출시되었습니다. 기존 1일 3회 복용을 1일 1회로 단축하여 환자의 편의성을 대폭 높였습니다.`
   },
   {
     id: 5,
@@ -124,7 +124,7 @@ export const sampleNewsItems: ProductNewsItem[] = [
     title: "'다산 로수바스타틴/에제티미브 복합제' 약물상호작용 및 기저질환자 주의사항 개정",
     date: '2026-06-22',
     views: 890,
-    content: `이상지질혈증 치료제 로수바스타틴/에제티미브 복합제의 병용 투여 시 주의 약물 목록 및 간 기능 모니터링 수칙이 최신 임상 가이드라인에 맞춰 업데이트 되었습니다.`
+    content: `이상지질혈증 치료제 로수바스타틴/에제티미브 복합제의 병용 투여 시 주의 약물 목록 및 간 기능 모니터링 수칙이 최신 임상 가이드라인에 맞춰 업데이트되었습니다.`
   },
   {
     id: 8,
@@ -148,7 +148,7 @@ export const sampleNewsItems: ProductNewsItem[] = [
     title: "아산 완제의약품 스마트 포장 라인 도입에 따른 PTP 알루미늄 재질 강화 안내",
     date: '2026-05-20',
     views: 610,
-    content: `PTP 블리스터 포장 알루미늄 힐링 필름 재질이 습기 및 차광성에 더욱 우수한 수입 최고급 알루미늄 호일로 업그레이드됩니다.`
+    content: `PTP 블리스터 포장 알루미늄 실링 필름 재질이 습기 및 차광성에 더욱 우수한 수입 최고급 알루미늄 호일로 업그레이드됩니다.`
   },
   {
     id: 11,
@@ -207,7 +207,7 @@ for (let i = 16; i <= 175; i++) {
     title = `[신제품] 다산 ${drugs[i % drugs.length]} 서방정 신규 규격 출시 및 전국 공급 안내`;
   } else if (cat === '허가변경') {
     const drugs = ['로수바스타틴', '발사르탄', '세레콕시브', '아세클로페낙', '올메사르탄'];
-    title = `[허가변경] '다산 ${drugs[i % drugs.length]}정' 효능·효과 및 용법용량 변경 대조표 안내`;
+    title = `[허가변경] '다산 ${drugs[i % drugs.length]}정' 효능·효과 및 용법·용량 변경 대조표 안내`;
   } else if (cat === '낱알변경') {
     const drugs = ['테네리글립틴', '아목시실린', '레보플록사신', '도네페질'];
     title = `[낱알변경] '다산 ${drugs[i % drugs.length]}정' 정제 음각 마킹 식별 표기 개정 안내`;
@@ -417,7 +417,7 @@ export default function ProductNewsBoard({
         {/* Left: Total Count Info */}
         <div className="flex items-center space-x-2 text-xs md:text-sm text-gray-700">
           <span className="font-semibold text-gray-800">
-            Total: <strong className="text-brand-green font-extrabold text-sm md:text-base">{totalItems}</strong>건
+            Total: <strong className="text-brand-green font-extrabold text-sm md:text-base">{totalItems}</strong>{isEnglish ? '' : '건'}
           </span>
           <span className="text-gray-400 font-normal text-xs">
             [{currentPage}/{totalPages}]
@@ -447,7 +447,7 @@ export default function ProductNewsBoard({
               type="text"
               value={searchQuery}
               onChange={handleSearchChange}
-              placeholder={isEnglish ? 'Enter search keyword' : '검색어를 입력해주세요'}
+              placeholder={isEnglish ? 'Enter search keyword' : '검색어를 입력해 주세요'}
               className="w-full border border-gray-200 rounded-full bg-white pl-4 pr-9 py-2 text-xs md:text-sm text-gray-800 placeholder-gray-400 focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 focus:outline-none transition-all shadow-2xs"
             />
             <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 text-brand-green w-4 h-4 pointer-events-none" />
@@ -597,7 +597,7 @@ export default function ProductNewsBoard({
           onClick={() => goToPage(1)}
           disabled={currentPage === 1}
           className="hover:text-brand-green disabled:opacity-30 disabled:cursor-not-allowed p-1 transition-colors"
-          title="첫 페이지"
+          title={isEnglish ? 'First page' : '첫 페이지'}
         >
           <ChevronsLeft className="w-4 h-4" />
         </button>
@@ -607,7 +607,7 @@ export default function ProductNewsBoard({
           onClick={() => goToPage(currentPage - 1)}
           disabled={currentPage === 1}
           className="hover:text-brand-green disabled:opacity-30 disabled:cursor-not-allowed p-1 transition-colors"
-          title="이전 페이지"
+          title={isEnglish ? 'Previous page' : '이전 페이지'}
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
@@ -637,7 +637,7 @@ export default function ProductNewsBoard({
           onClick={() => goToPage(currentPage + 1)}
           disabled={currentPage === totalPages}
           className="hover:text-brand-green disabled:opacity-30 disabled:cursor-not-allowed p-1 transition-colors"
-          title="다음 페이지"
+          title={isEnglish ? 'Next page' : '다음 페이지'}
         >
           <ChevronRight className="w-4 h-4" />
         </button>
@@ -647,7 +647,7 @@ export default function ProductNewsBoard({
           onClick={() => goToPage(totalPages)}
           disabled={currentPage === totalPages}
           className="hover:text-brand-green disabled:opacity-30 disabled:cursor-not-allowed p-1 transition-colors"
-          title="마지막 페이지"
+          title={isEnglish ? 'Last page' : '마지막 페이지'}
         >
           <ChevronsRight className="w-4 h-4" />
         </button>

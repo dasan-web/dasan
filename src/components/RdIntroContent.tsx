@@ -75,7 +75,7 @@ export default function RdIntroContent({ dbContent }: RdIntroContentProps) {
         </div>
 
         {/* 2-Column Central Research Institute Overview */}
-        <div className="flex flex-col lg:flex-row gap-6 lg:gap-10 mt-10 md:mt-12 pt-4 items-start w-full">
+        <div className="flex flex-col lg:flex-row gap-5 lg:gap-8 mt-10 md:mt-12 pt-4 items-start w-full">
           {/* Left Title Column - One single line (whitespace-nowrap) without fixed width limit to prevent overlap */}
           <div className="shrink-0">
             <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900 tracking-tight break-keep sm:whitespace-nowrap">
@@ -83,8 +83,8 @@ export default function RdIntroContent({ dbContent }: RdIntroContentProps) {
             </h2>
           </div>
 
-          {/* Right Description Column */}
-          <div className="flex-1 min-w-0 w-full space-y-4 text-sm sm:text-base md:text-[16.5px] text-slate-700 leading-relaxed font-normal break-keep">
+          {/* Right Description Column with Green Vertical Divider */}
+          <div className="flex-1 min-w-0 w-full border-l-[3px] border-brand-green pl-5 lg:pl-8 space-y-4 text-sm sm:text-base md:text-[16.5px] text-slate-700 leading-relaxed font-normal break-keep">
             {/* Central Research Institute Highlight Statements */}
             {Array.isArray(data.centerHighlights) && data.centerHighlights.some((line) => line.trim()) && (
               <div className="space-y-4">

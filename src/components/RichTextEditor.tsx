@@ -8,7 +8,7 @@ interface RichTextEditorProps {
   placeholder?: string;
 }
 
-export default function RichTextEditor({ value, onChange, placeholder = '본문 내용을 입력해주세요.' }: RichTextEditorProps) {
+export default function RichTextEditor({ value, onChange, placeholder = '본문 내용을 입력해 주세요.' }: RichTextEditorProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const quillRef = useRef<any>(null);
   const isUpdatingRef = useRef<boolean>(false);

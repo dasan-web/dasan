@@ -83,12 +83,12 @@ export default async function RdCatchAllPage({ params }: Params) {
   const renderContent = () => {
     switch (currentPath) {
       case '/rd/intro': {
-        let title = 'Suwon Central R&D Center - Mecca of Innovative New Drugs';
-        let desc = 'Dasan Pharmaceutical\'s Central R&D Center is leading the securing of new organic synthesis material technologies and the development of DDS complex formulations based on global top-tier research infrastructure such as high-resolution spectrometers and precision HPLC chromatography along with excellent researchers with master\'s and doctoral degrees.';
-        let part1Name = 'Synthesis Research Part';
-        let part1Desc = 'Design of new drug synthesis routes, process development of novel high-purity Active Pharmaceutical Ingredients (APIs) capable of avoiding patents';
-        let part2Name = 'Formulation Research Part';
-        let part2Desc = 'Drug release control (DDS), complex design, solubility improvement, and formulation differentiation research';
+        let title = 'Suwon Central R&D Center - Hub of Innovative New Drugs';
+        let desc = 'Dasan Pharmaceutical\'s Central R&D Center leads the development of novel organic synthesis material technologies and DDS combination formulations, backed by global top-tier research infrastructure such as high-resolution spectrometers and precision HPLC systems alongside expert researchers with master\'s and doctoral degrees.';
+        let part1Name = 'Synthesis Research Team';
+        let part1Desc = 'Design of new drug synthesis routes and process development of novel high-purity Active Pharmaceutical Ingredients (APIs) via non-infringing synthesis routes';
+        let part2Name = 'Formulation Research Team';
+        let part2Desc = 'Drug release control (DDS), combination drug design, solubility enhancement, and formulation differentiation research';
 
         if (dbContent) {
           const lines = dbContent.split('\n');
@@ -138,9 +138,9 @@ export default async function RdCatchAllPage({ params }: Params) {
       case '/rd/activities': {
         let desc = 'Dasan Pharmaceutical\'s core research achievements originate from its unique DDS (Drug Delivery System) design capabilities. We secure innovative formulation platforms that improve medication convenience and minimize side effects.';
         let tech1Name = 'DDS (Drug Delivery System) Platform Technology';
-        let tech1Desc = 'Secured technology to improve the number of medications from 3 times a day to once a day by possessing a sustained-release complex platform designed to release drugs slowly in the body.';
+        let tech1Desc = 'Reduces dosing frequency from three times daily to once daily through our sustained-release combination platform designed for gradual drug release in the body.';
         let tech2Name = 'Microencapsulation Technology';
-        let tech2Desc = 'Minimize gastrointestinal disorders by protecting drug molecules with microcapsules the thickness of a hair and induce efficient absorption at the target site.';
+        let tech2Desc = 'Minimizes gastrointestinal irritation by encapsulating drug molecules in hair-thin microcapsules and promotes efficient absorption at the target site.';
 
         if (dbContent) {
           const lines = dbContent.split('\n');
@@ -218,7 +218,7 @@ export default async function RdCatchAllPage({ params }: Params) {
                   <div key={major.name} className="space-y-2 mt-5 first:mt-0">
                     {grandRd.majors.length > 1 && (
                       <h4 className="text-[12px] font-bold tracking-wider text-gray-400 uppercase">
-                        {major.name}
+                        {major.enName || major.name}
                       </h4>
                     )}
                     <ul className="space-y-1.5">
@@ -227,7 +227,7 @@ export default async function RdCatchAllPage({ params }: Params) {
                         return (
                           <li key={sub.name}>
                             <Link
-                              href={sub.link}
+                              href={`/en${sub.link}`}
                               className={`group flex items-center py-2 text-[15px] transition-all duration-200 ${
                                 isActive
                                   ? 'text-brand-green font-black'
@@ -237,7 +237,7 @@ export default async function RdCatchAllPage({ params }: Params) {
                               <span className={`mr-2 h-1.5 rounded-full bg-brand-green transition-all duration-300 ${
                                 isActive ? 'w-1.5 opacity-100' : 'w-0 opacity-0 group-hover:w-1 group-hover:opacity-50'
                               }`} />
-                              {sub.name}
+                              {sub.enName || sub.name}
                             </Link>
                           </li>
                         );

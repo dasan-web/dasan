@@ -337,7 +337,7 @@ export default function PhilosophyGraphic() {
                   : 'text-[10px] sm:text-[13.5px] md:text-[16px] lg:text-[18.5px] xl:text-[21px]'
               }`}
             >
-              {isEnglish ? 'Aemin (Love for the People)' : '愛民 (애민) 정신'}
+              {isEnglish ? 'Aemin (Love for the People)' : '愛民(애민) 정신'}
             </h3>
 
             <div className="w-[1.5px] h-3.5 sm:h-4.5 md:h-5 lg:h-5.5 bg-slate-300 shrink-0 mx-1 sm:mx-1.5" />

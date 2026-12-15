@@ -6,7 +6,7 @@ import TalentApplyForm from '@/components/TalentApplyForm';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: '상시 지원서 작성 | 다산제약',
+  title: '상시 지원서 작성',
   description: '다산제약 상시 인재풀 입사지원서 작성 및 접수 페이지입니다.',
   keywords: '다산제약 채용, 상시 인재풀, 입사지원서, 제약 바이오 채용',
 };

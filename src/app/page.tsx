@@ -105,12 +105,12 @@ export default async function Home() {
 
             {/* Slogan */}
             <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-pretendard font-bold text-white tracking-tight leading-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] select-none">
-              Happy people make the healthy world.
+              Happy people make a healthy world.
             </h2>
 
             {/* Korean Paragraph Description */}
             <p className="text-sm sm:text-base md:text-lg lg:text-xl text-white/95 leading-relaxed max-w-5xl font-paperlogy font-[500] pt-2 md:pt-4 drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] break-keep select-none">
-              다산제약은 한국 최고의 실학자이자 과학자였던 정약용 선생의 愛民정신을 창업이념으로 삼아 <br className="hidden md:inline" />인류의 건강과 행복한 삶을 위해 필요한 제제기술 및 합성기술 연구와 우수한 의약품 생산을 위해 <br className="hidden md:inline" />끊임없이 노력하고 있습니다.
+              다산제약은 한국 최고의 실학자이자 과학자였던 정약용 선생의 愛民 정신을 창업 이념으로 삼아 <br className="hidden md:inline" />인류의 건강과 행복한 삶을 위해 필요한 제제 기술 및 합성 기술 연구와 우수한 의약품 생산을 위해 <br className="hidden md:inline" />끊임없이 노력하고 있습니다.
             </p>
 
             {/* Learn More Button */}

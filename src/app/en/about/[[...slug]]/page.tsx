@@ -98,7 +98,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
   }
 
   // Find active menu item details
-  let activeTitle = 'About us';
+  let activeTitle = 'About Us';
   let activeMajor = 'Company Overview';
   let activeMajorObj = null;
   
@@ -131,8 +131,8 @@ export default async function AboutCatchAllPage({ params }: Params) {
       case '/about/intro':
         // Parse competencies (그림1)
         let compList = [
-          { title: 'Proven Technology', desc: 'Holds over 30 core technology patents and selected for national R&D excellent projects' },
-          { title: 'Global Standard Production', desc: 'Established strict quality control system through c-GMP compliant smart factory' },
+          { title: 'Proven Technology', desc: 'Holds over 30 core technology patents and recognized for excellence in national R&D projects' },
+          { title: 'Global Standard Production', desc: 'Established a strict quality control system through a cGMP-compliant smart factory' },
           { title: 'Global Partnership', desc: 'Direct export of API and finished products to over 20 countries worldwide' }
         ];
         if (competenciesContent) {
@@ -148,7 +148,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
           missionTitle: 'Contributing to the health and happy life of mankind',
           missionDesc: 'We research, produce, and supply high-quality medicines with differentiated formulation technology to help mankind lead a healthier and more valuable life.',
           visionTitle: 'Global Healthcare Leader based on DDS Technology Innovation',
-          visionDesc: 'Leading the unique Drug Delivery System (DDS) platform technology, we accelerate finished product and API exports to become the most trusted partner in the global pharmaceutical bio market.'
+          visionDesc: 'Leading the unique Drug Delivery System (DDS) platform technology, we accelerate finished product and API exports to become the most trusted partner in the global biopharmaceutical market.'
         };
         if (visionContent) {
           const lines = visionContent.split('\n').filter(line => line.includes('|'));
@@ -170,7 +170,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
           { letter: 'A', name: 'Agility', subtitle: 'Change and Execution', desc: 'We keenly capture the rapidly changing global environment and turn opportunities into execution without hesitation.' },
           { letter: 'S', name: 'Synergy', subtitle: 'Coexistence and Collaboration', desc: 'We create greater value through communication that breaks down barriers between departments and coexistence with global partners.' },
           { letter: 'A', name: 'Aspire', subtitle: 'Challenge and Passion', desc: 'We always face limits with an unstoppable challenging spirit towards new technologies and global markets.' },
-          { letter: 'N', name: 'Novelty', subtitle: 'Novelty', desc: "Creativity and Innovation|We build Dasan Pharmaceutical's unique solutions with independent ideas beyond stereotypes." }
+          { letter: 'N', name: 'Novelty', subtitle: 'Creativity and Innovation', desc: "We build Dasan Pharmaceutical's unique solutions with independent ideas beyond stereotypes." }
         ];
         if (valuesContent) {
           const parsed = valuesContent.split('\n').map(line => {
@@ -263,7 +263,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
         ];
 
         let introTitle = 'Innovation for Human Health, Dasan Pharmaceutical';
-        let introBody = 'Since its establishment in 1996, Dasan Pharmaceutical has contributed to promoting national health and improving the quality of life by providing high-quality pharmaceuticals through continuous R&D and bold investments. As a pharmaceutical company specializing in IMD with differentiated formulation technology, we are expanding into the global market.\n\nCurrently, we have completed vertical integration from API synthesis to finished product manufacturing, focusing on specialized formulation technologies such as microencapsulation technology, and based on this, we are growing into a global CDMO company.\n\n1. Dasan Pharmaceutical, opening a healthy tomorrow for mankind with the spirit of Dasan\nWith the spirit of Dasan\nDasan Pharmaceutical makes ceaseless efforts in the research and production of excellent medicines necessary for the health and happy life of mankind, with the founding philosophy based on the \'Aemin (Love for the People)\' spirit of Dasan Jeong Yak-yong, the greatest Silhak scholar and scientist of the Joseon Dynasty.\n\n4 Major Management Philosophies\n• Righteous Management : We comply with transparent and correct standards and build the trust of the market and customers.\n• Challenge and Creativity : We pioneer new possibilities with continuous R&D innovation and differentiated formulation technology.\n• Communication and Cooperation : We pursue organic collaboration among members and coexistence with partners.\n• Social Contribution : We contribute to creating a healthy and happy society based on the value of respect for life.\n\n2. CEO Message\nWith trust and innovation, we open a healthier future\nWe sincerely welcome customers, shareholders, and partners who have visited the Dasan Pharmaceutical website.\nDasan Pharmaceutical, which took its first step in 1996, has grown alongside the Korean pharmaceutical industry based on the firm belief of \'differentiated pharmaceutical R&D\'. It is all thanks to your unwavering support that we have been able to build deep trust in the domestic and international markets based on our excellent manufacturing technology and strict quality control.\nWe are producing pharmaceuticals that meet global standards by introducing state-of-the-art manufacturing processes and building advanced infrastructure based on the \'Seeking Truth from Facts\' spirit of Dasan Jeong Yak-yong, and we are establishing a faster and more flexible management system to keep pace with the rapidly changing pharmaceutical bio environment.\nFurthermore, based on an organizational culture where all employees can creatively demonstrate their capabilities, we will share the value created in the field with customers and shareholders and contribute to making a healthy society.\nDasan Pharmaceutical promises not to settle for the present, but to constantly leap forward as a \'Global Healthcare Leader\' that gives hope to those suffering from diseases and contributes to the healthy and happy life of mankind.\nPlease continue to watch with a warm gaze the grand future and challenges that Dasan Pharmaceutical will unfold in this newly renovated space.\nThank you.';
+        let introBody = 'Since its establishment in 1996, Dasan Pharmaceutical has contributed to promoting national health and improving the quality of life by providing high-quality pharmaceuticals through continuous R&D and bold investments. As a pharmaceutical company specializing in IMD with differentiated formulation technology, we are expanding into the global market.\n\nCurrently, we have completed vertical integration from API synthesis to finished product manufacturing, focusing on specialized formulation technologies such as microencapsulation technology, and based on this, we are growing into a global CDMO company.\n\n1. Dasan Pharmaceutical, opening a healthy tomorrow for mankind with the spirit of Dasan\nWith the spirit of Dasan\nDasan Pharmaceutical makes ceaseless efforts in the research and production of excellent medicines necessary for the health and happy life of mankind, with the founding philosophy based on the \'Aemin (Love for the People)\' spirit of Dasan Jeong Yak-yong, the greatest Silhak scholar and scientist of the Joseon Dynasty.\n\n4 Major Management Philosophies\n• Righteous Management: We comply with transparent and correct standards and build the trust of the market and customers.\n• Challenge and Creativity: We pioneer new possibilities with continuous R&D innovation and differentiated formulation technology.\n• Communication and Cooperation: We pursue organic collaboration among members and coexistence with partners.\n• Social Contribution: We contribute to creating a healthy and happy society based on the value of respect for life.\n\n2. CEO Message\nWith trust and innovation, we open a healthier future\nWe sincerely welcome customers, shareholders, and partners who have visited the Dasan Pharmaceutical website.\nDasan Pharmaceutical, which took its first step in 1996, has grown alongside the Korean pharmaceutical industry based on the firm belief of \'differentiated pharmaceutical R&D\'. It is all thanks to your unwavering support that we have been able to build deep trust in the domestic and international markets based on our excellent manufacturing technology and strict quality control.\nWe are producing pharmaceuticals that meet global standards by introducing state-of-the-art manufacturing processes and building advanced infrastructure based on the \'Seeking Truth from Facts\' spirit of Dasan Jeong Yak-yong, and we are establishing a faster and more flexible management system to keep pace with the rapidly changing biopharmaceutical environment.\nFurthermore, based on an organizational culture where all employees can creatively demonstrate their capabilities, we will share the value created in the field with customers and shareholders and contribute to making a healthy society.\nDasan Pharmaceutical promises not to settle for the present, but to constantly leap forward as a \'Global Healthcare Leader\' that gives hope to those suffering from diseases and contributes to the healthy and happy life of mankind.\nPlease continue to watch with a warm gaze the grand future and challenges that Dasan Pharmaceutical will unfold in this newly renovated space.\nThank you.';
 
         if (dbContent) {
           const parts = dbContent.split('|');
@@ -284,7 +284,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
           .replace(/With trust and innovation, we open a healthier future/gi, '')
           .replace(/We sincerely welcome customers, shareholders, and partners who have visited the Dasan Pharmaceutical website\./gi, '')
           .replace(/Dasan Pharmaceutical, which took its first step in 1996, has grown alongside the Korean pharmaceutical industry based on the firm belief of 'differentiated pharmaceutical R&D'\. It is all thanks to your unwavering support that we have been able to build deep trust in the domestic and international markets based on our excellent manufacturing technology and strict quality control\./gi, '')
-          .replace(/We are producing pharmaceuticals that meet global standards by introducing state-of-the-art manufacturing processes and building advanced infrastructure based on the 'Seeking Truth from Facts' spirit of Dasan Jeong Yak-yong, and we are establishing a faster and more flexible management system to keep pace with the rapidly changing pharmaceutical bio environment\./gi, '')
+          .replace(/We are producing pharmaceuticals that meet global standards by introducing state-of-the-art manufacturing processes and building advanced infrastructure based on the 'Seeking Truth from Facts' spirit of Dasan Jeong Yak-yong, and we are establishing a faster and more flexible management system to keep pace with the rapidly changing (?:biopharmaceutical|pharmaceutical bio) environment\./gi, '')
           .replace(/Furthermore, based on an organizational culture where all employees can creatively demonstrate their capabilities, we will share the value created in the field with customers and shareholders and contribute to making a healthy society\./gi, '')
           .replace(/Dasan Pharmaceutical promises not to settle for the present, but to constantly leap forward as a 'Global Healthcare Leader' that gives hope to those suffering from diseases and contributes to the healthy and happy life of mankind\./gi, '')
           .replace(/Please continue to watch with a warm gaze the grand future and challenges that Dasan Pharmaceutical will unfold in this newly renovated space\./gi, '')
@@ -456,7 +456,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                   <div className="relative aspect-[3/4.2] w-full rounded-2xl overflow-hidden shadow-md bg-slate-900 group">
                     <img 
                       src="/images/ceo_greeting.webp" 
-                      alt="CEO Ryu Hyoung-sun" 
+                      alt="CEO Hyoung-seon Ryu" 
                       className="w-full h-full object-cover object-top"
                     />
                   </div>
@@ -501,7 +501,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                   <div className="flex items-end gap-3">
                     <span className="text-gray-500 font-medium text-sm pb-1.5">CEO</span>
                     <span className="text-gray-900 font-bold text-3xl md:text-4xl tracking-[0.15em] font-serif">
-                      Ryu Hyoung-sun
+                      Hyoung-seon Ryu
                     </span>
                   </div>
                 </div>
@@ -529,7 +529,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
             },
             { 
               title: 'API & Intermediate R&D', 
-              desc: 'Development and patent securing of key APIs and intermediates,<br />DMF registration and management for new synthetic and imported materials',
+              desc: 'Development and patenting of key APIs and intermediates,<br />DMF registration and management for new synthetic and imported materials',
               image: '/images/business_hero3.jpg',
               link: '/en/business/api/raw'
             },
@@ -602,7 +602,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                 <div className="max-w-2xl lg:max-w-3xl xl:max-w-4xl text-left animate-fade-in-up">
                   <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[38px] xl:text-[42px] font-pretendard font-extrabold text-gray-900 leading-snug tracking-tight break-keep drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)] space-y-2 sm:space-y-3 md:space-y-4">
                     <span className="block">Dasan Pharmaceutical</span>
-                    <span className="block">Has secured high value-added business growth</span>
+                    <span className="block">has secured high value-added business growth</span>
                     <span className="block">
                       by establishing a <span className="text-[#2f7847] font-black">Key Value Chain</span> infrastructure
                     </span>
@@ -699,7 +699,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
               { year: '2018', details: ['• Central R&D Center Integrated & Opened'] },
               { year: '2017', details: ['• Company Name Changed to Dasan Pharmaceutical Co., Ltd.'] },
               { year: '2016', details: ['• Central R&D Center Relocated'] },
-              { year: '2013', details: ['• Finished Product Logistics Center Completed', '• SME Administrator Award', '• Synthetic R&D Center Relocated'] }
+              { year: '2013', details: ['• Finished Product Logistics Center Completed', '• SME Administrator Award', '• Synthesis R&D Center Relocated'] }
             ]
           },
           {
@@ -817,7 +817,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
         // Data variables for CI page (Prepared data variables - configured to enter data in order)
         let ciTitle = 'CI Introduction';
         let ciSubtitle = 'Corporate Identity';
-        let ciIntro = 'The hexagonal symbol represents stability and trust along with molecular structure, while the diagonal wordmark expresses innovation and technological progress. The internal flowing graphic (gradation-leaf) means the connection between life and technology, and the green color contains the values of life, eco-friendliness, and trust.';
+        let ciIntro = 'The hexagonal symbol represents stability and trust along with molecular structure, while the diagonal wordmark expresses innovation and technological progress. The internal flowing graphic (gradient-leaf) symbolizes the connection between life and technology, and the green color embodies the values of life, eco-friendliness, and trust.';
         
         let primaryLogoTitle = 'Primary Logo';
         let primaryLogoDesc = 'This is the main logo representing the brand identity of Dasan Pharmaceutical, used with top priority for various internal and external communications.\nThe main logo has its proportions adjusted according to its shape, so the shape, thickness, and proportion of letters and figures cannot be arbitrarily changed.';
@@ -838,9 +838,9 @@ export default async function AboutCatchAllPage({ params }: Params) {
         let primaryColorDesc = 'Color is a core element conveying brand identity, and we recommend using specified color values for consistent image building.';
         
         let colors = [
-          { name: 'Dasan Green', desc: 'As Dasan Pharmaceutical\'s core color based on precision and trust, it is a signature color that symbolizes eco-friendly values and brand identity through a stable green tone.', cmyk: '90,30,90,0', rgb: '0, 137, 83', pantone: '3425 C', hex: '#008953' },
-          { name: 'Dasan Light Green', desc: 'A color containing vitality and expandability, it is an auxiliary color that adds flexible flow and bright energy to the brand.', cmyk: '50,0,100,0', rgb: '141, 198, 63', pantone: '376 C', hex: '#8dc63f' },
-          { name: 'Dasan Gray', desc: 'A color that maintains overall balance and order, it is an auxiliary color that increases the clarity of information delivery and organizes visual elements.', cmyk: '0,0,0,70', rgb: '109, 110, 113', pantone: 'Cool Gray 10 C', hex: '#6d6e71' }
+          { name: 'Dasan Green', desc: 'As Dasan Pharmaceutical\'s core color based on precision and trust, it is a signature color that symbolizes eco-friendly values and brand identity through a stable green tone.', cmyk: '90, 30, 90, 0', rgb: '0, 137, 83', pantone: '3425 C', hex: '#008953' },
+          { name: 'Dasan Light Green', desc: 'A color containing vitality and expandability, it is an auxiliary color that adds flexible flow and bright energy to the brand.', cmyk: '50, 0, 100, 0', rgb: '141, 198, 63', pantone: '376 C', hex: '#8dc63f' },
+          { name: 'Dasan Gray', desc: 'A color that maintains overall balance and order, it is an auxiliary color that increases the clarity of information delivery and organizes visual elements.', cmyk: '0, 0, 0, 70', rgb: '109, 110, 113', pantone: 'Cool Gray 10 C', hex: '#6d6e71' }
         ];
 
         let logoColorUsageTitle = 'Logo Color Usage Guideline';
@@ -848,10 +848,10 @@ export default async function AboutCatchAllPage({ params }: Params) {
         let logoColorFooter = 'Readability is prioritized according to background brightness. The original color is used by default, replaced with White or Soft Black logo if necessary.\nColor changes are applied after prior approval.';
 
         let clearSpaceTitle = 'Clear Space';
-        let clearSpaceDesc = 'To ensure the best visual effect, readability and identification of the logo,\nMin margins must be maintained when applied alone.';
+        let clearSpaceDesc = 'To ensure the best visual effect, readability, and identification of the logo,\nminimum margins must be maintained when applied alone.';
         let clearSpaceTipTitle = 'External User Tip';
         let clearSpaceTip1 = '1. Measure the height of the symbol (hexagon).';
-        let clearSpaceTip2 = '2. Draw a virtual horizontal line at its half position.';
+        let clearSpaceTip2 = '2. Draw a virtual horizontal line at half its height.';
         let clearSpaceTip3 = '3. The distance from that line to the top of DASAN = X';
 
         let incorrectUsageTitle = 'Incorrect Logo Usage';
@@ -865,7 +865,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
         let incorrectColors = [
           'When applying colors other than the designated colors',
           'When applying colors or effects\nto the border of the logo',
-          'When applying gradation to the logo',
+          'When applying a gradient to the logo',
           ''
         ];
         let incorrectBgs = [
@@ -958,7 +958,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                            </div>
                            <div className="flex items-center space-x-3 text-[13px] bg-white px-4 py-2.5 rounded-2xl">
                               <span className="font-bold text-white bg-[#50A5D6] px-3 py-1 rounded-full shadow-sm text-[11px] tracking-wider">Digital</span>
-                              <span className="text-gray-700 font-medium tracking-tight">{primaryLogoDigital.replace('Digital: ', '')}</span>
+                              <span className="text-gray-700 font-medium tracking-tight">{primaryLogoDigital.replace('For Digital: ', '')}</span>
                            </div>
                         </div>
                         
@@ -979,18 +979,18 @@ export default async function AboutCatchAllPage({ params }: Params) {
             <div className="pt-16 border-t border-gray-100">
               <h3 className="text-3xl font-bold text-[#2A5C43] mb-6">Clear Space</h3>
               <p className="text-gray-600 leading-relaxed break-keep mb-4 text-[15px]">
-                To ensure the best visual effect, readability and identification of the logo, Min margins must be maintained when applied alone. The space around the displayed symbol represents the Min margin, and no other elements should appear in this space.<br/>
-                <strong>(서브 로고형도 동일하게 적용합니다.)</strong>
+                To ensure the best visual effect, readability, and identification of the logo, minimum margins must be maintained when applied alone. The space around the displayed symbol represents the minimum margin, and no other elements should appear in this space.<br/>
+                <strong>(The same rule applies to the secondary logo.)</strong>
               </p>
               <p className="text-gray-600 leading-relaxed break-keep mb-8 text-[15px]">
-                The standard unit (X) of the Min space regulation was derived from the distance between the imaginary line set based on half the height of the symbol (hexagon) and the top of the wordmark (DASAN). This is a value reflecting the structural proportional relationship between the symbol and the wordmark, and is a standard for maintaining the unity and visual balance of the logo.
+                The standard unit (X) of the minimum space regulation was derived from the distance between the imaginary line set at half the height of the symbol (hexagon) and the top of the wordmark (DASAN). This value reflects the structural proportional relationship between the symbol and the wordmark, serving as a standard for maintaining the unity and visual balance of the logo.
               </p>
               
               <div className="bg-[#2A5C43] text-white inline-block px-4 py-1.5 rounded-full text-sm font-bold mb-4">External User Tip</div>
               <ol className="list-decimal list-inside text-gray-700 space-y-2 text-[15px] font-medium mb-4">
                 <li>Measure the height of the symbol (hexagon).</li>
-                <li>Draw a virtual horizontal line at its half position.</li>
-                <li>그 선부터 DASAN 상단까지 거리 = X</li>
+                <li>Draw a virtual horizontal line at half its height.</li>
+                <li>The distance from that line to the top of DASAN = X</li>
               </ol>
             </div>
 
@@ -1047,7 +1047,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
 
       case '/about/facilities':
         // Default static texts
-        let facIntro = 'It is the core base of Dasan Pharmaceutical organically connected from R&D to production and entering the global market.';
+        let facIntro = 'These are the core hubs of Dasan Pharmaceutical, organically connecting R&D, production, and global market expansion.';
 
         // Use Rich Text Editor content if available, otherwise use beautifully designed static layout
         if (dbContent && (dbContent.includes('<p') || dbContent.includes('<h'))) {
@@ -1114,7 +1114,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
             >
               <Image 
                 src={customHero} 
-                alt="다산제약 찾아오시는 길 비주얼" 
+                alt="Dasan Pharmaceutical Location Visual" 
                 fill
                 priority
                 unoptimized={true}
@@ -1187,8 +1187,8 @@ export default async function AboutCatchAllPage({ params }: Params) {
                     </p>
                     <div className="p-4 bg-emerald-50/50 rounded-lg text-xs sm:text-sm space-y-2">
                       <p><strong>E (Environment)</strong>: Operating eco-friendly high-efficiency purification systems and establishing energy reduction goals</p>
-                      <p><strong>S (Social)</strong>: Strict compliance with ISO45001 (Health & Safety Management) system and regular check-ups for employee safety</p>
-                      <p><strong>G (Governance)</strong>: Practicing anti-corruption guidelines and making autonomous fair trade compliance programs (CP) training mandatory for employees</p>
+                      <p><strong>S (Social)</strong>: Strict compliance with ISO 45001 (Health &amp; Safety Management) system and regular check-ups for employee safety</p>
+                      <p><strong>G (Governance)</strong>: Practicing anti-corruption guidelines and making Fair Trade Compliance Program (CP) training mandatory for employees</p>
                     </div>
                   </>
                 )}
@@ -1235,7 +1235,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                       <h4 className="text-lg font-bold">Health & Safety Management Policy</h4>
                     </div>
                     <p className="text-gray-600 text-sm sm:text-base leading-relaxed">
-                      Dasan Pharmaceutical places the health and safety of all workers as the highest priority, strictly complies with ISO45001 standards, and realizes transparent, safe, and healthy corporate management.
+                      Dasan Pharmaceutical places the health and safety of all workers as the highest priority, strictly complies with ISO 45001 standards, and realizes transparent, safe, and healthy corporate management.
                     </p>
                     <div className="p-4 bg-emerald-50/50 rounded-lg text-xs sm:text-sm space-y-2">
                       <p><strong>Safety Priority</strong>: Prioritizing occupational health and safety across all company activities</p>
@@ -1419,11 +1419,11 @@ export default async function AboutCatchAllPage({ params }: Params) {
       case '/about/ir/financial': {
         // Parse dynamic content from dbContent
         let title = 'Shareholder-centered management and fair corporate valuation';
-        let desc = 'Dasan Pharmaceutical\'s business performance and investment disclosure data are clearly and faithfully disclosed in accordance with relevant laws and regulations. We provide real-time key financial indicators to help shareholders and investors understand.';
+        let desc = 'Dasan Pharmaceutical\'s business performance and investment disclosure data are clearly and faithfully disclosed in accordance with relevant laws and regulations. We provide real-time key financial indicators to support informed decision-making by shareholders and investors.';
         let dartUrl = 'https://dart.fss.or.kr/html/search/SearchCompanyIR3_M.html?textCrpNM=%EB%8B%A4%EC%82%B0%EC%A0%9C%EC%95%BD';
         
         let financialHeaders = ['2023 (Separate)', '2024 (Separate)', '2025 (Consolidated)'];
-        let salesRow = ['Sales', '79,275', '92,734', '110,191'];
+        let salesRow = ['Sales', '79,275', '92,734', '110,192'];
         let profitRow = ['Operating Profit', '2,389', '6,068', '338'];
         let rdRow = ['R&D Investment', '9,500', '12,000', '13,500'];
 
@@ -1618,8 +1618,8 @@ export default async function AboutCatchAllPage({ params }: Params) {
             {
               id: 11,
               category: 'ir',
-              title: '2026년 제1분기 재무 성과 요약 및 IR 공시 안내',
-              content: '1분기 매출 증가율 및 연구개발 R&D 투자 비율 등 핵심 재무 실적이 공시 정보에 공식적으로 반영되었습니다.',
+              title: 'Q1 2026 Financial Performance Summary & IR Disclosure Notice',
+              content: 'Key financial indicators, including Q1 revenue growth rate and R&D investment ratio, have been officially updated in our disclosure records.',
               views: 56,
               created_at: new Date().toISOString(),
             },
@@ -1640,7 +1640,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
               <p className="text-gray-500 text-sm">This is news on Dasan Pharmaceutical's corporate performance and major IR disclosures.</p>
             </div>
             
-            <PressList initialNews={irNewsList} />
+            <PressList initialNews={irNewsList} isEnglish={true} />
           </div>
         );
       }
@@ -1669,7 +1669,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                   <div key={major.name} className="space-y-2 mt-5 first:mt-0">
                     {grandAbout.majors.length > 1 && (
                       <h4 className="text-[12px] font-bold tracking-wider text-gray-400 uppercase">
-                        {major.name}
+                        {major.enName || major.name}
                       </h4>
                     )}
                     <ul className="space-y-1.5">
@@ -1678,7 +1678,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                         return (
                           <li key={sub.name}>
                             <Link
-                              href={sub.link}
+                              href={`/en${sub.link}`}
                               className={`group flex items-center py-2 text-[15px] transition-all duration-200 ${
                                 isActive
                                   ? 'text-brand-green font-black'
@@ -1688,7 +1688,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                               <span className={`mr-2 h-1.5 rounded-full bg-brand-green transition-all duration-300 ${
                                 isActive ? 'w-1.5 opacity-100' : 'w-0 opacity-0 group-hover:w-1 group-hover:opacity-50'
                               }`} />
-                              {sub.name}
+                              {sub.enName || sub.name}
                             </Link>
                           </li>
                         );

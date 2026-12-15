@@ -26,7 +26,7 @@ export default function Footer() {
                 {isEnglish ? "Address" : "주소"}
               </span>
               <span className="font-medium text-slate-200 break-keep">
-                {isEnglish ? "Rm 1302, Woori Venture Town II, 70 Seonyu-ro, Yeongdeungpo-gu, Seoul, Dasan Pharmaceutical Co., Ltd." : "서울특별시 영등포구 선유로 70 우리벤처타운II 1302호 (주)다산제약"}
+                {isEnglish ? "Rm 1302, Woori Venture Town II, 70 Seonyu-ro, Yeongdeungpo-gu, Seoul, Dasan Pharmaceutical Co., Ltd." : "서울특별시 영등포구 선유로 70 우리벤처타운 II 1302호 (주)다산제약"}
               </span>
             </div>
 
@@ -48,7 +48,7 @@ export default function Footer() {
 
           {/* Copyright Notice */}
           <p className="text-[11.5px] text-slate-400 font-normal tracking-wide">
-            © 2026 <span className="text-slate-300 font-semibold">DASAN Pharmaceutical Co., Ltd.</span> All rights reserved.
+            © 2026 <span className="text-slate-300 font-semibold">Dasan Pharmaceutical Co., Ltd.</span> All rights reserved.
           </p>
         </div>
       </div>

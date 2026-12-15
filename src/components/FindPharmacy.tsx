@@ -12,7 +12,9 @@ interface Product {
 interface Pharmacy {
   id: number;
   name: string;
+  enName: string;
   address: string;
+  enAddress: string;
   phone: string;
   products: number[]; // Product IDs they carry
   sido: string;
@@ -27,13 +29,42 @@ const REGIONS: Record<string, string[]> = {
   // Add more as needed
 };
 
+const REGION_EN_LABELS: Record<string, string> = {
+  '서울': 'Seoul',
+  '경기': 'Gyeonggi-do',
+  '인천': 'Incheon',
+  '충남': 'Chungcheongnam-do',
+  '강남구': 'Gangnam-gu',
+  '서초구': 'Seocho-gu',
+  '송파구': 'Songpa-gu',
+  '영등포구': 'Yeongdeungpo-gu',
+  '마포구': 'Mapo-gu',
+  '종로구': 'Jongno-gu',
+  '수원시': 'Suwon-si',
+  '성남시': 'Seongnam-si',
+  '용인시': 'Yongin-si',
+  '고양시': 'Goyang-si',
+  '부천시': 'Bucheon-si',
+  '안양시': 'Anyang-si',
+  '연수구': 'Yeonsu-gu',
+  '남동구': 'Namdong-gu',
+  '부평구': 'Bupyeong-gu',
+  '서구': 'Seo-gu',
+  '중구': 'Jung-gu',
+  '천안시': 'Cheonan-si',
+  '아산시': 'Asan-si',
+  '공주시': 'Gongju-si',
+  '보령시': 'Boryeong-si',
+  '서산시': 'Seosan-si',
+};
+
 // Mock Data for pharmacies
 const MOCK_PHARMACIES: Pharmacy[] = [
-  { id: 1, name: '강남제일약국', address: '서울특별시 강남구 테헤란로 152', phone: '02-123-4567', products: [1, 2, 3], sido: '서울', sigungu: '강남구' },
-  { id: 2, name: '우리들약국', address: '서울특별시 강남구 역삼로 100', phone: '02-987-6543', products: [2, 4], sido: '서울', sigungu: '강남구' },
-  { id: 3, name: '영등포다산약국', address: '서울특별시 영등포구 선유로 70', phone: '02-555-7777', products: [1, 3, 5], sido: '서울', sigungu: '영등포구' },
-  { id: 4, name: '수원건강약국', address: '경기도 수원시 영통구 매영로 345', phone: '031-111-2222', products: [1, 2, 3, 4, 5], sido: '경기', sigungu: '수원시' },
-  { id: 5, name: '아산행복약국', address: '충청남도 아산시 도고면 덕암산로 342', phone: '041-333-4444', products: [2, 5], sido: '충남', sigungu: '아산시' },
+  { id: 1, name: '강남제일약국', enName: 'Gangnam Jeil Pharmacy', address: '서울특별시 강남구 테헤란로 152', enAddress: '152 Teheran-ro, Gangnam-gu, Seoul', phone: '02-123-4567', products: [1, 2, 3], sido: '서울', sigungu: '강남구' },
+  { id: 2, name: '우리들약국', enName: 'Wooridul Pharmacy', address: '서울특별시 강남구 역삼로 100', enAddress: '100 Yeoksam-ro, Gangnam-gu, Seoul', phone: '02-987-6543', products: [2, 4], sido: '서울', sigungu: '강남구' },
+  { id: 3, name: '영등포다산약국', enName: 'Yeongdeungpo Dasan Pharmacy', address: '서울특별시 영등포구 선유로 70', enAddress: '70 Seonyu-ro, Yeongdeungpo-gu, Seoul', phone: '02-555-7777', products: [1, 3, 5], sido: '서울', sigungu: '영등포구' },
+  { id: 4, name: '수원건강약국', enName: 'Suwon Geongang Pharmacy', address: '경기도 수원시 영통구 매영로 345', enAddress: '345 Maeyeong-ro, Yeongtong-gu, Suwon-si, Gyeonggi-do', phone: '031-111-2222', products: [1, 2, 3, 4, 5], sido: '경기', sigungu: '수원시' },
+  { id: 5, name: '아산행복약국', enName: 'Asan Haengbok Pharmacy', address: '충청남도 아산시 도고면 덕암산로 342', enAddress: '342 Deogamsan-ro, Dogo-myeon, Asan-si, Chungcheongnam-do', phone: '041-333-4444', products: [2, 5], sido: '충남', sigungu: '아산시' },
 ];
 
 export default function FindPharmacy() {
@@ -80,12 +111,12 @@ export default function FindPharmacy() {
     let filtered = MOCK_PHARMACIES;
 
     if (searchMode === 'product') {
-      if (!selectedProductId) return alert(isEnglish ? 'Please select a product first.' : '제품을 먼저 선택해주세요.');
+      if (!selectedProductId) return alert(isEnglish ? 'Please select a product first.' : '제품을 먼저 선택해 주세요.');
       filtered = filtered.filter(p => p.products.includes(Number(selectedProductId)));
       if (selectedSido) filtered = filtered.filter(p => p.sido === selectedSido);
       if (selectedSigungu) filtered = filtered.filter(p => p.sigungu === selectedSigungu);
     } else {
-      if (!selectedSido) return alert(isEnglish ? 'Please select a region first.' : '지역을 먼저 선택해주세요.');
+      if (!selectedSido) return alert(isEnglish ? 'Please select a region first.' : '지역을 먼저 선택해 주세요.');
       filtered = filtered.filter(p => p.sido === selectedSido);
       if (selectedSigungu) filtered = filtered.filter(p => p.sigungu === selectedSigungu);
       if (selectedProductId) filtered = filtered.filter(p => p.products.includes(Number(selectedProductId)));
@@ -171,7 +202,7 @@ export default function FindPharmacy() {
                 >
                   <option value="">{isEnglish ? 'City/Prov' : '시/도'}</option>
                   {Object.keys(REGIONS).map(sido => (
-                    <option key={sido} value={sido}>{sido}</option>
+                    <option key={sido} value={sido}>{isEnglish ? (REGION_EN_LABELS[sido] || sido) : sido}</option>
                   ))}
                 </select>
                 <select 
@@ -182,7 +213,7 @@ export default function FindPharmacy() {
                 >
                   <option value="">{isEnglish ? 'District' : '시/군/구'}</option>
                   {selectedSido && REGIONS[selectedSido]?.map(sigungu => (
-                    <option key={sigungu} value={sigungu}>{sigungu}</option>
+                    <option key={sigungu} value={sigungu}>{isEnglish ? (REGION_EN_LABELS[sigungu] || sigungu) : sigungu}</option>
                   ))}
                 </select>
               </div>
@@ -203,7 +234,7 @@ export default function FindPharmacy() {
                 >
                   <option value="">{isEnglish ? 'City/Prov' : '시/도'}</option>
                   {Object.keys(REGIONS).map(sido => (
-                    <option key={sido} value={sido}>{sido}</option>
+                    <option key={sido} value={sido}>{isEnglish ? (REGION_EN_LABELS[sido] || sido) : sido}</option>
                   ))}
                 </select>
                 <select 
@@ -214,7 +245,7 @@ export default function FindPharmacy() {
                 >
                   <option value="">{isEnglish ? 'District' : '시/군/구'}</option>
                   {selectedSido && REGIONS[selectedSido]?.map(sigungu => (
-                    <option key={sigungu} value={sigungu}>{sigungu}</option>
+                    <option key={sigungu} value={sigungu}>{isEnglish ? (REGION_EN_LABELS[sigungu] || sigungu) : sigungu}</option>
                   ))}
                 </select>
               </div>
@@ -277,11 +308,11 @@ export default function FindPharmacy() {
                         >
                           <h4 className="font-bold text-gray-900 text-[15px] mb-2 flex items-center gap-2">
                             <Building2 size={16} className={selectedPharmacy?.id === pharmacy.id ? 'text-brand-green' : 'text-gray-400'} />
-                            {pharmacy.name}
+                            {isEnglish ? pharmacy.enName : pharmacy.name}
                           </h4>
                           <p className="text-xs text-gray-500 mb-1 flex items-start gap-1">
                             <MapPin size={14} className="mt-0.5 flex-shrink-0 text-gray-400" />
-                            <span className="break-keep leading-tight">{pharmacy.address}</span>
+                            <span className="break-keep leading-tight">{isEnglish ? pharmacy.enAddress : pharmacy.address}</span>
                           </p>
                           <p className="text-xs text-gray-500 font-medium ml-4.5">{pharmacy.phone}</p>
                         </button>

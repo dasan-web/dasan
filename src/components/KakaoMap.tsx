@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Script from 'next/script';
+import { usePathname } from 'next/navigation';
 import { MapPin, Navigation, ExternalLink, Settings } from 'lucide-react';
 
 interface KakaoMapProps {
@@ -25,6 +26,8 @@ export default function KakaoMap({
   address = '서울특별시 영등포구 선유로 70 우리벤처타운 II 1302호',
   useGoogleMap = false,
 }: KakaoMapProps) {
+  const pathname = usePathname();
+  const isEnglish = pathname?.startsWith('/en');
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const resizeHandlerRef = useRef<(() => void) | null>(null);
   const [mapLoaded, setMapLoaded] = useState(false);
@@ -69,7 +72,7 @@ export default function KakaoMap({
           <div style="font-weight: bold; color: #1e3a8a; margin-bottom: 4px;">${safePlaceName}</div>
           <div style="color: #6b7280; font-size: 11px; line-height: 1.4; margin-bottom: 6px;">${safeAddress}</div>
           <a href="https://map.kakao.com/link/to/${encodeURIComponent(placeName)},${latitude},${longitude}" target="_blank" rel="noopener noreferrer" style="color: #0ea5e9; text-decoration: none; font-weight: bold; display: inline-flex; align-items: center; gap: 2px;">
-            길찾기 바로가기 ↗
+            ${isEnglish ? 'Get Directions ↗' : '길찾기 바로가기 ↗'}
           </a>
         </div>
       `;
@@ -100,7 +103,7 @@ export default function KakaoMap({
         resizeHandlerRef.current = null;
       }
     };
-  }, [scriptLoaded, apiKey, latitude, longitude, placeName, address]);
+  }, [scriptLoaded, apiKey, latitude, longitude, placeName, address, isEnglish]);
 
   // Check if location is overseas
   const isOverseas = /중국|中国|China|Liaoning|Shenyang|Anhui|안휘|안후이|Tianchang|톈창|Room\s*\d+/i.test(address) || (latitude > 40 && longitude > 120) || (latitude < 33.5 && longitude < 125);
@@ -126,7 +129,7 @@ export default function KakaoMap({
       <div className="w-full h-full min-h-[320px] rounded-xl overflow-hidden border border-slate-200 shadow-sm relative bg-slate-100 flex flex-col animate-fade-in">
         <iframe
           src={googleMapEmbedUrl}
-          title={`${placeName} 위치 지도`}
+          title={isEnglish ? `${placeName} Location Map` : `${placeName} 위치 지도`}
           width="100%"
           height="100%"
           style={{ border: 0 }}
@@ -183,7 +186,7 @@ export default function KakaoMap({
                   {address}
                 </p>
                 <span className="text-[10px] text-slate-400 mt-1 block">
-                  리뷰 없음
+                  {isEnglish ? 'No reviews' : '리뷰 없음'}
                 </span>
               </div>
               <a
@@ -202,7 +205,7 @@ export default function KakaoMap({
         {/* Info Banner at the top-right */}
         <div className="absolute top-3 right-3 z-10 bg-white/95 backdrop-blur-xs px-3 py-1.5 rounded-lg border border-slate-200/50 shadow-sm text-[10px] text-slate-500 flex items-center gap-1.5 max-w-max">
           <Settings size={12} className="text-slate-400 animate-spin" style={{ animationDuration: '6s' }} />
-          <span>지도를 보시려면 아래 버튼을 눌러 실시간 지도로 바로 연결할 수 있습니다.</span>
+          <span>{isEnglish ? 'Click the button below to open the live map directly.' : '지도를 보시려면 아래 버튼을 눌러 실시간 지도로 바로 연결해 주세요.'}</span>
         </div>
 
         {/* Actions Overlay at the bottom */}
@@ -214,7 +217,7 @@ export default function KakaoMap({
             className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-[11px] sm:text-xs font-bold rounded-xl shadow-lg transition-all hover:shadow-xl duration-200 border border-blue-500 cursor-pointer"
           >
             <ExternalLink size={14} />
-            구글맵 크게보기
+            {isEnglish ? 'View on Google Maps' : '구글맵 크게 보기'}
           </a>
           <a
             href={googleRouteUrl}
@@ -223,7 +226,7 @@ export default function KakaoMap({
             className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-700 text-[11px] sm:text-xs font-bold rounded-xl shadow-lg transition-all hover:shadow-xl duration-200 border border-slate-200 cursor-pointer"
           >
             <Navigation size={14} />
-            빠른 길찾기
+            {isEnglish ? 'Directions' : '빠른 길찾기'}
           </a>
         </div>
       </div>
@@ -235,7 +238,7 @@ export default function KakaoMap({
   const routeLink = `https://map.kakao.com/link/to/${placeName},${latitude},${longitude}`;
 
   if (!apiKey) {
-    const isSeoul = placeName.includes('서울');
+    const isSeoul = placeName.includes('서울') || placeName.includes('Seoul');
 
     return (
       <div className="w-full h-full min-h-[320px] rounded-xl flex items-center justify-center border border-slate-200 relative overflow-hidden bg-slate-50 shadow-inner">
@@ -261,7 +264,7 @@ export default function KakaoMap({
         {/* Info Banner at the top-right */}
         <div className="absolute top-3 right-3 z-10 bg-white/95 backdrop-blur-xs px-3 py-1.5 rounded-lg border border-slate-200/50 shadow-sm text-[10px] text-slate-500 flex items-center gap-1.5 max-w-max">
           <Settings size={12} className="text-slate-400 animate-spin" style={{ animationDuration: '6s' }} />
-          <span>지도를 보시려면 아래 버튼을 눌러 실시간 지도로 바로 연결할 수 있습니다.</span>
+          <span>{isEnglish ? 'Click the button below to open the live map directly.' : '지도를 보시려면 아래 버튼을 눌러 실시간 지도로 바로 연결해 주세요.'}</span>
         </div>
 
         {/* Actions Overlay at the bottom */}
@@ -273,7 +276,7 @@ export default function KakaoMap({
             className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-yellow-400 hover:bg-yellow-500 text-slate-900 text-[11px] sm:text-xs font-bold rounded-xl shadow-lg transition-all hover:shadow-xl duration-200 border border-yellow-300 cursor-pointer"
           >
             <ExternalLink size={14} />
-            카카오맵 크게보기
+            {isEnglish ? 'View on KakaoMap' : '카카오맵 크게 보기'}
           </a>
           <a
             href={routeLink}
@@ -282,7 +285,7 @@ export default function KakaoMap({
             className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-700 text-[11px] sm:text-xs font-bold rounded-xl shadow-lg transition-all hover:shadow-xl duration-200 border border-slate-200 cursor-pointer"
           >
             <Navigation size={14} />
-            빠른 길찾기
+            {isEnglish ? 'Directions' : '빠른 길찾기'}
           </a>
         </div>
       </div>
@@ -305,7 +308,7 @@ export default function KakaoMap({
       {!mapLoaded && (
         <div className="absolute inset-0 bg-slate-50 flex items-center justify-center flex-col gap-3">
           <div className="w-8 h-8 border-4 border-brand-teal border-t-transparent rounded-full animate-spin" />
-          <p className="text-xs text-slate-400 font-medium">카카오 지도를 불러오는 중...</p>
+          <p className="text-xs text-slate-400 font-medium">{isEnglish ? 'Loading Kakao Map...' : '카카오 지도를 불러오는 중...'}</p>
         </div>
       )}
     </div>

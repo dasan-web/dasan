@@ -33,7 +33,7 @@ export default function ScrollNav({ hideProducts = false }: { hideProducts?: boo
       },
       { 
         id: 'product-news', 
-        label: isEnglish ? 'News (Press, Product)' : '뉴스(보도자료,제품소식)',
+        label: isEnglish ? 'News (Press, Product)' : '뉴스(보도자료, 제품소식)',
         activeColor: 'bg-brand-green ring-[3px] ring-brand-green/30 shadow-[0_0_10px_rgba(0,126,58,0.65)]',
         inactiveColor: 'bg-brand-green/70 group-hover:bg-brand-green group-hover:ring-[3px] group-hover:ring-brand-green/30',
         pingColor: 'bg-brand-green/25 border border-brand-green/40'

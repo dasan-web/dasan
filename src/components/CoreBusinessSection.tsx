@@ -34,7 +34,7 @@ export default function CoreBusinessSection() {
       id: 'factory',
       type: 'overview',
       image: '/core_business_factory.jpg',
-      tag: isEnglish ? 'KEY VALUE CHAIN' : '전주기 인프라',
+      tag: isEnglish ? 'KEY VALUE CHAIN' : '전 주기 인프라',
       title: isEnglish ? (
         <>
           Dasan Pharmaceutical has established a{' '}
@@ -54,14 +54,14 @@ export default function CoreBusinessSection() {
       type: 'detail',
       image: '/core_business_finished.webp',
       tag: isEnglish ? 'Core Business' : '주요 사업영역',
-      title: isEnglish ? 'Finished Drugs' : '완제 의약품',
+      title: isEnglish ? 'Finished Drugs' : '완제의약품',
       desc: isEnglish ? (
         <div className="flex flex-col space-y-2 sm:space-y-3">
           <p className="leading-relaxed">
             We establish a robust portfolio of high-efficacy prescription (ETC) and OTC pharmaceuticals centered on key therapeutic areas including cardiovascular, respiratory, gastrointestinal, and urological systems.
           </p>
           <p className="leading-relaxed">
-            Through c-GMP-compliant advanced manufacturing facilities and rigorous quality control, we reliably produce and supply safe, high-quality medicines to healthcare institutions nationwide.
+            Through cGMP-compliant advanced manufacturing facilities and rigorous quality control, we reliably produce and supply safe, high-quality medicines to healthcare institutions nationwide.
           </p>
         </div>
       ) : (
@@ -70,7 +70,7 @@ export default function CoreBusinessSection() {
             순환기, 호흡기, 소화기, 비뇨기 등 주요 만성질환 및 치료 영역을 중심으로 우수한 효능의 전문의약품(ETC)과 일반의약품(OTC) 제품 라인업을 구축하고 있습니다.
           </p>
           <p className="leading-relaxed">
-            c-GMP 수준의 첨단 제조 시설과 엄격한 품질관리를 통해 안전하고 신뢰할 수 있는 고품질 의약품을 전국 의료기관 및 약국에 안정적으로 생산·공급합니다.
+            cGMP 수준의 첨단 제조 시설과 엄격한 품질관리를 통해 안전하고 신뢰할 수 있는 고품질 의약품을 전국 의료기관 및 약국에 안정적으로 생산·공급합니다.
           </p>
         </div>
       ),
@@ -93,7 +93,7 @@ export default function CoreBusinessSection() {
       type: 'detail',
       image: '/core_business_cmo.jpg',
       tag: isEnglish ? 'Core Business' : '주요 사업영역',
-      title: isEnglish ? 'Contract Finished Drug (CDMO)' : '수탁 완제 의약품 개발 (CDMO)',
+      title: isEnglish ? 'Contract Finished Drug (CDMO)' : '수탁 완제의약품 개발(CDMO)',
       desc: isEnglish ? (
         <div className="flex flex-col space-y-2 sm:space-y-3">
           <p className="leading-relaxed">
@@ -161,14 +161,14 @@ export default function CoreBusinessSection() {
       type: 'detail',
       image: '/core_business_rd.jpg',
       tag: isEnglish ? 'Core Business' : '주요 사업영역',
-      title: isEnglish ? 'New Drug & Formulation Development, Clinical Research' : '신약 및 신제형개발, 임상연구',
+      title: isEnglish ? 'New Drug & Formulation Development, Clinical Research' : '신약 및 신제형 개발, 임상연구',
       desc: isEnglish ? (
         <p className="leading-relaxed">
           From the discovery of innovative therapeutics such as small molecule novel compounds and RNA therapeutics to new formulation development, specialized formulation platforms, incrementally modified drugs, and clinical trials, Dasan Pharmaceutical is leading the advancement of human health, continuously investing in research and development.
         </p>
       ) : (
         <p className="leading-relaxed">
-          저분자 신약 화합물, RNA치료제 개발과 같은 혁신 치료제 발굴부터, 신제형 개발, 특수제형플랫폼, 개량신약, 임상 시험까지 다산제약은 혁신적인 인류 건강 증진의 선두주자로, 지속적으로 연구개발에 투자하고 있습니다.
+          저분자 신약 화합물, RNA 치료제 개발과 같은 혁신 치료제 발굴부터, 신제형 개발, 특수 제형 플랫폼, 개량신약, 임상시험까지 다산제약은 혁신적인 인류 건강 증진의 선두주자로, 지속적으로 연구개발에 투자하고 있습니다.
         </p>
       ),
       href: `${basePath}/rd/intro`,
@@ -191,13 +191,13 @@ export default function CoreBusinessSection() {
     {
       id: 'finished',
       num: '1',
-      title: isEnglish ? 'Finished Drugs' : '완제 의약품',
+      title: isEnglish ? 'Finished Drugs' : '완제의약품',
       targetSlide: 1,
     },
     {
       id: 'cmo',
       num: '2',
-      title: isEnglish ? 'Contract Finished Drug (CDMO)' : '수탁 완제 의약품 개발 (CDMO)',
+      title: isEnglish ? 'Contract Finished Drug (CDMO)' : '수탁 완제의약품 개발(CDMO)',
       targetSlide: 2,
     },
     {
@@ -209,7 +209,7 @@ export default function CoreBusinessSection() {
     {
       id: 'rd',
       num: '4',
-      title: isEnglish ? 'New Drug & Formulation Development, Clinical Research' : '신약 및 신제형개발, 임상연구',
+      title: isEnglish ? 'New Drug & Formulation Development, Clinical Research' : '신약 및 신제형 개발, 임상연구',
       targetSlide: 4,
     },
   ];
@@ -487,7 +487,7 @@ export default function CoreBusinessSection() {
                       <h3 className="text-2xl sm:text-3xl md:text-4xl lg:text-[38px] xl:text-[44px] font-black text-brand-blue tracking-tight break-keep leading-tight">
                         {isEnglish ? (
                           <span className="flex flex-col gap-1 sm:gap-2">
-                            <span>Dasan Pharm&apos;s</span>
+                            <span>Dasan Pharmaceutical&apos;s</span>
                             <span className="text-brand-green">Core Business</span>
                           </span>
                         ) : (

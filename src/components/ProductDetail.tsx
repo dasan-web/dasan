@@ -12,11 +12,16 @@ const getOptimizedImageUrl = (url?: string | null, width = 800) => {
   return url;
 };
 
-const formatInsurancePrice = (val: any) => {
+const formatInsurancePrice = (val: any, isEnglish = false) => {
   if (val === null || val === undefined || val === '') return '';
   const str = String(val).trim();
   if (/^\d+(\.\d+)?$/.test(str)) {
-    return `${Number(str).toLocaleString()}원`;
+    return isEnglish
+      ? `${Number(str).toLocaleString()} KRW`
+      : `${Number(str).toLocaleString()}원`;
+  }
+  if (isEnglish && str.endsWith('원')) {
+    return `${str.slice(0, -1).trim()} KRW`;
   }
   return str;
 };
@@ -145,7 +150,7 @@ export default function ProductDetail({ productId, isEnglish = false }: ProductD
                 />
               ) : (
                 <span className="text-xl tracking-wider text-slate-300 font-extrabold uppercase select-none">
-                  DASAN PHARM
+                  Dasan Pharmaceutical
                 </span>
               )}
             </div>
@@ -217,7 +222,7 @@ export default function ProductDetail({ productId, isEnglish = false }: ProductD
                     {isEnglish ? 'Price' : '보험약가'}
                   </span>
                   <span className="text-xs sm:text-sm font-bold text-slate-800 break-keep leading-snug">
-                    {formatInsurancePrice(product.insurance_price)}
+                    {formatInsurancePrice(product.insurance_price, isEnglish)}
                   </span>
                 </div>
               )}
@@ -278,12 +283,13 @@ export default function ProductDetail({ productId, isEnglish = false }: ProductD
               <p className="text-sm md:text-base font-medium text-slate-800 leading-relaxed break-keep max-w-2xl">
                 {isEnglish ? (
                   <>
-                    View comprehensive drug information including ingredients, administration, dosage,<br className="hidden sm:inline" />
+                    View comprehensive drug information including ingredients, administration, dosage,{' '}
+                    <br className="hidden sm:inline" />
                     and patient guidance on the official KPIC portal.
                   </>
                 ) : (
                   <>
-                    약학정보원에서 제공하는 원료약품 및 분량, 효능효과, 용법용량, 사용상의 주의사항 등<br />
+                    약학정보원에서 제공하는 원료약품 및 분량, 효능·효과, 용법·용량, 사용상의 주의사항 등<br />
                     공인된 상세 정보를 확인하실 수 있습니다.
                   </>
                 )}

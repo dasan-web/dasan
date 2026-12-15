@@ -45,7 +45,7 @@ const CAREER_ROLES: CareerRole[] = [
     nameKo: '연구직 (R&D)',
     nameEn: 'Research & Development (R&D)',
     companyKo: '(주)다산제약 · 중앙연구소',
-    companyEn: 'DASAN PHARM · Central R&D Center',
+    companyEn: 'Dasan Pharmaceutical · Central R&D Center',
     titleKo: '[연구개발 R&D] 제제연구, 합성연구, 분석연구 신입 및 경력 상시 채용',
     titleEn: '[R&D] Formulation, Synthesis & Analytical Research Entry/Experienced Continuous Hiring',
     categoryKo: '연구개발',
@@ -72,7 +72,7 @@ const CAREER_ROLES: CareerRole[] = [
     nameKo: '생산직 (의약품 제조·생산)',
     nameEn: 'Manufacturing & Production',
     companyKo: '(주)다산제약 · 아산 제1·2공장',
-    companyEn: 'DASAN PHARM · Asan Plant 1 & 2',
+    companyEn: 'Dasan Pharmaceutical · Asan Plant 1 & 2',
     titleKo: '[생산직 제조] 의약품 정제·과립·타정·코팅 및 자동화 포장설비 운전 상시 채용',
     titleEn: '[Manufacturing] Solid Dosage Formulation, Tableting & Automated Packaging Continuous Hiring',
     categoryKo: '생산/제조',
@@ -99,7 +99,7 @@ const CAREER_ROLES: CareerRole[] = [
     nameKo: '품질관리 & 약사 (QA·QC)',
     nameEn: 'Quality & Pharmacist (QA / QC)',
     companyKo: '(주)다산제약 · 품질본부 / 공장',
-    companyEn: 'DASAN PHARM · Quality Division / Plant',
+    companyEn: 'Dasan Pharmaceutical · Quality Division / Plant',
     titleKo: '[품질·약사 QA/QC] 제조·품질 관리약사, 시험분석(QC) 및 품질보증(QA) 상시 채용',
     titleEn: '[Quality & Pharmacist] Responsible Pharmacist, QC Testing & QA Ongoing Recruitment',
     categoryKo: '품질/약사',
@@ -126,7 +126,7 @@ const CAREER_ROLES: CareerRole[] = [
     nameKo: '영업·마케팅 & 경영지원',
     nameEn: 'Business & Corporate Support',
     companyKo: '(주)다산제약 · 서울사무소 / 공장',
-    companyEn: 'DASAN PHARM · Seoul Office / Plant',
+    companyEn: 'Dasan Pharmaceutical · Seoul Office / Plant',
     titleKo: '[영업·경영지원] 전문의약품(ETC) 영업, 해외수출 및 경영관리 상시 채용',
     titleEn: '[Sales & Corporate] ETC Sales, Global Business & Management Ongoing Recruitment',
     categoryKo: '영업/경영',
@@ -200,7 +200,7 @@ export default function TalentPoolSection({ isEnglish = false }: TalentPoolSecti
 
           <p className="text-slate-600 text-sm sm:text-base leading-relaxed break-keep font-normal">
             {isEnglish ? (
-              'Dasan Pharmaceutical welcomes passionate talents across R&D, manufacturing, quality control/pharmacists, and corporate management. Register your resume in our talent pool, and we will contact you on priority as relevant job openings arise.'
+              'Dasan Pharmaceutical welcomes passionate talents across R&D, manufacturing, quality control/pharmacists, and corporate management. Register your resume in our talent pool, and we will contact you with priority as relevant job openings arise.'
             ) : (
               <>
                 다산제약은 생산직, 연구직, 약사·품질관리, 경영·영업 등 전 직군에서 열정적인 인재를 상시 접수받고 있습니다.
@@ -262,7 +262,7 @@ export default function TalentPoolSection({ isEnglish = false }: TalentPoolSecti
             {
               step: 'STEP 01',
               titleKo: '상시 지원서 접수',
-              titleEn: 'Application Submit',
+              titleEn: 'Application Submission',
               descKo: '온라인 상시 접수 또는 이메일을 통해 이력서 및 경력기술서 접수',
               descEn: 'Submit your resume & profile via online form or HR email.',
             },

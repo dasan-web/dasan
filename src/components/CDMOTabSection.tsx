@@ -46,13 +46,13 @@ const tabData: TabItem[] = [
     sectionTitle: '1st Generic 품목',
     groups: [
       {
-        subtitle: '핵심공정 ODM품목',
+        subtitle: '핵심공정 ODM 품목',
         items: [
           'Glimepiride, Tacrolimus, Itraconazole, Roxatidine SR, Tolterodine SR, Ramipril, Donepezil ODT, Montelukast Sachet, Duloxetine EC, Telmisartan/Rosuvastatin, Tolvaptan'
         ]
       },
       {
-        subtitle: '전공정 ODM품목',
+        subtitle: '전 공정 ODM 품목',
         items: [
           'Adefovir, Telmisartan, Entecavir, Olmesartan/HCTZ, Telmisartan/HCTZ, Olmesartan/Amlodipine, Valsartan/Amlodipine, Amlodipine, Glimepiride/Metformin, Sitagliptin/Metformin, Sitagliptin, Telmisartan/Amlodipine, Tamsulosin 0.4mg, Atorvastatin/Ezetimibe, Donepezil, Rosuvastatin'
         ]
@@ -69,12 +69,12 @@ const tabData: TabItem[] = [
     sectionTitle: '개량신약(염 변경)',
     groups: [
       {
-        subtitle: '개량신약(염변경)',
+        subtitle: '개량신약(염 변경)',
         items: ['Amlodipine maleate*'],
         note: '*공동개발 품목이며 다산에서 핵심기술 진행 (약물의 안정성 확보)'
       },
       {
-        subtitle: '전공정 ODM품목',
+        subtitle: '전 공정 ODM 품목',
         items: ['Dabigatran etexilate']
       }
     ]
@@ -95,7 +95,7 @@ const tabData: TabItem[] = [
       },
       {
         subtitle: '고함량 개량신약',
-        items: ['imatinib mesylate 고함량제제']
+        items: ['Imatinib mesylate 고함량 제제']
       }
     ]
   },
@@ -106,7 +106,7 @@ const tabData: TabItem[] = [
     cardTitle: '개발부터 생산까지 One-Stop',
     cardDesc: '연구개발부터 기술이전, 생산, 품질관리까지 전 과정을 연계하여 지원합니다.',
     icon: Layers,
-    sectionTitle: '개량신약(복합제)&기타',
+    sectionTitle: '개량신약(복합제) & 기타',
     groups: [
       {
         subtitle: '복합제제 개량신약',
@@ -138,12 +138,12 @@ const LEFT_TECH_BLOCKS: MultiStraBlock[] = [
     num: '1',
     cardKey: 'CoMor',
     IconComponent: HexIconCoMor,
-    title: 'Multi- Stra®: CoMor',
+    title: 'Multi-Stra®: CoMor',
     subtitle: 'Application in pharmaceutical formulation',
     bullets: [
-      '· Control of drug release(SR, ER, Modify release etc...)',
-      '· API Protect from external environment',
-      '· Multiple-Unit Pellet System(MUPS)',
+      '· Control of drug release (SR, ER, Modified release, etc.)',
+      '· API protection from external environment',
+      '· Multiple-Unit Pellet System (MUPS)',
     ],
     DiagramComponent: DiagramCoMor,
   },
@@ -152,12 +152,12 @@ const LEFT_TECH_BLOCKS: MultiStraBlock[] = [
     num: '2',
     cardKey: 'MTab',
     IconComponent: HexIconMTab,
-    title: 'Multi- Stra®: MTab.',
+    title: 'Multi-Stra®: MTab',
     subtitle: 'Application in pharmaceutical formulation',
     bullets: [
-      '· Control release of different API(SR & IR, ER & IR, SR & ER etc...)',
+      '· Controlled release of different APIs (SR & IR, ER & IR, SR & ER, etc.)',
       '· Various drug release control through MUPS Tablet technology',
-      '· Multi-layer tablets with improved ease of administration than capsule formulation',
+      '· Multi-layer tablets with improved ease of administration compared to capsule formulations',
     ],
     DiagramComponent: DiagramMTab,
   },
@@ -169,7 +169,7 @@ const RIGHT_TECH_BLOCKS: MultiStraBlock[] = [
     num: '3',
     cardKey: 'Ensolity',
     IconComponent: HexIconEnsolity1,
-    title: 'Multi- Stra®: Ensolity',
+    title: 'Multi-Stra®: Ensolity',
     subtitle: 'Application in pharmaceutical formulation',
     bullets: [
       '· Increased API solubility',
@@ -184,12 +184,12 @@ const RIGHT_TECH_BLOCKS: MultiStraBlock[] = [
     num: '4',
     cardKey: 'Ensolity',
     IconComponent: HexIconEnsolity2,
-    title: 'Multi- Stra®: Ensolity',
+    title: 'Multi-Stra®: Ensolity',
     subtitle: 'Application in pharmaceutical formulation',
     bullets: [
-      '· Increased API solubility(more than Solid dispersion system)',
+      '· Increased API solubility (higher than solid dispersion systems)',
       '· Surface treatment of API',
-      '(Particle size control of micro to nano size)',
+      '(Particle size control from micro to nano scale)',
     ],
     DiagramComponent: DiagramEnsolity2,
   },
@@ -503,11 +503,19 @@ export default function CDMOTabSection({
   });
 
   const whatWeDevelopTitle = data?.whatWeDevelopTitle ?? 'What We Develop';
-  const whatWeDevelopDesc = data?.whatWeDevelopDesc ?? '다양한 유동층 과립 설비와 풍부한 생산 경험을 바탕으로 고객의 제품 특성에 맞는 최적의 CDMO 솔루션을 제공합니다.';
-  const coreTechHeadline = data?.coreTechHeadline ?? 'CORE Technology : Multi-Stra™ (Multi-Structure of Layer technology)';
+  const whatWeDevelopDesc =
+    data?.whatWeDevelopDesc ??
+    (isEnglish
+      ? 'Based on versatile fluid-bed granulation facilities and extensive manufacturing experience, we provide optimal CDMO solutions tailored to your product characteristics.'
+      : '다양한 유동층 과립 설비와 풍부한 생산 경험을 바탕으로 고객의 제품 특성에 맞는 최적의 CDMO 솔루션을 제공합니다.');
+  const coreTechHeadline = data?.coreTechHeadline ?? 'CORE Technology: Multi-Stra® (Multi-Structure of Layer Technology)';
   const applicationHeadline = data?.applicationHeadline ?? 'Application in pharmaceutical formulation';
   const whyDasanTitle = data?.whyDasanTitle ?? 'WHY DASAN';
-  const whyDasanDesc = data?.whyDasanDesc ?? '개발부터 생산까지, 의약품의 가치를 완성하는 파트너';
+  const whyDasanDesc =
+    data?.whyDasanDesc ??
+    (isEnglish
+      ? 'Your partner completing pharmaceutical value from development to production'
+      : '개발부터 생산까지, 의약품의 가치를 완성하는 파트너');
   const whyDasanBtnText = data?.whyDasanBtnText ?? (isEnglish ? 'Business Sales Inquiry' : '비즈니스 영업 문의하기');
   const whyDasanBtnLink = data?.whyDasanBtnLink || `${basePath}/contact/inquiry/sales`;
 
@@ -562,8 +570,8 @@ export default function CDMOTabSection({
               <button
                 type="button"
                 onClick={() => setSelectedTechId(null)}
-                title="선택 해제 (전체 보기)"
-                aria-label="선택 해제 (전체 보기)"
+                title={isEnglish ? 'Clear selection (View all)' : '선택 해제 (전체 보기)'}
+                aria-label={isEnglish ? 'Clear selection (View all)' : '선택 해제 (전체 보기)'}
                 className="multistra-ring relative w-full aspect-square flex items-center justify-center rounded-full cursor-pointer focus:outline-none"
               >
                 <motion.svg
@@ -599,7 +607,7 @@ export default function CDMOTabSection({
 
                 {/* Stationary Center Multi-Stra® Crisp Vector/HTML Typography (dead-centered) */}
                 <span className="multistra-ring-label absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex items-baseline whitespace-nowrap text-xl sm:text-2xl xl:text-3xl font-black text-[#007e3a] tracking-tight leading-none pointer-events-none select-none">
-                  Multi- Stra
+                  Multi-Stra
                   <sup className="text-[0.52em] font-extrabold ml-0.5 -top-[0.42em] relative">®</sup>
                 </span>
               </button>

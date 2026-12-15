@@ -161,7 +161,7 @@ export const DEFAULT_RD_HISTORY_ERAS: RdHistoryEra[] = [
 ];
 
 export const DEFAULT_RD_ACTIVITIES_DATA: RdActivitiesData = {
-  heroTitle: '다산제약은 차별화된 DDS(약물전달시스템) 설계를 통해 \nMulti-Stra™ 라는 특화된 핵심보유기술을 완성해 나가고 있습니다.',
+  heroTitle: '다산제약은 차별화된 DDS(약물전달시스템) 설계를 통해\nMulti-Stra®라는 특화된 핵심 보유 기술을 완성해 나가고 있습니다.',
   heroImage: '/rd_activities_hero.jpg?v=3',
   platformTitle: '환자 맞춤형 제형 설계와 독자 특허 기술로 의약품의 가치를 높입니다.',
   platformDesc: '다산제약은 고난도 제제 기술 개발을 통해 시장 경쟁력을 갖춘 의약품 파이프라인을 지속적으로 확보하고 있습니다.',
@@ -185,7 +185,7 @@ export const DEFAULT_RD_ACTIVITIES_DATA: RdActivitiesData = {
       subTitle: 'Stabilized Drug Nanonization Technology',
       image: '/rd_tech_nanonization.jpg',
       imageAlt: '100nm 균질 입자 나노 에멀전 및 레이저 산란 분석',
-      desc: 'Polymer 및 Surfactant를 이용하여 약물간의 Aggergation을 차단하고 완벽하게 Despersion된 과립물을 제조하는 기술로서 100nm 수준의 균질한 입자도의 과립물을 통한 약물의 용해도와 생체 이용률을 향상시킨 제품 개발',
+      desc: 'Polymer 및 Surfactant를 이용하여 약물 간의 Aggregation을 차단하고 완벽하게 Dispersion된 과립물을 제조하는 기술로서 100nm 수준의 균질한 입자도의 과립물을 통한 약물의 용해도와 생체이용률을 향상시킨 제품 개발',
       tags: ['100nm 균질 입자도', '약물 응집(Aggregation) 차단', '용해도 및 생체이용률 극대화'],
       badgeColor: 'bg-teal-600 text-white'
     },
@@ -195,8 +195,8 @@ export const DEFAULT_RD_ACTIVITIES_DATA: RdActivitiesData = {
       shortTitle: '약물 방출 조절 (Release Control)',
       subTitle: 'Drug Release Control Technology',
       image: '/rd_tech_release_control.jpg?v=3',
-      imageAlt: '방출제어 서방형 펠렛 코팅 및 자동 용출 시험 시스템',
-      desc: 'API를 Shell내에 포획하고, 일정 조건하에서 용해시켜 목적하는 위장관 내에서 활성성분이 방출되도록 설계하는 기술로서 약물의 체내 안정성을 향상하고 용해 및 방출 속도를 미세하게 조절해야 하는 방출제어(DR, SR, ER, CR, TR…) 특수 제품의 개발',
+      imageAlt: '방출제어 서방형 펠릿 코팅 및 자동 용출 시험 시스템',
+      desc: 'API를 Shell 내에 포획하고, 일정 조건하에서 용해시켜 목적하는 위장관 내에서 활성성분이 방출되도록 설계하는 기술로서 약물의 체내 안정성을 향상하고 용해 및 방출 속도를 미세하게 조절해야 하는 방출제어(DR, SR, ER, CR, TR…) 특수 제품의 개발',
       tags: ['API Shell 포획 기술', '체내 안정성 향상', 'DR · SR · ER · CR · TR 맞춤 방출제어'],
       badgeColor: 'bg-emerald-700 text-white'
     },
@@ -207,7 +207,7 @@ export const DEFAULT_RD_ACTIVITIES_DATA: RdActivitiesData = {
       subTitle: 'Multiple-Drug Multilayer Tablet Technology',
       image: '/rd_tech_multilayer.jpg',
       imageAlt: '물리적 층간 분리 다층정(이중정/삼중정) 타정 성형 기술',
-      desc: '정제의 각 층에 서로 다른 약물을 물리적으로 분리하여 탑재하는 기술로서 약물간의 비호환성에 대한 상호작용을 격리를 통해 억제하고 서로 다른 약물 방출 조절 기술(IR+SR, IR+TR…)이 접목된 복합제형 개발',
+      desc: '정제의 각 층에 서로 다른 약물을 물리적으로 분리하여 탑재하는 기술로서 약물 간의 비호환성에 대한 상호작용을 격리를 통해 억제하고 서로 다른 약물 방출 조절 기술(IR+SR, IR+TR…)이 접목된 복합제형 개발',
       tags: ['물리적 층간 분리 탑재', '약물 비호환성 상호작용 억제', 'IR+SR / IR+TR 복합제형'],
       badgeColor: 'bg-cyan-700 text-white'
     },
@@ -218,7 +218,7 @@ export const DEFAULT_RD_ACTIVITIES_DATA: RdActivitiesData = {
       subTitle: 'Polymer-Based Drug Solid Dispersion Technology',
       image: '/rd_talent_global.jpg',
       imageAlt: '비정질 고체분산체 고분자 매질 및 초포화 흡수율 정밀 분석',
-      desc: '본 기술은 API를 Polymer 매질 내에 분자 수준으로 분산시켜 고체분산체를 제조하는 제형 기술로서 목적하는 원료를 비정질(Amorphous) 상태를 안정화하며 약물 분자의 격자 에너지 제거를 통해 활성화 에너지를 낮추어 용해도를 개선한다. 또한 위장관 통과 내에서 초포화 상태를 유지하여 약물흡수를 증가시킴으로서 난용성 약물의 경구제 생체이용률 개선 제품 개발',
+      desc: '본 기술은 API를 Polymer 매질 내에 분자 수준으로 분산시켜 고체분산체를 제조하는 제형 기술로서 목적하는 원료의 비정질(Amorphous) 상태를 안정화하며 약물 분자의 격자 에너지 제거를 통해 활성화 에너지를 낮추어 용해도를 개선한다. 또한 위장관 통과 내에서 초포화 상태를 유지하여 약물 흡수를 증가시킴으로써 난용성 약물의 경구제 생체이용률 개선 제품 개발',
       tags: ['비정질(Amorphous) 분자 분산', '초포화 상태 흡수 증가', '난용성 약물 생체이용률 개선'],
       badgeColor: 'bg-teal-700 text-white'
     }

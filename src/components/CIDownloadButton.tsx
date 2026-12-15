@@ -11,7 +11,7 @@ export default function CIDownloadButton() {
     e.preventDefault();
     const link = document.createElement('a');
     link.href = '/다산제약 CI 브랜드 가이드 라인.pdf';
-    link.download = '다산제약 CI 브랜드 가이드 라인.pdf';
+    link.download = isEnglish ? 'Dasan_Pharmaceutical_CI_Brand_Guideline.pdf' : '다산제약 CI 브랜드 가이드라인.pdf';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

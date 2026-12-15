@@ -54,9 +54,9 @@ const parseJobContent = (item: NewsItem, isEnglish: boolean = false): JobParsed 
     };
   }
   const parts = item.content.split('|');
-  const type = parts[0] || '신입/경력';
-  const qualifications = parts[1] || '학사 이상';
-  const deadline = parts[2] || '상시채용';
+  const type = parts[0] || (isEnglish ? 'Entry / Experienced' : '신입/경력');
+  const qualifications = parts[1] || (isEnglish ? "Bachelor's degree or higher" : '학사 이상');
+  const deadline = parts[2] || (isEnglish ? 'Continuous Hiring' : '상시채용');
   const description = parts.slice(3).join('|') || '';
   return {
     id: item.id,
@@ -150,7 +150,7 @@ export default function JobList({ initialJobs }: JobListProps) {
             {jobs.length > 0 ? (
               jobs.map((item) => {
                 const isExpanded = expandedId === item.id;
-                const parsed = parseJobContent(item);
+                const parsed = parseJobContent(item, isEnglish);
                 const isUrgent = parsed.deadline.includes('D-') || parsed.deadline.includes('오늘');
 
                 return (
@@ -193,7 +193,7 @@ export default function JobList({ initialJobs }: JobListProps) {
                           <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm animate-fade-in space-y-6">
                             <div className="flex items-center space-x-1.5 text-xs text-brand-green font-bold uppercase tracking-wider">
                               <Eye size={14} />
-                              <span>채용공고 상세 모집요강</span>
+                              <span>{isEnglish ? 'Job Posting Details' : '채용공고 상세 모집요강'}</span>
                             </div>
                             
                             {/* Job Description Block */}

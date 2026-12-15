@@ -4,7 +4,7 @@ import { ShieldCheck, ChevronRight, Home, Phone, Mail, Building } from 'lucide-r
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: '개인정보취급방침 | 다산제약',
+  title: '개인정보취급방침',
   description: '다산제약의 개인정보취급방침(개인정보처리방침)을 안내해 드립니다.',
 };
 
@@ -32,7 +32,7 @@ export default function PrivacyPolicyPage() {
           {/* Intro Notice */}
           <div className="space-y-4 pb-6 border-b border-slate-100">
             <p>
-              &apos;다산제약&apos;은 (이하 &apos;회사&apos;는) 고객님의 개인정보를 중요시하며, &quot;정보통신망 이용촉진 및 정보보호&quot;에 관한 법률을 준수하고 있습니다.
+              &apos;다산제약&apos;(이하 &apos;회사&apos;)은 고객님의 개인정보를 중요시하며, &quot;정보통신망 이용촉진 및 정보보호 등에 관한 법률&quot;을 준수하고 있습니다.
             </p>
             <p>
               회사는 개인정보취급방침을 통하여 고객님께서 제공하시는 개인정보가 어떠한 용도와 방식으로 이용되고 있으며, 개인정보보호를 위해 어떠한 조치가 취해지고 있는지 알려드립니다.
@@ -42,7 +42,7 @@ export default function PrivacyPolicyPage() {
             </p>
             <div className="pt-2">
               <span className="inline-block px-3.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200/60 text-emerald-800 text-xs sm:text-sm font-semibold">
-                ◇ 본 방침은 : 2013 년 08 월 01 일 부터 시행됩니다.
+                ◇ 본 방침은 2013년 08월 01일부터 시행됩니다.
               </span>
             </div>
           </div>
@@ -81,7 +81,7 @@ export default function PrivacyPolicyPage() {
               <div className="pt-2 border-t border-slate-200/60">
                 <p className="font-bold text-emerald-700">◇ 회원 관리</p>
                 <p className="pl-4 text-slate-700 mt-1">
-                  회원제 서비스 이용에 따른 본인확인 , 개인 식별 , 불량회원의 부정 이용 방지와 비인가 사용 방지 , 가입 의사 확인 , 불만처리 등 민원처리 , 고지사항 전달
+                  회원제 서비스 이용에 따른 본인확인, 개인 식별, 불량회원의 부정 이용 방지와 비인가 사용 방지, 가입 의사 확인, 불만처리 등 민원처리, 고지사항 전달
                 </p>
               </div>
             </div>
@@ -96,12 +96,12 @@ export default function PrivacyPolicyPage() {
               원칙적으로, 개인정보 수집 및 이용목적이 달성된 후에는 해당 정보를 지체 없이 파기합니다. 단, 관계법령의 규정에 의하여 보존할 필요가 있는 경우 회사는 아래와 같이 관계법령에서 정한 일정한 기간 동안 회원정보를 보존합니다.
             </p>
             <ul className="list-disc list-inside space-y-1 pl-2 text-slate-700 text-sm sm:text-base">
-              <li>보존 항목 : 결제기록</li>
-              <li>보존 근거 : 계약 또는 청약철회 등에 관한 기록</li>
-              <li>보존 기간 : 3년</li>
-              <li>계약 또는 청약철회 등에 관한 기록 : 5년 (전자상거래등에서의 소비자보호에 관한 법률)</li>
-              <li>대금결제 및 재화 등의 공급에 관한 기록 : 5년 (전자상거래등에서의 소비자보호에 관한 법률)</li>
-              <li>소비자의 불만 또는 분쟁처리에 관한 기록 : 3년 (전자상거래등에서의 소비자보호에 관한 법률)</li>
+              <li>보존 항목: 결제기록</li>
+              <li>보존 근거: 대금결제 및 재화 등의 공급에 관한 기록</li>
+              <li>보존 기간: 5년</li>
+              <li>계약 또는 청약철회 등에 관한 기록: 5년 (전자상거래 등에서의 소비자보호에 관한 법률)</li>
+              <li>대금결제 및 재화 등의 공급에 관한 기록: 5년 (전자상거래 등에서의 소비자보호에 관한 법률)</li>
+              <li>소비자의 불만 또는 분쟁처리에 관한 기록: 3년 (전자상거래 등에서의 소비자보호에 관한 법률)</li>
             </ul>
           </section>
 
@@ -111,20 +111,20 @@ export default function PrivacyPolicyPage() {
               ■ 개인정보의 파기절차 및 방법
             </h2>
             <p className="text-slate-600 text-sm sm:text-base">
-              회사는 원칙적으로 개인정보 수집 및 이용목적이 달성된 후에는 해당 정보를 지체없이 파기합니다. 파기절차 및 방법은 다음과 같습니다.
+              회사는 원칙적으로 개인정보 수집 및 이용목적이 달성된 후에는 해당 정보를 지체 없이 파기합니다. 파기절차 및 방법은 다음과 같습니다.
             </p>
             <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-3 text-sm sm:text-base text-slate-800">
               <div>
                 <p className="font-bold text-emerald-700">◇ 파기절차</p>
                 <p className="pl-4 text-slate-700 mt-1">
-                  회원님이 회원가입 등을 위해 입력하신 정보는 목적이 달성된 후 별도의 DB로 옮겨져(종이의 경우 별도의 서류함) 내부 방침 및 기타 관련 법령에 의한 정보보호 사유에 따라(보유 및 이용기간 참조) 일정 기간 저장된 후 파기되어 집니다.
-                  별도 DB로 옮겨진 개인정보는 법률에 의한 경우가 아니고서는 보유되어지는 이외의 다른 목적으로 이용되지 않습니다.
+                  회원님이 회원가입 등을 위해 입력하신 정보는 목적이 달성된 후 별도의 DB로 옮겨져(종이의 경우 별도의 서류함) 내부 방침 및 기타 관련 법령에 의한 정보보호 사유에 따라(보유 및 이용기간 참조) 일정 기간 저장된 후 파기됩니다.
+                  별도 DB로 옮겨진 개인정보는 법률에 의한 경우가 아니고서는 보유되는 이외의 다른 목적으로 이용되지 않습니다.
                 </p>
               </div>
               <div className="pt-2 border-t border-slate-200/60">
                 <p className="font-bold text-emerald-700">◇ 파기방법</p>
                 <p className="pl-4 text-slate-700 mt-1">
-                  - 전자적 파일형태로 저장된 개인정보는 기록을 재생할 수 없는 기술적 방법을 사용하여 삭제합니다.
+                  - 전자적 파일 형태로 저장된 개인정보는 기록을 재생할 수 없는 기술적 방법을 사용하여 삭제합니다.
                 </p>
               </div>
             </div>
@@ -150,24 +150,24 @@ export default function PrivacyPolicyPage() {
               ■ 수집한 개인정보의 위탁
             </h2>
             <p className="text-slate-600 text-sm sm:text-base">
-              회사는 고객님의 동의없이 고객님의 정보를 외부 업체에 위탁하지 않습니다. 향후 그러한 필요가 생길 경우, 위탁 대상자와 위탁 업무 내용에 대해 고객님에게 통지하고 필요한 경우 사전 동의를 받도록 하겠습니다.
+              회사는 고객님의 동의 없이 고객님의 정보를 외부 업체에 위탁하지 않습니다. 향후 그러한 필요가 생길 경우, 위탁 대상자와 위탁 업무 내용에 대해 고객님에게 통지하고 필요한 경우 사전 동의를 받도록 하겠습니다.
             </p>
           </section>
 
           {/* 7. 이용자 및 법정대리인의 권리와 그 행사방법 */}
           <section className="space-y-3">
             <h2 className="text-base sm:text-lg font-bold text-slate-900">
-              ■ 이용자 및 법정대리인의 권리와 그 행사방법
+              ■ 이용자 및 법정 대리인의 권리와 그 행사방법
             </h2>
             <div className="space-y-2 text-slate-700 text-sm sm:text-base leading-relaxed">
               <p>
                 이용자 및 법정 대리인은 언제든지 등록되어 있는 자신 혹은 당해 만 14세 미만 아동의 개인정보를 조회하거나 수정할 수 있으며 가입해지를 요청할 수도 있습니다.
               </p>
               <p>
-                이용자 혹은 만 14세 미만 아동의 개인정보 조회·수정을 위해서는 &quot;개인정보변경&quot;(또는 &quot;회원정보수정&quot; 등)을 가입해지(동의철회)를 위해서는 &quot;회원탈퇴&quot;를 클릭하여 본인 확인 절차를 거치신 후 직접 열람, 정정 또는 탈퇴가 가능합니다. 혹은 개인정보관리책임자에게 서면, 전화 또는 이메일로 연락하시면 지체없이 조치하겠습니다.
+                이용자 혹은 만 14세 미만 아동의 개인정보 조회·수정을 위해서는 &quot;개인정보변경&quot;(또는 &quot;회원정보수정&quot; 등)을, 가입해지(동의철회)를 위해서는 &quot;회원탈퇴&quot;를 클릭하여 본인 확인 절차를 거치신 후 직접 열람, 정정 또는 탈퇴가 가능합니다. 혹은 개인정보관리책임자에게 서면, 전화 또는 이메일로 연락하시면 지체 없이 조치하겠습니다.
               </p>
               <p>
-                귀하가 개인정보의 오류에 대한 정정을 요청하신 경우에는 정정을 완료하기 전까지 당해 개인정보를 이용 또는 제공하지 않습니다. 또한 잘못된 개인정보를 제3자에게 이미 제공한 경우에는 정정 처리결과를 제3자에게 지체없이 통지하여 정정이 이루어지도록 하겠습니다.
+                귀하가 개인정보의 오류에 대한 정정을 요청하신 경우에는 정정을 완료하기 전까지 당해 개인정보를 이용 또는 제공하지 않습니다. 또한 잘못된 개인정보를 제3자에게 이미 제공한 경우에는 정정 처리결과를 제3자에게 지체 없이 통지하여 정정이 이루어지도록 하겠습니다.
               </p>
               <p>
                 다산제약은 이용자 혹은 법정 대리인의 요청에 의해 해지 또는 삭제된 개인정보는 &quot;다산제약이 수집하는 개인정보의 보유 및 이용기간&quot;에 명시된 바에 따라 처리하고 그 외의 용도로 열람 또는 이용할 수 없도록 처리하고 있습니다.
@@ -181,19 +181,19 @@ export default function PrivacyPolicyPage() {
               ■ 개인정보 자동수집 장치의 설치, 운영 및 그 거부에 관한 사항
             </h2>
             <p className="text-slate-600 text-sm sm:text-base">
-              회사는 귀하의 정보를 수시로 저장하고 찾아내는 “쿠키(cookie)” 등을 운용합니다. 쿠키란 다산제약의 웹사이트를 운영하는데 이용되는 서버가 귀하의 브라우저에 보내는 아주 작은 텍스트 파일로서 귀하의 컴퓨터 하드디스크에 저장됩니다. 회사는 다음과 같은 목적을 위해 쿠키를 사용합니다.
+              회사는 귀하의 정보를 수시로 저장하고 찾아내는 “쿠키(cookie)” 등을 운용합니다. 쿠키란 다산제약의 웹사이트를 운영하는 데 이용되는 서버가 귀하의 브라우저에 보내는 아주 작은 텍스트 파일로서 귀하의 컴퓨터 하드디스크에 저장됩니다. 회사는 다음과 같은 목적을 위해 쿠키를 사용합니다.
             </p>
             
             <div className="space-y-3 mt-2">
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
                 <p className="font-bold text-slate-900 mb-1">▶ 쿠키 등 사용 목적</p>
                 <p className="text-slate-700 text-sm">
-                  - 회원과 비회원의 접속 빈도나 방문 시간 등을 분석, 이용자의 취향과 관심분야를 파악 및 자취 추적, 각종 이벤트 참여 정도 및 방문 회수 파악 등을 통한 타겟 마케팅 및 개인 맞춤 서비스 제공
+                  - 회원과 비회원의 접속 빈도나 방문 시간 등을 분석, 이용자의 취향과 관심 분야 파악 및 자취 추적, 각종 이벤트 참여 정도 및 방문 횟수 파악 등을 통한 타깃 마케팅 및 개인 맞춤 서비스 제공
                 </p>
               </div>
 
               <p className="text-slate-700 text-sm sm:text-base">
-                귀하는 쿠키 설치에 대한 선택권을 가지고 있습니다. 따라서, 귀하는 웹브라우저에서 옵션을 설정함으로써 모든 쿠키를 허용하거나, 쿠키가 저장될 때마다 확인을 거치거나, 아니면 모든 쿠키의 저장을 거부할 수도 있습니다.
+                귀하는 쿠키 설치에 대한 선택권을 가지고 있습니다. 따라서, 귀하는 웹 브라우저에서 옵션을 설정함으로써 모든 쿠키를 허용하거나, 쿠키가 저장될 때마다 확인을 거치거나, 아니면 모든 쿠키의 저장을 거부할 수도 있습니다.
               </p>
 
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1 text-sm">
@@ -226,7 +226,7 @@ export default function PrivacyPolicyPage() {
                   <Building className="w-5 h-5 text-emerald-700" />
                 </div>
                 <div>
-                  <p className="text-xs text-slate-500 font-medium">고객서비스담당 부서</p>
+                  <p className="text-xs text-slate-500 font-medium">고객서비스 담당 부서</p>
                   <p className="text-sm sm:text-base font-bold text-slate-900">인사총무팀</p>
                 </div>
               </div>
@@ -252,10 +252,10 @@ export default function PrivacyPolicyPage() {
                 기타 개인정보침해에 대한 신고나 상담이 필요하신 경우에는 아래 기관에 문의하시기 바랍니다.
               </p>
               <ul className="text-xs sm:text-sm text-slate-600 space-y-1.5 pl-2 pt-1">
-                <li>1. 개인정보침해신고센터 (privacy.kisa.or.kr / 국번없이 118)</li>
+                <li>1. 개인정보침해신고센터 (privacy.kisa.or.kr / 국번 없이 118)</li>
                 <li>2. 개인정보분쟁조정위원회 (www.kopico.go.kr / 1833-6972)</li>
-                <li>3. 대검찰청 사이버수사과 (www.spo.go.kr / 국번없이 1301)</li>
-                <li>4. 경찰청 사이버수사국 (ecrm.police.go.kr / 국번없이 182)</li>
+                <li>3. 대검찰청 사이버수사과 (www.spo.go.kr / 국번 없이 1301)</li>
+                <li>4. 경찰청 사이버수사국 (ecrm.police.go.kr / 국번 없이 182)</li>
               </ul>
             </div>
           </section>

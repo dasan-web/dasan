@@ -55,7 +55,7 @@ export default function ContactForm({ inquiryType = 'product' }: ContactFormProp
     } else if (timer === 0 && verificationSent && !isEmailVerified) {
       setVerificationSent(false);
       setVerificationNotice('');
-      setVerificationError(isEnglish ? 'Verification time expired. Please try again.' : '인증 시간이 만료되었습니다. 다시 시도해주세요.');
+      setVerificationError(isEnglish ? 'Verification time expired. Please try again.' : '인증 시간이 만료되었습니다. 다시 시도해 주세요.');
     }
     return () => clearInterval(interval);
   }, [timer, verificationSent, isEmailVerified]);
@@ -68,7 +68,7 @@ export default function ContactForm({ inquiryType = 'product' }: ContactFormProp
 
   const handleSendVerification = async () => {
     if (!formData.email) {
-      setVerificationError(isEnglish ? 'Please enter your email address.' : '이메일 주소를 입력해주세요.');
+      setVerificationError(isEnglish ? 'Please enter your email address.' : '이메일 주소를 입력해 주세요.');
       return;
     }
     if (!formData.email.includes('@') || !formData.email.includes('.')) {
@@ -91,7 +91,7 @@ export default function ContactForm({ inquiryType = 'product' }: ContactFormProp
         setVerificationNotice(
           isEnglish
             ? 'Verification code has been sent to your email.'
-            : '인증번호가 이메일로 발송되었습니다. 메일함을 확인해주세요.'
+            : '인증번호가 이메일로 발송되었습니다. 메일함을 확인해 주세요.'
         );
       } else {
         setVerificationError(data.error || (isEnglish ? 'Failed to send verification code.' : '인증번호 발송에 실패했습니다.'));
@@ -192,21 +192,21 @@ export default function ContactForm({ inquiryType = 'product' }: ContactFormProp
 
   const config = {
     product: {
-      desc: isEnglish ? 'If you leave any questions about Dasan Pharmaceutical\'s products, the person in charge will quickly check and contact you.' : '다산제약의 제품에 대해 궁금한 사항을 남겨주시면, 담당자가 신속히 확인하여 연락 드리겠습니다.',
-      subjectPlaceholder: isEnglish ? 'Please enter the title for product or partnership inquiry.' : '제품명 또는 제품 제휴 관련 문의 제목을 입력해주세요.',
+      desc: isEnglish ? 'If you leave any questions about Dasan Pharmaceutical\'s products, the person in charge will quickly check and contact you.' : '다산제약의 제품에 대해 궁금한 사항을 남겨주시면, 담당자가 신속히 확인하여 연락드리겠습니다.',
+      subjectPlaceholder: isEnglish ? 'Please enter the title for product or partnership inquiry.' : '제품명 또는 제품 제휴 관련 문의 제목을 입력해 주세요.',
     },
     sales: {
-      desc: isEnglish ? 'If you leave an inquiry regarding Dasan Pharmaceutical\'s sales/purchase partnership and business, the relevant department will guide you promptly.' : '다산제약의 영업/구매 제휴 및 비즈니스 관련 문의를 남겨주시면, 담당 부서에서 신속히 안내 드리겠습니다.',
-      subjectPlaceholder: isEnglish ? 'Please enter the title for business cooperation or sales inquiry.' : '비즈니스 협력 또는 영업 관련 문의 제목을 입력해주세요.',
+      desc: isEnglish ? 'If you leave an inquiry regarding Dasan Pharmaceutical\'s sales/procurement partnership and business, the relevant department will guide you promptly.' : '다산제약의 영업/구매 제휴 및 비즈니스 관련 문의를 남겨주시면, 담당 부서에서 신속히 안내드리겠습니다.',
+      subjectPlaceholder: isEnglish ? 'Please enter the title for business cooperation or sales inquiry.' : '비즈니스 협력 또는 영업 관련 문의 제목을 입력해 주세요.',
     },
     corruption: {
       desc: (
         <>
-          {isEnglish ? 'Dasan Pharmaceutical practices ethical management. If there is any corruption or absurdity related to work performance, please report it safely and anonymously.' : '다산제약은 윤리경영을 실천하고 있습니다. 업무수행과 관련하여 부패 행위나 부조리한 사실이 있는 경우 익명으로 안전하게 제보해 주시기 바랍니다.'}<br />
-          {isEnglish ? 'The identity and personal information of the informant will be kept strictly confidential in accordance with relevant laws.' : '제보자의 신원 및 인적사항은 관련 법령에 따라 철저히 비밀이 보장됩니다.'}
+          {isEnglish ? 'Dasan Pharmaceutical practices ethical management. If there is any corruption or misconduct related to work performance, please report it safely and anonymously.' : '다산제약은 윤리경영을 실천하고 있습니다. 업무수행과 관련하여 부패 행위나 부조리한 사실이 있는 경우 익명으로 안전하게 제보해 주시기 바랍니다.'}<br />
+          {isEnglish ? 'The identity and personal information of the whistleblower will be kept strictly confidential in accordance with relevant laws.' : '제보자의 신원 및 인적사항은 관련 법령에 따라 철저히 비밀이 보장됩니다.'}
         </>
       ),
-      subjectPlaceholder: isEnglish ? 'Please enter the title for corruption or absurdity report.' : '부패 행위 제보 또는 부조리 신고 제목을 입력해주세요.',
+      subjectPlaceholder: isEnglish ? 'Please enter the title for corruption or misconduct report.' : '부패 행위 제보 또는 부조리 신고 제목을 입력해 주세요.',
     },
   };
 
@@ -255,13 +255,13 @@ export default function ContactForm({ inquiryType = 'product' }: ContactFormProp
 
     if (!isNameValid || !isEmailValid || !formData.subject || !formData.content || (isCorruption && !formData.password)) {
       setStatus('error');
-      setMessage(isEnglish ? 'Please fill in all required fields.' : '필수 항목을 모두 작성해주세요.');
+      setMessage(isEnglish ? 'Please fill in all required fields.' : '필수 항목을 모두 작성해 주세요.');
       setLoading(false);
       return;
     }
 
     if (!isCorruption && !isEmailVerified) {
-      alert(isEnglish ? 'Please complete email address verification first.' : '이메일주소 인증이 안되었으니, 확인해주세요.');
+      alert(isEnglish ? 'Please complete email address verification first.' : '이메일 주소 인증이 안 되었으니, 확인해 주세요.');
       setLoading(false);
       return;
     }
@@ -446,7 +446,7 @@ export default function ContactForm({ inquiryType = 'product' }: ContactFormProp
                           : 'bg-gray-100 hover:bg-gray-200 text-gray-700 border-gray-200'
                       }`}
                     >
-                      {isEmailVerified ? (isEnglish ? '✓ Verified' : '✓ 인증완료') : (verifying && !verificationSent ? (isEnglish ? 'Sending...' : '발송중...') : (verificationSent ? (isEnglish ? 'Resend' : '재발송') : (isEnglish ? 'Send Code' : '인증번호 발송')))}
+                      {isEmailVerified ? (isEnglish ? '✓ Verified' : '✓ 인증 완료') : (verifying && !verificationSent ? (isEnglish ? 'Sending...' : '발송 중...') : (verificationSent ? (isEnglish ? 'Resend' : '재발송') : (isEnglish ? 'Send Code' : '인증번호 발송')))}
                     </button>
                   </div>
 
@@ -486,7 +486,7 @@ export default function ContactForm({ inquiryType = 'product' }: ContactFormProp
                         disabled={verifying || verificationCode.length < 6}
                         className="px-4 py-3.5 bg-brand-green hover:bg-brand-green-dark text-white text-sm font-bold rounded-xl transition-colors disabled:opacity-50 whitespace-nowrap shadow-sm cursor-pointer shrink-0"
                       >
-                        {verifying ? (isEnglish ? 'Verifying...' : '확인중') : (isEnglish ? 'Verify' : '확인')}
+                        {verifying ? (isEnglish ? 'Verifying...' : '확인 중') : (isEnglish ? 'Verify' : '확인')}
                       </button>
                     </div>
                   )}
@@ -531,7 +531,7 @@ export default function ContactForm({ inquiryType = 'product' }: ContactFormProp
               rows={6}
               value={formData.content}
               onChange={handleChange}
-              placeholder={isEnglish ? "Please leave detailed inquiries and we will answer you sincerely." : "상세한 문의 사항을 남겨주시면 정성껏 답변 드리겠습니다."}
+              placeholder={isEnglish ? "Please leave detailed inquiries and we will answer you sincerely." : "상세한 문의 사항을 남겨주시면 정성껏 답변드리겠습니다."}
               required
               className="w-full px-4.5 py-3.5 rounded-xl border border-gray-200 focus:border-brand-green focus:ring-4 focus:ring-brand-green/10 text-sm text-brand-blue font-semibold outline-none transition-all resize-none placeholder:text-gray-400 bg-gray-50/30 focus:bg-white"
             />

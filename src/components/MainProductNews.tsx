@@ -64,7 +64,7 @@ const defaultPressCards: DBNewsItem[] = [
     image: '/press_ceo.webp',
     title: "다산제약, 창립 30주년 맞는 2026년 시무식 통해 실행 과제 발표",
     created_at: '2026-06-24',
-    content: "다산제약이 창립 30주년을 맞아 2026년 시무식을 개최하고 지속성장을 위한 핵심 실행 과제를 선포하였습니다. 지난해 달성한 매출 1,000억원을 기반으로 AI 기반 스마트 연구 및 제조 고도화, 책임경영 강화를 적극 실천합니다.",
+    content: "다산제약이 창립 30주년을 맞아 2026년 시무식을 개최하고 지속성장을 위한 핵심 실행 과제를 선포하였습니다. 지난해 달성한 매출 1,000억 원을 기반으로 AI 기반 스마트 연구 및 제조 고도화, 책임경영 강화를 적극 실천합니다.",
     views: 195
   },
   {
@@ -706,8 +706,8 @@ export default function MainProductNews({ initialItems, initialPressNews }: Main
                       ? 'w-8 bg-brand-green shadow-xs'
                       : 'w-2.5 bg-gray-300 hover:bg-gray-400'
                   }`}
-                  aria-label={`${pageIdx + 1}페이지`}
-                  title={`${pageIdx + 1}페이지`}
+                  aria-label={isEnglish ? `Page ${pageIdx + 1}` : `${pageIdx + 1}페이지`}
+                  title={isEnglish ? `Page ${pageIdx + 1}` : `${pageIdx + 1}페이지`}
                 />
               );
             })}

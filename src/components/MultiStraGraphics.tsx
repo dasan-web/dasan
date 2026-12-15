@@ -446,7 +446,7 @@ export function DiagramMTab() {
         MUPS Tablet
       </text>
       <text x="47" y="87" textAnchor="middle" fill="#374151" fontSize="11" fontWeight="700">
-        (single Layer)
+        (Single Layer)
       </text>
 
       {/* Right: Double Layer MUPS Tablet */}
@@ -486,7 +486,7 @@ export function DiagramMTab() {
 
       {/* Right-side Layer Labels */}
       <text x="204" y="27" fill="#111827" fontSize="12" fontWeight="800">
-        IR Layer(Micro or Nano particle)
+        IR Layer (Micro or Nano particle)
       </text>
       <text x="204" y="57" fill="#111827" fontSize="12" fontWeight="800">
         SR or ER Layer

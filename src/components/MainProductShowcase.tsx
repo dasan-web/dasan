@@ -47,7 +47,7 @@ const defaultProducts: ProductItem[] = [
   {
     id: 8,
     name: '디스포지정',
-    englishName: 'DISPOSE',
+    englishName: 'DISFORGE',
     type: '전문의약품',
     efficacy: '혈압강하제',
     ingredient: '암로디핀, 발사르탄',
@@ -67,7 +67,7 @@ const defaultProducts: ProductItem[] = [
   {
     id: 26,
     name: '프리투스정 50mg',
-    englishName: 'PRETUS 50mg',
+    englishName: 'PRITUSS 50mg',
     type: '전문의약품',
     efficacy: '호흡기관용약',
     ingredient: '프란루카스트수화물',
@@ -84,6 +84,32 @@ const getShowcaseImageUrl = (product: ProductItem) => {
   if (product.name.includes('세비텐션')) return '/images/products/showcase_sevitension.png';
   if (product.name.includes('프리투스')) return '/images/products/showcase_pretus.png';
   return product.file_url;
+};
+
+const EFFICACY_EN_MAP: Record<string, string> = {
+  '동맥경화용제': 'Antiplatelet / Lipid',
+  '혈압강하제': 'Antihypertensive',
+  '호흡기관용약': 'Respiratory',
+  '소화성궤양용제': 'Gastrointestinal',
+  '당뇨병용제': 'Antidiabetic',
+  '해열·진통·소염제': 'Analgesic / Anti-inflammatory',
+  '비뇨생식기관용약': 'Urological',
+  '중추신경계용약': 'CNS',
+};
+
+const getDisplayEfficacy = (efficacy: string | undefined, isEnglish: boolean | undefined) => {
+  if (!efficacy) return '';
+  if (!isEnglish) return efficacy;
+  if (EFFICACY_EN_MAP[efficacy]) return EFFICACY_EN_MAP[efficacy];
+  return /[가-힣]/.test(efficacy) ? 'Prescription Drug' : efficacy;
+};
+
+const getDisplayDesc = (product: ProductItem, isEnglish: boolean | undefined) => {
+  if (!isEnglish) {
+    return product.appearance || product.ingredient || '다산제약 고품질 완제의약품';
+  }
+  const engCandidate = [product.ingredient, product.appearance].find((v) => v && !/[가-힣]/.test(v));
+  return engCandidate || 'Dasan high-potency formulation';
 };
 
 export default function MainProductShowcase({ initialProducts }: MainProductShowcaseProps) {
@@ -367,7 +393,7 @@ export default function MainProductShowcase({ initialProducts }: MainProductShow
                             #{product.type === '전문의약품' ? (isEnglish ? 'ETC' : '전문의약품') : (isEnglish ? 'OTC' : '일반의약품')}
                           </span>
                           <span className="text-[11px] font-bold text-[#84bd00] bg-[#84bd00]/10 px-2.5 py-0.5 rounded-full">
-                            #{product.efficacy}
+                            #{getDisplayEfficacy(product.efficacy, isEnglish)}
                           </span>
                         </div>
 
@@ -378,7 +404,7 @@ export default function MainProductShowcase({ initialProducts }: MainProductShow
 
                         {/* Appearance / Trait Description */}
                         <p className="text-[11.5px] text-gray-500 font-normal line-clamp-2 leading-relaxed">
-                          {product.appearance || product.ingredient || (isEnglish ? 'Dasan high-potency formulation' : '다산제약 고품질 완제의약품')}
+                          {getDisplayDesc(product, isEnglish)}
                         </p>
                       </div>
 
@@ -389,7 +415,7 @@ export default function MainProductShowcase({ initialProducts }: MainProductShow
                           return imgUrl && /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(imgUrl) ? (
                             <img
                               src={imgUrl}
-                              alt={product.name}
+                              alt={isEnglish ? (product.englishName || product.name) : product.name}
                               className="w-full max-w-[280px] h-auto object-contain transition-transform duration-300"
                             />
                           ) : (

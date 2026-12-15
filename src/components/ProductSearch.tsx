@@ -424,7 +424,7 @@ export default function ProductSearch() {
                   />
                 ) : (
                   <span className="text-[10px] tracking-wider text-gray-300 font-extrabold uppercase select-none">
-                    DASAN PHARM
+                    Dasan Pharmaceutical
                   </span>
                 )}
               </div>
@@ -464,7 +464,7 @@ export default function ProductSearch() {
             onClick={() => handlePageChange(1)}
             disabled={currentPage === 1}
             className="w-8 h-8 flex items-center justify-center rounded-md border border-gray-200 text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed font-bold text-xs"
-            title="첫 페이지"
+            title={isEnglish ? 'First page' : '첫 페이지'}
           >
             &lt;&lt;
           </button>
@@ -474,7 +474,7 @@ export default function ProductSearch() {
             onClick={() => handlePageChange(Math.max(currentPage - 1, 1))}
             disabled={currentPage === 1}
             className="w-8 h-8 flex items-center justify-center rounded-md border border-gray-200 text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            title="이전 페이지"
+            title={isEnglish ? 'Previous page' : '이전 페이지'}
           >
             &lt;
           </button>
@@ -498,7 +498,7 @@ export default function ProductSearch() {
             onClick={() => handlePageChange(Math.min(currentPage + 1, totalPages))}
             disabled={currentPage === totalPages}
             className="w-8 h-8 flex items-center justify-center rounded-md border border-gray-200 text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            title="다음 페이지"
+            title={isEnglish ? 'Next page' : '다음 페이지'}
           >
             &gt;
           </button>
@@ -508,7 +508,7 @@ export default function ProductSearch() {
             onClick={() => handlePageChange(totalPages)}
             disabled={currentPage === totalPages}
             className="w-8 h-8 flex items-center justify-center rounded-md border border-gray-200 text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed font-bold text-xs"
-            title="마지막 페이지"
+            title={isEnglish ? 'Last page' : '마지막 페이지'}
           >
             &gt;&gt;
           </button>

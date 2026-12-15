@@ -105,7 +105,7 @@ export default async function Home() {
 
             {/* Slogan */}
             <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-pretendard font-bold text-white tracking-tight leading-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] select-none">
-              Happy people make the healthy world.
+              Happy people make a healthy world.
             </h2>
 
             {/* English Paragraph Description */}
@@ -161,7 +161,7 @@ export default async function Home() {
             <div className="flex flex-col sm:flex-row sm:items-center gap-4 md:gap-8">
               <div className="flex flex-col items-center gap-1">
                 <span className="text-white font-bold text-base md:text-lg tracking-wider tabular-nums leading-tight">
-                  02.2679.5206
+                  +82-2-2679-5206
                 </span>
                 <div className="grid grid-cols-[auto_auto_auto_auto] items-center gap-x-2.5 gap-y-0.5 text-white/85 font-medium text-[11px] md:text-xs leading-relaxed">
                   <span className="font-semibold text-white/95">Weekdays</span>

@@ -89,7 +89,7 @@ export default function AdminLoginPage() {
                 required
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="아이디를 입력해주세요"
+                placeholder="아이디를 입력해 주세요"
                 className="w-full bg-transparent border-none outline-none px-3 py-4 text-xs md:text-sm text-white placeholder-gray-500"
               />
             </div>
@@ -106,7 +106,7 @@ export default function AdminLoginPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="비밀번호를 입력해주세요"
+                placeholder="비밀번호를 입력해 주세요"
                 className="w-full bg-transparent border-none outline-none px-3 py-4 text-xs md:text-sm text-white placeholder-gray-500"
               />
             </div>

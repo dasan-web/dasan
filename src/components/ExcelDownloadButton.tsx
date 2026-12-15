@@ -29,7 +29,7 @@ export default function ExcelDownloadButton({
     const generateTableHtml = (title: string, data: string[][], isSummary = false) => {
       const thead = isSummary
         ? `<tr>
-            <th style="background-color: #367e47; color: white; padding: 10px; border: 1px solid #999;">${isEnglish ? 'Category (Unit: Million KRW)' : '재무 항목 (단위: 백만원)'}</th>
+            <th style="background-color: #367e47; color: white; padding: 10px; border: 1px solid #999;">${isEnglish ? 'Category (Unit: Million KRW)' : '재무 항목 (단위: 백만 원)'}</th>
             ${financialHeaders.map(h => `<th style="background-color: #367e47; color: white; padding: 10px; border: 1px solid #999;">${h}</th>`).join('')}
           </tr>`
         : `<tr>
@@ -66,8 +66,8 @@ export default function ExcelDownloadButton({
         <h2>${isEnglish ? 'Financial Data' : '재무제표 데이터'}</h2>
     `;
 
-    // Summary Table (Image 2)
-    htmlContent += generateTableHtml(isEnglish ? 'Summary' : '경영 실적 요약 (그림2)', [salesRow, profitRow], true);
+    // Summary Table
+    htmlContent += generateTableHtml(isEnglish ? 'Summary' : '경영 실적 요약', [salesRow, profitRow], true);
     
     // Balance Sheets
     htmlContent += generateTableHtml(isEnglish ? 'Consolidated Balance Sheet' : '연결 재무상태표', consolidatedBS);

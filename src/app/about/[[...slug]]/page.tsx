@@ -134,8 +134,8 @@ export default async function AboutCatchAllPage({ params }: Params) {
         // Parse competencies (그림1)
         let compList = [
           { title: '기술력 입증', desc: '30여 건 이상의 핵심 기술 특허와 국가 R&D 우수 과제 선정 레코드 보유' },
-          { title: '글로벌 규격 생산', desc: 'c-GMP 급 준수 스마트 팩토리를 통한 엄격한 품질관리 체계 확립' },
-          { title: '글로벌 파트너쉽', desc: '일본, 동남아, 남미 등 전세계 20여 개국 원료의약품 및 완제품 직수출' }
+          { title: '글로벌 규격 생산', desc: 'cGMP급 준수 스마트 팩토리를 통한 엄격한 품질관리 체계 확립' },
+          { title: '글로벌 파트너십', desc: '일본, 동남아, 남미 등 전 세계 20여 개국 원료의약품 및 완제품 직수출' }
         ];
         if (competenciesContent) {
           const parsed = competenciesContent.split('\n').map(line => {
@@ -172,7 +172,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
           { letter: 'A', name: 'Agility', subtitle: '변화와 실행', desc: '급변하는 글로벌 환경을 기민하게 포착하고, 망설임 없이 기회를 실행으로 바꿉니다.' },
           { letter: 'S', name: 'Synergy', subtitle: '상생과 협업', desc: '부서 간 벽을 허무는 소통과 글로벌 파트너사와의 상생을 통해 더 큰 가치를 창출합니다.' },
           { letter: 'A', name: 'Aspire', subtitle: '도전과 열정', desc: '새로운 기술과 글로벌 시장을 향해 멈추지 않는 도전정신으로 늘 한계에 맞섭니다.' },
-          { letter: 'N', name: 'Novelty', subtitle: 'Novelty', desc: '창의와 혁신|고정관념을 넘어서는 독자적인 아이디어로 다산제약만의 차별화된 솔루션을 구축합니다.' }
+          { letter: 'N', name: 'Novelty', subtitle: '창의와 혁신', desc: '고정관념을 넘어서는 독자적인 아이디어로 다산제약만의 차별화된 솔루션을 구축합니다.' }
         ];
         if (valuesContent) {
           const parsed = valuesContent.split('\n').map(line => {
@@ -264,8 +264,8 @@ export default async function AboutCatchAllPage({ params }: Params) {
           <Users size={20} key="users" />
         ];
 
-        let introTitle = '인류의 건강을 위한 혁신,다산제약';
-        let introBody = '다산제약은 1996년 설립 이후 끊임없는 연구개발과 과감한 투자를 통해 고품질의 의약품을 제공함으로써 국민 보건 증진과 삶의 질 향상에 기여해 왔습니다. 차별화된 제제 기술력을 보유한 개량신약 전문 제약회사로서 글로벌 시장을 무대로 뻗어나가고 있습니다.\n\n현재 마이크로캡슐화 기술 등 특화된 제형 기술을 중심으로 원료의약품 합성에서 완제의약품 제조까지 수직계열화를 완성하였으며, 이를 기반으로 글로벌 CDMO 기업으로 성장하고 있습니다.';
+        let introTitle = '인류의 건강을 위한 혁신, 다산제약';
+        let introBody = '다산제약은 1996년 설립 이후 끊임없는 연구개발과 과감한 투자를 통해 고품질의 의약품을 제공함으로써 국민 보건 증진과 삶의 질 향상에 기여해 왔습니다. 차별화된 제제 기술력을 보유한 개량신약 전문 제약회사로서 글로벌 시장을 무대로 뻗어 나가고 있습니다.\n\n현재 마이크로캡슐화 기술 등 특화된 제형 기술을 중심으로 원료의약품 합성에서 완제의약품 제조까지 수직계열화를 완성하였으며, 이를 기반으로 글로벌 CDMO 기업으로 성장하고 있습니다.';
 
         if (dbContent) {
           const parts = dbContent.split('|');
@@ -285,7 +285,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
           .replace(/CEO\s*메시지(\s*\(CEO\s*Message\))?/gi, '')
           .replace(/신뢰와 혁신으로 열어가는 더 건강한 미래/gi, '')
           .replace(/다산제약 홈페이지를 방문해 주신 고객과 주주, 그리고 협력사 여러분을 진심으로 환영합니다\.?/gi, '')
-          .replace(/1996년 첫 발을 내딛은 다산제약은 '차별화된 의약품 연구개발'이라는 확고한 신념을 바탕으로 대한민국 제약 산업과 함께 성장해 왔습니다\.?\s*우수한 제조 기술력과 엄격한 품질 관리를 기반으로 국내외 시장에서 두터운 신뢰를 쌓을 수 있었던 것은 모두 여러분의 변함없는 성원 덕분입니다\.?/gi, '')
+          .replace(/1996년 첫\s?발을 내[딛디][은딘] 다산제약은 '차별화된 의약품 연구개발'이라는 확고한 신념을 바탕으로 대한민국 제약 산업과 함께 성장해 왔습니다\.?\s*우수한 제조 기술력과 엄격한 품질 관리를 기반으로 국내외 시장에서 두터운 신뢰를 쌓을 수 있었던 것은 모두 여러분의 변함없는 성원 덕분입니다\.?/gi, '')
           .replace(/우리는 다산 정약용 선생의 실사구시(\(實事求是\))?\s*정신을 (바탕으로|이어받아) 최첨단 제조 공정 도입과 선진화된 인프라 구축을 통해 글로벌 기준에 부합하는 (고품질 )?의약품을 생산하고 있으며, 급변하는 제약 바이오 환경에 발맞추어 보다 신속하고 유연한 경영 체계를 확립해 나가고 있습니다\.?/gi, '')
           .replace(/나아가 임직원 모두가 창의적으로 역량을 발휘할 수 있는 조직 문화를 바탕으로, 현장에서 창출된 가치를 고객 및 주주 여러분과 함께 나누며 건강한 사회를 만드는 데 (기여하겠습니다|앞장서겠습니다)\.?/gi, '')
           .replace(/다산제약은 현실에 안주하지 않고, 질병으로 고통받는 이들에게 희망을 전하며 인류의 건강하고 행복한 삶에 기여하는 '글로벌 헬스케어 리더'로 끊임없이 도약할 것을 약속드립니다\.?/gi, '')
@@ -543,25 +543,25 @@ export default async function AboutCatchAllPage({ params }: Params) {
       case '/about/business-area': {
         const defaultBizItems = [
           { 
-            title: '자사 완제 의약품 사업', 
+            title: '자사 완제의약품 사업', 
             desc: '순환기, 호흡기, 비뇨기 중심의<br />우수한 제품 라인업 구축 및 생산·판매',
             image: '/images/business_hero1.jpg',
             link: '/business/finished/search'
           },
           { 
-            title: '수탁 완제 의약품 (CMO) 사업', 
+            title: '수탁 완제의약품(CMO) 사업', 
             desc: '독자적인 제제기술 및 공정 최적화를 통한<br />전문의약품 수탁 생산',
             image: '/images/business_hero2.jpg',
             link: '/business/cdmo'
           },
           { 
             title: '의약품 핵심 원료 및 중간체 사업', 
-            desc: '의약품 핵심 원료 및 중간체 개발 및 특허 확보,<br />신규 합성 및 신규 수입 원료 DMF 등록관리',
+            desc: '의약품 핵심 원료 및 중간체 개발 및 특허 확보,<br />신규 합성 및 신규 수입 원료 DMF 등록 관리',
             image: '/images/business_hero3.jpg',
             link: '/business/api/raw'
           },
           { 
-            title: '신약 및 신제형개발, 임상연구', 
+            title: '신약 및 신제형 개발, 임상연구', 
             desc: '저분자 신약 및 혁신 치료제 발굴부터,<br />신제형 개발, 개량신약 및 임상시험 연구',
             image: '/images/business_hero4.jpg',
             link: '/rd/activities'
@@ -732,7 +732,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
           events: TimelineEvent[];
         };
         let historyIntroTitle = '성장 연혁 (History)';
-        let historyIntroBody = '원천기술 확보에서 글로벌 고성장·고수익 창출 기업으로 도약해 온 다산제약의 발자취입니다';
+        let historyIntroBody = '원천기술 확보에서 글로벌 고성장·고수익 창출 기업으로 도약해 온 다산제약의 발자취입니다.';
         let timelineData: TimelineEra[] = [];
 
         // Define default timeline (최신순: 2022 ~ Present부터 표시)
@@ -742,9 +742,9 @@ export default async function AboutCatchAllPage({ params }: Params) {
             eraSubtitle: '도약기',
             events: [
               { year: '2025', details: ['• 환경부 한국환경공단 스마트생태공장 구축 사업 선정'] },
-              { year: '2024', details: ['• 중소벤처기업부 글로벌강소기업 1000+ 프로젝트 선정 / 식약처 공급망 안정화 선도 사업자 선정 / 안전보건경영시스템(ISO 45001) 인증 획득 / 중국 \'안휘허이다산의약유한회사\' 합작법인 설립'] },
+              { year: '2024', details: ['• 중소벤처기업부 글로벌 강소기업 1000+ 프로젝트 선정 / 식약처 공급망 안정화 선도 사업자 선정 / 안전보건경영시스템(ISO 45001) 인증 획득 / 중국 \'안휘허이다산의약유한회사\' 합작법인 설립'] },
               { year: '2023', details: ['• 부패방지경영시스템(ISO 37001) 인증 획득'] },
-              { year: '2022', details: ['• 무역의날 산자부 장관표창 및 700만불 수출탑 수상 / 혁신성장 유공중소기업 장관상 수상 / 의약품수출분야 보건복지부 장관상 수상 / 4년 연속 청년친화 강소기업 선정'] }
+              { year: '2022', details: ['• 무역의 날 산업부 장관 표창 및 700만 불 수출의 탑 수상 / 혁신성장 유공 중소기업 장관상 수상 / 의약품 수출 분야 보건복지부 장관상 수상 / 4년 연속 청년친화 강소기업 선정'] }
             ]
           },
           {
@@ -753,7 +753,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
             events: [
               { year: '2021', details: ['• 충청남도 우수기업인상 수상 / 좋은 일자리 기업 선정 / 글로벌 강소기업 선정'] },
               { year: '2020', details: ['• 충청남도 유망 중소기업 선정'] },
-              { year: '2019', details: ['• 매출 500억 원 달성 / 아산 제2공장 완공 / 심양연구소(중국 랴오닝성) 확장'] },
+              { year: '2019', details: ['• 매출 500억 원 달성 / 아산 제2공장 완공 / 선양연구소(중국 랴오닝성) 확장'] },
               { year: '2018', details: ['• 중앙연구소 통합 개소'] },
               { year: '2017', details: ['• 사명 변경 ("주식회사 다산제약")'] },
               { year: '2016', details: ['• 중앙연구소 확장 이전'] },
@@ -765,7 +765,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
             eraSubtitle: '설립기',
             events: [
               { year: '2011', details: ['• \'KIBO 성공기업\' 선정'] },
-              { year: '2009', details: ['• 300만불 수출탑 수상'] },
+              { year: '2009', details: ['• 300만 불 수출의 탑 수상'] },
               { year: '2008', details: ['• 매출 100억 원 달성 / KGMP 인증'] },
               { year: '2007', details: ['• 기술혁신형중소기업(INNO-BIZ) 인증 / 3D Clean 사업장 인증'] },
               { year: '2002', details: ['• BGMP 인증'] },
@@ -885,27 +885,27 @@ export default async function AboutCatchAllPage({ params }: Params) {
         let ciIntro = '육각형 심볼은 분자 구조와 함께 안정성과 신뢰를 상징하며, 대각선으로 절제된 워드마크는 혁신성과 기술적 진보를 표현합니다. 내부의 흐름형 그래픽(그라데이션-잎)은 생명과 기술의 연결을 의미하고, 그린 컬러는 생명·친환경·신뢰의 가치를 담고 있습니다.';
         
         let primaryLogoTitle = 'Primary Logo';
-        let primaryLogoDesc = '다산제약 브랜드 아이덴티티를 대표하는 메인 로고입니다, 대내외 다양한 커뮤니케이션에 최우선으로 사용합니다.\n다산제약의 메인 로고는 각 형태에 따라 비례를 조정한 것이므로, 글자와 도형의 형태, 굵기, 비례 등을 임의로 변경할 수 없습니다.';
-        let primaryLogoPrint = '인쇄용: 가로기준 권장: 30mm이상, 최소: 25mm';
-        let primaryLogoDigital = '디지털: 가로기준 권장: 130px이상, 최소 120px';
-        let primaryLogoFooter = '로고 활용 시 규정된 최소 사이즈 미만의 사용을 금합니다. 모바일 애플리케이션 등 작게 적용될 수 밖에 없는 매체에서는 주어진 공간에서 최대한 크게 보일 수 있게 적용합니다.';
+        let primaryLogoDesc = '다산제약 브랜드 아이덴티티를 대표하는 메인 로고입니다. 대내외 다양한 커뮤니케이션에 최우선으로 사용합니다.\n다산제약의 메인 로고는 각 형태에 따라 비례를 조정한 것이므로, 글자와 도형의 형태, 굵기, 비례 등을 임의로 변경할 수 없습니다.';
+        let primaryLogoPrint = '인쇄용: 가로 기준 권장 30mm 이상, 최소 25mm';
+        let primaryLogoDigital = '디지털: 가로 기준 권장 130px 이상, 최소 120px';
+        let primaryLogoFooter = '로고 활용 시 규정된 최소 사이즈 미만의 사용을 금합니다. 모바일 애플리케이션 등 작게 적용될 수밖에 없는 매체에서는 주어진 공간에서 최대한 크게 보일 수 있게 적용합니다.';
         
         let secondaryLogoTitle = 'Secondary Logo';
-        let secondaryLogoDesc = '시그니처 조합형(가로 , 세로, 워드마크)';
-        let secondaryLogoPrint1 = '인쇄용: 가로기준 권장: 70mm이상, 최소: 66mm';
-        let secondaryLogoDigital1 = '디지털: 가로기준 권장: 240px이상, 최소 220px';
-        let secondaryLogoPrint2 = '인쇄용: 가로기준 권장: 30mm이상, 최소: 25mm';
-        let secondaryLogoDigital2 = '디지털: 가로기준 권장: 130px이상, 최소 120px';
-        let secondaryLogoPrint3 = '인쇄용: 가로기준 권장: 30mm이상, 최소: 25mm';
-        let secondaryLogoDigital3 = '디지털: 가로기준 권장: 100px이상, 최소 80px';
+        let secondaryLogoDesc = '시그니처 조합형(가로, 세로, 워드마크)';
+        let secondaryLogoPrint1 = '인쇄용: 가로 기준 권장 70mm 이상, 최소 66mm';
+        let secondaryLogoDigital1 = '디지털: 가로 기준 권장 240px 이상, 최소 220px';
+        let secondaryLogoPrint2 = '인쇄용: 가로 기준 권장 30mm 이상, 최소 25mm';
+        let secondaryLogoDigital2 = '디지털: 가로 기준 권장 130px 이상, 최소 120px';
+        let secondaryLogoPrint3 = '인쇄용: 가로 기준 권장 30mm 이상, 최소 25mm';
+        let secondaryLogoDigital3 = '디지털: 가로 기준 권장 100px 이상, 최소 80px';
 
         let primaryColorTitle = 'Primary Color';
         let primaryColorDesc = '색상은 브랜드 아이덴티티를 전달하는 핵심적인 요소로 일관성 있는 이미지 구축을 위하여 지정된 색상 값을 참고하여 사용하는 것을 권장합니다.';
         
         let colors = [
-          { name: 'DASAN GREEN', desc: '생명력, 인류의 건강, 지속가능한 경영 가치 상징', cmyk: '90,30,90,0', rgb: '0, 137, 83', pantone: '3425 C', hex: '#008953' },
-          { name: 'Dasan Light Green', desc: '생동감과 확장성을 담은 컬러로, 브랜드에 유연한 흐름과 밝은 에너지를 더해주는 보조 컬러', cmyk: '50,0,100,0', rgb: '132, 189, 0', pantone: '376 C', hex: '#84BD00' },
-          { name: 'DASAN CHARCOAL', desc: '기술적인 전문성, 정직한 기업 경영과 신뢰성 상징', cmyk: '0,0,0,70', rgb: '99, 102, 106', pantone: 'Cool Gray 10 C', hex: '#63666A' }
+          { name: 'DASAN GREEN', desc: '생명력, 인류의 건강, 지속 가능한 경영 가치 상징', cmyk: '90, 30, 90, 0', rgb: '0, 137, 83', pantone: '3425 C', hex: '#008953' },
+          { name: 'DASAN LIGHT GREEN', desc: '생동감과 확장성을 담은 컬러로, 브랜드에 유연한 흐름과 밝은 에너지를 더해주는 보조 컬러', cmyk: '50, 0, 100, 0', rgb: '132, 189, 0', pantone: '376 C', hex: '#84BD00' },
+          { name: 'DASAN CHARCOAL', desc: '기술적인 전문성, 정직한 기업 경영과 신뢰성 상징', cmyk: '0, 0, 0, 70', rgb: '99, 102, 106', pantone: 'Cool Gray 10 C', hex: '#63666A' }
         ];
 
         let logoColorUsageTitle = 'Logo Color Usage Guideline';
@@ -913,7 +913,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
         let logoColorFooter = '배경 명도에 따라 가독성을 우선 고려합니다. 기본은 오리지널 컬러를 사용하며, 필요 시 White 또는 Soft Black 로고로 대체합니다.\n색상 변경은 사전 승인 후 적용합니다.';
 
         let clearSpaceTitle = 'Clear Space';
-        let clearSpaceDesc = '로고 최상의 시각적 효과 가독성 및 식별을 보장하기 위해\n단독 적용 시 최소 사용 여백을 유지해야 합니다.';
+        let clearSpaceDesc = '로고 최상의 시각적 효과, 가독성 및 식별을 보장하기 위해\n단독 적용 시 최소 사용 여백을 유지해야 합니다.';
         let clearSpaceTipTitle = '외부 사용자 Tip';
         let clearSpaceTip1 = '1. 심볼(육각형) 높이를 잽니다.';
         let clearSpaceTip2 = '2. 그 절반 위치에 가상의 수평선을 긋습니다.';
@@ -937,7 +937,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
           '복잡한 패턴 위에 로고를 적용하는 경우',
           '채도가 유사한 배경색에 로고를\n적용하는 경우',
           '복잡한 이미지 위에 로고를 적용하는 경우',
-          '로고에 그림자를 적용하는경우'
+          '로고에 그림자를 적용하는 경우'
         ];
 
         // DB Data Overrides
@@ -1049,11 +1049,11 @@ export default async function AboutCatchAllPage({ params }: Params) {
             <div className="pt-16 border-t border-gray-100">
               <h3 className="text-3xl font-bold text-[#2A5C43] mb-6">Clear Space</h3>
               <p className="text-gray-600 leading-relaxed break-keep mb-4 text-[15px]">
-                로고 최상의 시각적 효과 가독성 및 식별을 보장하기 위해 단독 적용 시 최소 사용 여백을 유지해야 합니다. 표시된 심볼 주변 공간은 최소 여백을 나타내며 이 공간에는 다른 요소가 나타나지 않도록 적용하여야 합니다.<br/>
+                로고 최상의 시각적 효과, 가독성 및 식별을 보장하기 위해 단독 적용 시 최소 사용 여백을 유지해야 합니다. 표시된 심볼 주변 공간은 최소 여백을 나타내며 이 공간에는 다른 요소가 나타나지 않도록 적용하여야 합니다.<br/>
                 <strong>(서브 로고형도 동일하게 적용합니다.)</strong>
               </p>
               <p className="text-gray-600 leading-relaxed break-keep mb-8 text-[15px]">
-                최소 공간 규정의 기준 단위(X)는 심볼(육각형)의 절반 높이를 기준으로 설정한 가상선과 워드마크(DASAN) 상단 간의 거리에서 도출하였습니다. 이는 심볼과 워드마크간의 구조적 비례 관계를 반영한 값으로, 로고의 일체감과 시각적 균형을 유지하기 위한 기준입니다.
+                최소 공간 규정의 기준 단위(X)는 심볼(육각형)의 절반 높이를 기준으로 설정한 가상선과 워드마크(DASAN) 상단 간의 거리에서 도출하였습니다. 이는 심볼과 워드마크 간의 구조적 비례 관계를 반영한 값으로, 로고의 일체감과 시각적 균형을 유지하기 위한 기준입니다.
               </p>
               
               <div className="bg-[#2A5C43] text-white inline-block px-4 py-1.5 rounded-full text-sm font-bold mb-4">외부 사용자 Tip</div>
@@ -1075,19 +1075,21 @@ export default async function AboutCatchAllPage({ params }: Params) {
               
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-20">
                 {colors.map((c, i) => {
+                  const upperName = c.name.toUpperCase();
                   let finalHex = c.hex;
-                  if (c.name === 'DASAN GREEN') finalHex = '#008953';
-                  if (c.name === 'Dasan Light Green') finalHex = '#84BD00';
-                  if (c.name === 'DASAN CHARCOAL') finalHex = '#63666A';
+                  if (upperName === 'DASAN GREEN') finalHex = '#008953';
+                  if (upperName === 'DASAN LIGHT GREEN') finalHex = '#84BD00';
+                  if (upperName === 'DASAN CHARCOAL') finalHex = '#63666A';
+                  const isLightGreen = upperName === 'DASAN LIGHT GREEN';
                   
                   return (
                   <div key={i} className="rounded-3xl p-5 sm:p-8 text-white flex flex-col justify-between shadow-md" style={{backgroundColor: finalHex}}>
                     <div>
                       <h4 className="text-xl sm:text-2xl font-bold mb-4">{c.name}</h4>
                       {(typeof c.desc === 'string' && (c.desc.includes('<p') || c.desc.includes('<h'))) ? (
-                        <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(c.desc) }} className={`[&_p]:text-[12px] xl:[&_p]:text-[13px] [&_p]:opacity-90 [&_p]:leading-relaxed [&_p]:mb-8 [&_p]:break-keep ${c.name === 'Dasan Light Green' ? '' : 'xl:[&_p]:whitespace-nowrap'} [&_p]:tracking-tight [&_p]:font-medium [&_h4]:font-bold [&_strong]:font-bold`} />
+                        <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(c.desc) }} className={`[&_p]:text-[12px] xl:[&_p]:text-[13px] [&_p]:opacity-90 [&_p]:leading-relaxed [&_p]:mb-8 [&_p]:break-keep ${isLightGreen ? '' : 'xl:[&_p]:whitespace-nowrap'} [&_p]:tracking-tight [&_p]:font-medium [&_h4]:font-bold [&_strong]:font-bold`} />
                       ) : (
-                        <p className={`text-[12px] xl:text-[13px] opacity-90 leading-relaxed mb-8 break-keep ${c.name === 'Dasan Light Green' ? '' : 'xl:whitespace-nowrap'} tracking-tight font-medium`}>{c.desc}</p>
+                        <p className={`text-[12px] xl:text-[13px] opacity-90 leading-relaxed mb-8 break-keep ${isLightGreen ? '' : 'xl:whitespace-nowrap'} tracking-tight font-medium`}>{c.desc}</p>
                       )}
                     </div>
                     <div className="flex flex-col sm:flex-row justify-between text-xs font-mono bg-black/10 p-4 rounded-2xl gap-3 sm:gap-2">
@@ -1506,7 +1508,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
         let dartUrl = 'https://dart.fss.or.kr/html/search/SearchCompanyIR3_M.html?textCrpNM=%EB%8B%A4%EC%82%B0%EC%A0%9C%EC%95%BD';
         
         let financialHeaders = ['2023년 (개별)', '2024년 (개별)', '2025년 (연결)'];
-        let salesRow = ['매출액', '79,275', '92,734', '110,191'];
+        let salesRow = ['매출액', '79,275', '92,734', '110,192'];
         let profitRow = ['영업이익', '2,389', '6,068', '338'];
         let rdRow = ['R&D 투자액', '9,500', '12,000', '13,500'];
 
@@ -1701,7 +1703,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
               id: 11,
               category: 'ir',
               title: '2026년 제1분기 재무 성과 요약 및 IR 공시 안내',
-              content: '1분기 매출 증가율 및 연구개발 R&D 투자 비율 등 핵심 재무 실적이 공시 정보에 공식적으로 반영되었습니다.',
+              content: '1분기 매출 증가율 및 연구개발(R&D) 투자 비율 등 핵심 재무 실적이 공시 정보에 공식적으로 반영되었습니다.',
               views: 56,
               created_at: new Date().toISOString(),
             },

@@ -99,11 +99,11 @@ const locations: LocationInfo[] = [
     lat: 41.6906,
     lng: 123.4779,
     placeName: '다산제약 중국 선양연구소',
-    address: 'Room 310, Building F9, Shangshengou Village, Hunnan District, Shenyang, Liaoning, 중국 110179',
+    address: 'Room 310, Building F9, Shangshengou Village, Hunnan District, Shenyang, Liaoning, China 110179',
     tel: '',
     subway: [
-      '심양 트램 1·2호선 궈지롼젠위안(国际软件园)역 하차',
-      '심양 지하철 2호선 취안윈루(全运路)역 또는 백탑하(白塔河路)역 하차 후 택시 이동'
+      '선양 트램 1·2호선 궈지롼젠위안(国际软件园)역 하차',
+      '선양 지하철 2호선 취안윈루(全运路)역 또는 바이타허루(白塔河路)역 하차 후 택시 이동'
     ],
     bus: [
       '선양국제소프트웨어파크(Shenyang International Software Park) 방면 버스 이용',
@@ -112,11 +112,11 @@ const locations: LocationInfo[] = [
   },
   {
     id: 'anhui',
-    name: '중국 안휘성 공장',
+    name: '중국 안후이성 공장',
     subName: '',
     lat: 32.674439,
     lng: 118.916379,
-    placeName: '다산제약 중국 안휘성 공장 (안휘허이다산의약)',
+    placeName: '다산제약 중국 안후이성 공장 (안휘허이다산의약)',
     address: '安徽省滁州市天长市滁州高新技术产业开发区经十一路8号 (안후이성 추저우시 톈창시 추저우 고신기술산업개발구 징11로 8호)',
     tel: '',
     subway: [
@@ -188,7 +188,7 @@ export default function LocationMapSection({ dbContent, hideBackButton = false }
       lat: 36.7589,
       lng: 126.8687,
       placeName: 'Dasan Pharmaceutical Asan Plant 1',
-      address: '342 Deogam-sanro, Dogo-myeon, Asan-si, Chungcheongnam-do',
+      address: '342 Deogamsan-ro, Dogo-myeon, Asan-si, Chungcheongnam-do',
       tel: '041-543-5311',
       subway: [
         'Take a taxi after getting off at Sinchang Stn (Line 1) (approx. 10 mins)',
@@ -206,7 +206,7 @@ export default function LocationMapSection({ dbContent, hideBackButton = false }
       lat: 36.7621,
       lng: 126.8698,
       placeName: 'Dasan Pharmaceutical Asan Plant 2',
-      address: '381 Deogam-sanro, Dogo-myeon, Asan-si, Chungcheongnam-do',
+      address: '381 Deogamsan-ro, Dogo-myeon, Asan-si, Chungcheongnam-do',
       tel: '041-428-9484',
       subway: [
         'Take a taxi after getting off at Sinchang Stn (Line 1) (approx. 10 mins)',
@@ -257,7 +257,7 @@ export default function LocationMapSection({ dbContent, hideBackButton = false }
 
   let displayLocations = isEnglish ? enLocations : locations;
 
-  if (dbContent) {
+  if (dbContent && !isEnglish) {
     const lines = dbContent.split('\n');
     displayLocations = [
       {
@@ -315,18 +315,18 @@ export default function LocationMapSection({ dbContent, hideBackButton = false }
         lat: parseFloat((lines[34] || '').split(',')[0]) || 41.6906,
         lng: parseFloat((lines[34] || '').split(',')[1]) || 123.4779,
         placeName: lines[35] || '다산제약 중국 선양연구소',
-        address: lines[36] || 'Room 310, Building F9, Shangshengou Village, Hunnan District, Shenyang, Liaoning, 중국 110179',
+        address: lines[36] || 'Room 310, Building F9, Shangshengou Village, Hunnan District, Shenyang, Liaoning, China 110179',
         tel: (lines[37] && lines[37] !== '-') ? lines[37] : '',
-        subway: (lines[38] || '심양 트램 1·2호선 궈지롼젠위안(国际软件园)역 하차|심양 지하철 2호선 취안윈루(全运路)역 또는 백탑하(白塔河路)역 하차 후 택시 이동').split('|').filter(Boolean),
+        subway: (lines[38] || '선양 트램 1·2호선 궈지롼젠위안(国际软件园)역 하차|선양 지하철 2호선 취안윈루(全运路)역 또는 바이타허루(白塔河路)역 하차 후 택시 이동').split('|').filter(Boolean),
         bus: (lines[39] || '선양국제소프트웨어파크(Shenyang International Software Park) 방면 버스 이용|상성거우(上深沟, Shangshengou) 또는 소프트웨어파크 F동 인근 하차').split('|').filter(Boolean),
       },
       {
         id: 'anhui',
-        name: (lines[40] && !lines[40].trim().startsWith('/') && !lines[40].trim().startsWith('http')) ? lines[40] : (isEnglish ? 'Anhui Plant (China)' : '중국 안휘성 공장'),
+        name: (lines[40] && !lines[40].trim().startsWith('/') && !lines[40].trim().startsWith('http')) ? lines[40] : (isEnglish ? 'Anhui Plant (China)' : '중국 안후이성 공장'),
         subName: lines[41] || '',
         lat: parseFloat((lines[42] || '').split(',')[0]) || 32.674439,
         lng: parseFloat((lines[42] || '').split(',')[1]) || 118.916379,
-        placeName: lines[43] || (isEnglish ? 'Dasan Pharmaceutical China Anhui Plant' : '다산제약 중국 안휘성 공장 (안휘허이다산의약)'),
+        placeName: lines[43] || (isEnglish ? 'Dasan Pharmaceutical China Anhui Plant' : '다산제약 중국 안후이성 공장 (안휘허이다산의약)'),
         address: lines[44] || (isEnglish ? 'No. 8, Jing 11th Road, Chuzhou High-tech Industrial Development Zone, Tianchang City, Chuzhou City, Anhui Province, China' : '安徽省滁州市天长市滁州高新技术产业开发区经十一路8号 (안후이성 추저우시 톈창시 추저우 고신기술산업개발구 징11로 8호)'),
         tel: (lines[45] && lines[45] !== '-') ? lines[45] : '',
         subway: (lines[46] || (isEnglish ? 'Nanjing Lukou International Airport (NKG) / Tianchang Coach Terminal transfer|High-speed rail Chuzhou Station or Nanjing South Station + taxi transfer' : '난징 루커우 국제공항(NKG) 또는 톈창시 시외버스터미널 연계 차량 이동|고속철도 추저우역(滁州站) 또는 난징남역(南京南站) 하차 후 차량 이동')).split('|').filter(Boolean),

@@ -209,7 +209,7 @@ export default function InquiryCheckPage() {
                         setVerifyNotice('');
                         setError('');
                       }}
-                      placeholder="example@dasan.com"
+                      placeholder="example@dspharm.com"
                       required
                       className="w-full pl-10 pr-4 py-3 rounded-lg border border-gray-200 focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 text-sm text-brand-blue outline-none transition-all placeholder:text-gray-400"
                     />
@@ -320,7 +320,7 @@ export default function InquiryCheckPage() {
                     <div className="text-center py-6 text-rose-500 text-sm">{error}</div>
                   ) : inquiries.length === 0 ? (
                     <div className="text-center py-12 text-gray-400 text-sm">
-                      No inquiries found registered with the entered email ({email}).
+                      No inquiries were found under the entered email address ({email}).
                     </div>
                   ) : (
                     <div className="space-y-4">
@@ -375,7 +375,7 @@ export default function InquiryCheckPage() {
                                   <div className="border-t border-gray-200/70 pt-4 space-y-1">
                                     <span className="text-[10px] text-brand-teal font-bold uppercase tracking-wider block">Response Info</span>
                                     <div className="text-gray-500 italic text-xs">
-                                      Submitted inquiries are reviewed sequentially by our team. We will reply to your registered email ({item.email}) or contact number.
+                                      Submitted inquiries are reviewed sequentially by our team. We will respond via your registered email ({item.email}) or phone number.
                                     </div>
                                   </div>
                                 </div>

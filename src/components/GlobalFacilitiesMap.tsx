@@ -68,7 +68,7 @@ const FACILITIES_DATA: FacilityLocation[] = [
     category: '본사 거점',
     enCategory: 'Headquarters',
     pic3Tag: '',
-    pic3Title: '서울사무실',
+    pic3Title: '서울 사무실',
     pic3Desc: '경영, 영업, 구매, 사업개발 등 지속 가능한 미래 성장 전략 수립',
     enPic3Tag: '',
     enPic3Title: 'Seoul Office',
@@ -145,10 +145,10 @@ const FACILITIES_DATA: FacilityLocation[] = [
     tel: '031-546-8200',
     role: '약물전달시스템(DDS) 플랫폼 기술 개발, 복합 개량신약 제제 연구 및 원료의약품(API) 고효율 합성 공정 총괄',
     enRole: 'Formulation DDS platform design, combination incrementally modified drugs (IMD), and API synthesis development.',
-    description: '고난도 약물 방출 제어 기술과 마이크로 펠렛 코팅 기술을 기반으로 혁신적인 개량신약 및 차별화된 원료의약품 합성 연구를 선도합니다.',
+    description: '고난도 약물 방출 제어 기술과 마이크로 펠릿 코팅 기술을 기반으로 혁신적인 개량신약 및 차별화된 원료의약품 합성 연구를 선도합니다.',
     enDescription: 'Leading advanced drug delivery systems (DDS) and micro-pellet formulation technologies for differentiated modified drugs and API synthesis.',
     keyFeatures: [
-      'DDS(Drug Delivery System) 서방형/다층 펠렛 제형 개발',
+      'DDS(Drug Delivery System) 서방형/다층 펠릿 제형 개발',
       '초고성능 액체크로마토그래피(UPLC), 나노 입도분석기 등 첨단 분석 인프라',
       '자체 API 합성 공정 최적화 및 제네릭 차별화 연구'
     ],
@@ -202,7 +202,7 @@ const FACILITIES_DATA: FacilityLocation[] = [
     lng: 126.926416,
     labelPositionClass: 'right-5 top-1/2 -translate-y-1/2', // Left of pointer (West)
     address: '충청남도 아산시 도고면 덕암산로 342 (와산리 10번지)',
-    enAddress: '342 Deogam-sanro, Dogo-myeon, Asan-si, Chungcheongnam-do, Korea',
+    enAddress: '342 Deogamsan-ro, Dogo-myeon, Asan-si, Chungcheongnam-do, Korea',
     tel: '041-543-5311',
     role: '원료 및 완제의약품 생산본부, cGMP 및 KGMP 규격에 부합하는 우수 의약품 대량 제조',
     enRole: 'API & finished dosage production conforming to cGMP/KGMP standards, mass solid dosage production.',
@@ -263,7 +263,7 @@ const FACILITIES_DATA: FacilityLocation[] = [
     lng: 126.923416,
     labelPositionClass: 'top-5 left-1/2 -translate-x-1/2', // Below pointer (South)
     address: '충청남도 아산시 도고면 덕암산로 381 (와산리 30번지)',
-    enAddress: '381 Deogam-sanro, Dogo-myeon, Asan-si, Chungcheongnam-do, Korea',
+    enAddress: '381 Deogamsan-ro, Dogo-myeon, Asan-si, Chungcheongnam-do, Korea',
     tel: '041-428-9484',
     role: '내용고형제 대량 생산 체제 및 최첨단 스마트 자동화 패키징, 항온항습 스마트 물류창고 운영',
     enRole: 'Mass solid formulation packaging automation and real-time climate-controlled smart logistics.',
@@ -342,8 +342,8 @@ const FACILITIES_DATA: FacilityLocation[] = [
     ],
     transport: {
       subway: [
-        '심양 트램 1·2호선 궈지롼젠위안(国际软件园)역 하차',
-        '심양 지하철 2호선 취안윈루(全运路)역 또는 백탑하(白塔河路)역 하차 후 택시 환승'
+        '선양 트램 1·2호선 궈지롼젠위안(国际软件园)역 하차',
+        '선양 지하철 2호선 취안윈루(全运路)역 또는 바이타허루(白塔河路)역 하차 후 택시 환승'
       ],
       bus: [
         '선양국제소프트웨어파크(Shenyang International Software Park) 방면 버스 이용',
@@ -365,14 +365,14 @@ const FACILITIES_DATA: FacilityLocation[] = [
   },
   {
     id: 'anhui',
-    shortName: '중국 안휘성 공장',
+    shortName: '중국 안후이성 공장',
     enShortName: 'Anhui Plant (China)',
-    name: '다산제약 중국 안휘성 공장 (Anhui Plant)',
+    name: '다산제약 중국 안후이성 공장 (Anhui Plant)',
     enName: 'Dasan Pharmaceutical China Anhui Plant',
     category: '글로벌 생산 거점',
     enCategory: 'Global Manufacturing Plant',
     pic3Tag: 'PRODUCTION BASE · 해외',
-    pic3Title: '중국 안휘성 공장 (안휘허이다산의약)',
+    pic3Title: '중국 안후이성 공장 (안휘허이다산의약)',
     pic3Desc: '중국 및 글로벌 시장 공급을 위한 첨단 의약품 생산 제조 거점',
     enPic3Tag: 'PRODUCTION BASE · OVERSEAS',
     enPic3Title: 'China Anhui Plant (Anhui Heyi Dasan Pharma)',
@@ -864,7 +864,7 @@ export default function GlobalFacilitiesMap({ isEnglish = false }: { isEnglish?:
               type="button"
               onClick={handleResetView}
               className="bg-white/95 backdrop-blur-md hover:bg-white text-gray-800 px-3 py-2 rounded-xl text-xs font-extrabold border border-gray-200 shadow-md transition-all flex items-center gap-1.5 cursor-pointer hover:text-blue-600 hover:border-blue-300"
-              title="초기 전체 화면으로 바로 돌아갑니다"
+              title={isEnglish ? 'Return to initial full map view' : '초기 전체 화면으로 바로 돌아갑니다'}
             >
               <RotateCcw size={13} className="text-blue-600" />
               <span>{isEnglish ? 'Initial View' : '처음 화면'}</span>

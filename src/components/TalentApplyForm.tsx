@@ -109,7 +109,7 @@ export default function TalentApplyForm({ isEnglish = false }: TalentApplyFormPr
 
   const handleSendVerification = async () => {
     if (!email || !email.includes('@')) {
-      setVerificationError(isEnglish ? 'Please enter a valid email address.' : '올바른 이메일 주소를 입력해주세요.');
+      setVerificationError(isEnglish ? 'Please enter a valid email address.' : '올바른 이메일 주소를 입력해 주세요.');
       return;
     }
     setVerifying(true);
@@ -128,7 +128,7 @@ export default function TalentApplyForm({ isEnglish = false }: TalentApplyFormPr
         setVerificationNotice(
           isEnglish
             ? 'Verification code has been sent to your email.'
-            : '인증번호가 이메일로 발송되었습니다. 메일함을 확인해주세요.'
+            : '인증번호가 이메일로 발송되었습니다. 메일함을 확인해 주세요.'
         );
       } else {
         setVerificationError(data.error || (isEnglish ? 'Failed to send verification code.' : '인증번호 발송에 실패했습니다.'));
@@ -240,7 +240,7 @@ export default function TalentApplyForm({ isEnglish = false }: TalentApplyFormPr
       setFileUrl(data.url);
       setFileName(data.name || selected.name);
     } catch (err: any) {
-      setUploadError(isEnglish ? 'File upload failed. Please try again.' : '파일 업로드에 실패했습니다. 다시 시도해주세요.');
+      setUploadError(isEnglish ? 'File upload failed. Please try again.' : '파일 업로드에 실패했습니다. 다시 시도해 주세요.');
       setFile(null);
       setFileName('');
       setFileUrl('');
@@ -258,7 +258,7 @@ export default function TalentApplyForm({ isEnglish = false }: TalentApplyFormPr
     }
 
     if (!isEmailVerified) {
-      alert(isEnglish ? 'Please verify your email address.' : '이메일 인증을 완료해주세요.');
+      alert(isEnglish ? 'Please verify your email address.' : '이메일 인증을 완료해 주세요.');
       return;
     }
 
@@ -295,8 +295,8 @@ export default function TalentApplyForm({ isEnglish = false }: TalentApplyFormPr
 
       setSubmitStatus('success');
       setSubmitMessage(isEnglish 
-        ? 'Your application has been successfully registered to our Talent Pool! We will contact you on priority when a matching position opens.' 
-        : '상시 인재풀 등록이 완료되었습니다! 적합한 포지션 소요 발생 시 기재해주신 연락처로 최우선 안내해 드리겠습니다.');
+        ? 'Your application has been successfully registered in our Talent Pool! We will contact you with priority when a matching position opens.' 
+        : '상시 인재풀 등록이 완료되었습니다! 적합한 포지션 소요 발생 시 기재해 주신 연락처로 최우선 안내해 드리겠습니다.');
       
       setName('');
       setPhone('');
@@ -381,7 +381,7 @@ export default function TalentApplyForm({ isEnglish = false }: TalentApplyFormPr
           </h3>
           <p className="text-xs sm:text-sm text-slate-500 leading-relaxed break-keep">
             {isEnglish 
-              ? 'Register your profile in our talent pool. We will review your application on priority whenever corresponding positions open.' 
+              ? 'Register your profile in our talent pool. We will review your application with priority whenever corresponding positions open.' 
               : '다산제약 상시 인재풀에 지원서를 등록해 주시면, 해당 직무 채용 소요 발생 시 최우선으로 검토 후 개별 연락을 드립니다.'}
           </p>
         </div>
@@ -520,9 +520,9 @@ export default function TalentApplyForm({ isEnglish = false }: TalentApplyFormPr
                 }`}
               >
                 {isEmailVerified
-                  ? (isEnglish ? '✓ Verified' : '✓ 인증완료')
+                  ? (isEnglish ? '✓ Verified' : '✓ 인증 완료')
                   : verifying && !verificationSent
-                  ? (isEnglish ? 'Sending...' : '발송중...')
+                  ? (isEnglish ? 'Sending...' : '발송 중...')
                   : verificationSent
                   ? (isEnglish ? 'Resend' : '재발송')
                   : (isEnglish ? 'Send Code' : '인증번호 발송')}
@@ -565,7 +565,7 @@ export default function TalentApplyForm({ isEnglish = false }: TalentApplyFormPr
                   disabled={verifying || verificationCode.length < 6}
                   className="px-4 py-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-xl transition-colors disabled:opacity-50 whitespace-nowrap shadow-xs cursor-pointer shrink-0"
                 >
-                  {verifying ? (isEnglish ? 'Verifying...' : '확인중') : (isEnglish ? 'Verify' : '확인')}
+                  {verifying ? (isEnglish ? 'Verifying...' : '확인 중') : (isEnglish ? 'Verify' : '확인')}
                 </button>
               </div>
             )}
@@ -639,7 +639,7 @@ export default function TalentApplyForm({ isEnglish = false }: TalentApplyFormPr
                     setFileUrl('');
                   }}
                   className="text-slate-400 hover:text-rose-500 p-1.5 transition-colors cursor-pointer"
-                  title="Remove file"
+                  title={isEnglish ? 'Remove file' : '파일 삭제'}
                 >
                   <X size={18} />
                 </button>
@@ -677,7 +677,7 @@ export default function TalentApplyForm({ isEnglish = false }: TalentApplyFormPr
               rows={4}
               value={memo}
               onChange={(e) => setMemo(e.target.value)}
-              placeholder={isEnglish ? 'Highlight your key skills, experiences, or message to Dasan...' : '주요 역량, 관련 프로젝트/경력 요약 또는 다산제약에 전하고 싶은 말을 간략히 적어주세요.'}
+              placeholder={isEnglish ? 'Highlight your key skills, experiences, or message to Dasan...' : '주요 역량, 관련 프로젝트/경력 요약 또는 다산제약에 전하고 싶은 말을 간략히 적어 주세요.'}
               className="w-full text-xs sm:text-sm border border-slate-200 rounded-2xl p-4 text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 resize-none"
             />
           </div>

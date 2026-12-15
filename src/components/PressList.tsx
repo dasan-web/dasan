@@ -272,7 +272,7 @@ export default function PressList({
               type="text"
               value={searchQuery}
               onChange={handleSearchChange}
-              placeholder={isEnglish ? 'Enter search keyword' : '검색어를 입력해주세요'}
+              placeholder={isEnglish ? 'Enter search keyword' : '검색어를 입력해 주세요'}
               className="w-full border border-gray-200 rounded-full bg-white pl-4 pr-9 py-2 text-xs md:text-sm text-gray-800 placeholder-gray-400 focus:border-gray-400 focus:ring-2 focus:ring-gray-200 focus:outline-none transition-all shadow-2xs"
             />
             <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 text-brand-green w-4 h-4 pointer-events-none" />

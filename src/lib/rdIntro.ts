@@ -56,7 +56,7 @@ export interface RdIntroData {
 
 export const DEFAULT_RD_CENTER_HIGHLIGHTS: string[] = [
   '다산제약 중앙연구소는 축적된 R&D 노하우와 글로벌 수준의 품질 기준을 바탕으로, 국내를 넘어 세계 시장에서 신뢰받는 의약품을 연구합니다.',
-  '50여 명의 석·박사급 연구 인력이 원료의약품(API) 합성부터 **Multistra® DDS 플랫폼** 기반 완제의약품 개발까지 전 과정을 수행하며, 핵심 질환군의 개량신약과 차별화된 제형 연구에 집중하고 있습니다.',
+  '50여 명의 석·박사급 연구 인력이 원료의약품(API) 합성부터 **Multi-Stra® DDS 플랫폼** 기반 완제의약품 개발까지 전 과정을 수행하며, 핵심 질환군의 개량신약과 차별화된 제형 연구에 집중하고 있습니다.',
   '글로벌 수준의 파일럿 설비와 최신 분석 인프라를 통해 연구의 완성도와 상업화 실행력을 높여갑니다.',
 ];
 
@@ -65,7 +65,7 @@ export const DEFAULT_RD_INTRO_DATA: RdIntroData = {
   heroSubtitle: '차별화된 R&D 파이프라인과 글로벌 네트워크를 기반으로 세계 시장과 함께 성장하는 연구 파트너가 되겠습니다.',
   heroImage: '/poster_rd.jpg',
 
-  centerTitle: '중앙 연구소',
+  centerTitle: '중앙연구소',
   centerDesc1: '',
   centerDesc2: '',
   centerHighlights: DEFAULT_RD_CENTER_HIGHLIGHTS,
@@ -73,18 +73,18 @@ export const DEFAULT_RD_INTRO_DATA: RdIntroData = {
   features: [
     {
       category: 'Research Power',
-      title: '50여명 이상의 석·박사 연구진',
-      desc: '신약발굴부터 임상실험까지\n의약품 전주기 개발'
+      title: '50여 명 이상의 석·박사 연구진',
+      desc: '신약 발굴부터 임상시험까지\n의약품 전 주기 개발'
     },
     {
       category: 'DDS Platform',
-      title: 'Multistra® 플랫폼',
+      title: 'Multi-Stra® 플랫폼',
       desc: '원료부터 DDS 완제품'
     },
     {
       category: 'Pilot Facility',
       title: '30L Pilot & GPCG',
-      desc: '다목적 합성 & 코팅설비'
+      desc: '다목적 합성 & 코팅 설비'
     },
     {
       category: 'Analytics',
@@ -98,7 +98,7 @@ export const DEFAULT_RD_INTRO_DATA: RdIntroData = {
   scienceCards: [
     {
       title: '약물의 용해도와 방출 속도를 조절하는 제제 기술 개발',
-      desc: 'Multistra® 기반 서방형·복합제 제제 설계 및 방출제어 기술',
+      desc: 'Multi-Stra® 기반 서방형·복합제 제제 설계 및 방출제어 기술',
       image: '/core_business_api.jpg'
     },
     {
@@ -141,7 +141,7 @@ export const DEFAULT_RD_INTRO_DATA: RdIntroData = {
       name: '제제연구',
       subTitle: 'FORMULATION DIVISION',
       leadDesc: '제제연구소는 약물의 물성과 체내 동태(PK)에 대한 깊은 이해를 바탕으로, 기존 의약품의 한계를 극복하는 차세대 제형과 고도화된 약물전달시스템(DDS)을 연구합니다.',
-      detailDesc: '당사의 핵심 제제 기술이 집약된 **Multistra® 플랫폼**은 약물별 맞춤형 방출 제어와 생체이용률 개선을 실현하며, 고난도 다층정 및 서방화 기술을 접목해 복약 순응도를 개선한 개량신약과 신규 복합제를 창출합니다.\n\nGlatt Multilab® GPCG 코팅기, HATA 다층정 타정기 등 선진 공정 설비로 연구실(Lab) 단계부터 대량 상업생산까지 일관된 공정 재현성을 구현하며, HPLC, GC, DSC, 입도분석기 및 자동 용출 시스템(Automated Dissolution) 등 자체 분석 인프라를 통해 최적의 제제 품질을 보증합니다.',
+      detailDesc: '당사의 핵심 제제 기술이 집약된 **Multi-Stra® 플랫폼**은 약물별 맞춤형 방출 제어와 생체이용률 개선을 실현하며, 고난도 다층정 및 서방화 기술을 접목해 복약 순응도를 개선한 개량신약과 신규 복합제를 창출합니다.\n\nGlatt Multilab® GPCG 코팅기, HATA 다층정 타정기 등 선진 공정 설비로 연구실(Lab) 단계부터 대량 상업생산까지 일관된 공정 재현성을 구현하며, HPLC, GC, DSC, 입도분석기 및 자동 용출 시스템(Automated Dissolution) 등 자체 분석 인프라를 통해 최적의 제제 품질을 보증합니다.',
       image: '/core_business_api.jpg',
       subFields: []
     },
@@ -150,7 +150,7 @@ export const DEFAULT_RD_INTRO_DATA: RdIntroData = {
       name: '합성연구',
       subTitle: 'SYNTHESIS DIVISION',
       leadDesc: '합성연구소는 정밀 유기합성 및 공정 화학 역량을 기반으로, 신약 후보물질부터 고부가가치 원료의약품(API)까지 혁신적인 합성 솔루션을 창출합니다.',
-      detailDesc: '초기 합성 경로 탐색부터 공정 최적화 및 기술 이전에 이르는 전 주기 프로세스 디자인을 수행하며, 신규염(Salt), 결정형(Polymorph) 변경 및 Pro-drug 설계를 통해 독자적인 지식재산권을 확보하고 약물의 물리·화학적 안정성을 극대화합니다.\n\n20L~50L Pilot-scale 다목적 반응 설비를 활용해 상업생산까지의 안정적인 공정 전환을 구현하며, 합성 단계별 부산물 및 유전독성 불순물을 정밀 제어하여 글로벌 규제 기준을 충족하는 고순도 API를 개발합니다.',
+      detailDesc: '초기 합성 경로 탐색부터 공정 최적화 및 기술 이전에 이르는 전 주기 프로세스 디자인을 수행하며, 신규염(Salt), 결정형(Polymorph) 변경 및 Prodrug 설계를 통해 독자적인 지식재산권을 확보하고 약물의 물리·화학적 안정성을 극대화합니다.\n\n20L~50L Pilot-scale 다목적 반응 설비를 활용해 상업생산까지의 안정적인 공정 전환을 구현하며, 합성 단계별 부산물 및 유전독성 불순물을 정밀 제어하여 글로벌 규제 기준을 충족하는 고순도 API를 개발합니다.',
       image: '/rd_synthesis_lab.jpg',
       subFields: []
     }

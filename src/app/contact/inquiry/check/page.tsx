@@ -68,7 +68,7 @@ export default function InquiryCheckPage() {
         throw new Error(data.error || '조회 중 오류가 발생했습니다.');
       }
     } catch (err: any) {
-      setError(err.message || '문의 내역을 가져오는데 실패했습니다.');
+      setError(err.message || '문의 내역을 가져오는 데 실패했습니다.');
     } finally {
       setLoading(false);
     }
@@ -256,7 +256,7 @@ export default function InquiryCheckPage() {
                         setVerifyNotice('');
                         setError('');
                       }}
-                      placeholder="example@dasan.com"
+                      placeholder="example@dspharm.com"
                       required
                       className="w-full pl-10 pr-4 py-3 rounded-lg border border-gray-200 focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 text-sm text-brand-blue outline-none transition-all placeholder:text-gray-400"
                     />
@@ -437,7 +437,7 @@ export default function InquiryCheckPage() {
                                   <div className="border-t border-gray-200/70 pt-4 space-y-1">
                                     <span className="text-[10px] text-brand-teal font-bold uppercase tracking-wider block">답변 정보</span>
                                     <div className="text-gray-500 italic text-xs">
-                                      접수된 문의는 순차적으로 내부 담당자가 검토 중에 있습니다. 기재해주신 이메일({item.email}) 또는 연락처로 회신을 드릴 예정입니다.
+                                      접수된 문의는 순차적으로 내부 담당자가 검토 중에 있습니다. 기재해 주신 이메일({item.email}) 또는 연락처로 회신을 드릴 예정입니다.
                                     </div>
                                   </div>
                                 </div>

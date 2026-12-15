@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
     fallbackTitle: 'Corruption Report (Anonymous) | Dasan Pharmaceutical',
     fallbackKeywords: 'Dasan Pharmaceutical, Corruption Report, Whistleblowing, Ethical Management',
     fallbackDescription:
-      'Ethical management reporting and anonymous corruption report inquiry page of Dasan Pharmaceutical. Informant identity is strictly confidential.',
+      'Ethical management and anonymous corruption reporting page of Dasan Pharmaceutical. Whistleblower identity is kept strictly confidential.',
     locale: 'en',
   });
 }

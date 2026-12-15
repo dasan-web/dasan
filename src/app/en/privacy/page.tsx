@@ -4,8 +4,8 @@ import { ShieldCheck, ChevronRight, Home, Phone, Mail, Building } from 'lucide-r
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy | DASAN Pharmaceutical',
-  description: 'Privacy Policy guidelines of DASAN Pharmaceutical Co., Ltd.',
+  title: 'Privacy Policy',
+  description: 'Privacy Policy guidelines of Dasan Pharmaceutical Co., Ltd.',
 };
 
 export default function EnPrivacyPolicyPage() {
@@ -32,7 +32,7 @@ export default function EnPrivacyPolicyPage() {
           {/* Intro Notice */}
           <div className="space-y-4 pb-6 border-b border-slate-100">
             <p>
-              &apos;Dasan Pharmaceutical Co., Ltd.&apos; (hereinafter referred to as &apos;Company&apos;) values your personal information and complies with the Act on Promotion of Information and Communications Network Utilization and Information Protection.
+              Dasan Pharmaceutical Co., Ltd. (hereinafter referred to as the &quot;Company&quot;) values your personal information and complies with the Act on Promotion of Information and Communications Network Utilization and Information Protection.
             </p>
             <p>
               Through this Privacy Policy, the Company informs you of the purposes and methods for which personal information you provide is used, and the measures taken to protect personal information.
@@ -53,7 +53,7 @@ export default function EnPrivacyPolicyPage() {
               ■ Items of Personal Information Collected
             </h2>
             <p className="text-slate-600 text-sm sm:text-base">
-              The Company collects the following personal information for membership registration, counseling, service requests, etc.
+              The Company collects the following personal information for membership registration, consultation, service requests, etc.
             </p>
             <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-2 text-sm sm:text-base text-slate-800">
               <p>
@@ -76,7 +76,7 @@ export default function EnPrivacyPolicyPage() {
             <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-3 text-sm sm:text-base text-slate-800">
               <div>
                 <p className="font-bold text-emerald-700">◇ Fulfillment of Contract and Fee Settlement for Service Provision</p>
-                <p className="pl-4 text-slate-700 mt-1">Providing contents and essential business responses.</p>
+                <p className="pl-4 text-slate-700 mt-1">Providing content and essential business responses.</p>
               </div>
               <div className="pt-2 border-t border-slate-200/60">
                 <p className="font-bold text-emerald-700">◇ Member Management</p>
@@ -96,7 +96,7 @@ export default function EnPrivacyPolicyPage() {
               In principle, after the purpose of collecting and using personal information is achieved, the relevant information is destroyed without delay. However, if preservation is necessary pursuant to applicable laws and regulations, the Company retains member information for the period specified below:
             </p>
             <ul className="list-disc list-inside space-y-1 pl-2 text-slate-700 text-sm sm:text-base">
-              <li>Preserved item: Payment records (3 years)</li>
+              <li>Preserved item: Payment records (5 years)</li>
               <li>Records on contract or subscription withdrawal: 5 years (Act on Consumer Protection in Electronic Commerce)</li>
               <li>Records on payment and supply of goods: 5 years (Act on Consumer Protection in Electronic Commerce)</li>
               <li>Records on consumer complaints or dispute settlement: 3 years (Act on Consumer Protection in Electronic Commerce)</li>

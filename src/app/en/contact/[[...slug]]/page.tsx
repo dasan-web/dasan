@@ -75,7 +75,7 @@ export default async function ContactCatchAllPage({ params }: Params) {
   }
 
   let activeTitle = 'Contact';
-  let activeMajor = '뉴스룸';
+  let activeMajor = 'Newsroom';
   let activeMajorObj = null;
   
   const grandContact = navigationData.find(g => g.name === 'Connect');
@@ -105,16 +105,16 @@ export default async function ContactCatchAllPage({ params }: Params) {
         {
           id: 1,
           category: 'press',
-          title: '다산제약, 신규 R&D 연구센터 개소로 혁신 신약 파이프라인 가속화',
-          content: '다산제약이 최첨단 신약 연구센터를 공식 오픈하고 차세대 의약품 파이프라인 개발에 속도를 냅니다. 제제 기술 고도화 부문 집중 투자 예정.',
+          title: 'Dasan Pharmaceutical Opens New R&D Center to Accelerate Innovative New Drug Pipeline',
+          content: 'Dasan Pharmaceutical has officially opened its state-of-the-art R&D center to accelerate next-generation pharmaceutical pipeline development, focusing investment on advancing formulation technologies.',
           views: 124,
           created_at: new Date().toISOString(),
         },
         {
           id: 2,
           category: 'press',
-          title: '다산제약, 글로벌 제약사와 CDMO 협력 양해각서(MOU) 체결',
-          content: '본 협약을 통해 고난도 고형제 및 개량신약 위탁개발생산(CDMO) 사업 영역을 글로벌 시장으로 본격 확장할 예정입니다.',
+          title: 'Dasan Pharmaceutical Signs CDMO Partnership MOU with Global Pharmaceutical Company',
+          content: 'Through this agreement, Dasan Pharmaceutical plans to expand its high-difficulty solid dosage and IMD contract development and manufacturing (CDMO) business into global markets.',
           views: 98,
           created_at: new Date().toISOString(),
         }
@@ -129,7 +129,7 @@ export default async function ContactCatchAllPage({ params }: Params) {
         return (
           <div className="space-y-4 animate-fade-in-up w-full max-w-[1100px] mx-auto">
             <p className="text-gray-600 text-sm leading-relaxed">
-              Dasan Pharmaceutical's corporate achievements and major media press release feed.
+              Corporate achievements and major press releases from Dasan Pharmaceutical.
             </p>
             
             <PressList initialNews={pressNews} category="press" isEnglish={true} />
@@ -141,7 +141,7 @@ export default async function ContactCatchAllPage({ params }: Params) {
         return (
           <div className="space-y-6 animate-fade-in-up">
             <p className="text-gray-600 text-sm leading-relaxed">
-              Dasan Pharmaceutical's various media and promotional materials feed.
+              Media coverage and promotional materials from Dasan Pharmaceutical.
             </p>
             
             <MediaGallery initialNews={mediaNews} />
@@ -201,7 +201,7 @@ export default async function ContactCatchAllPage({ params }: Params) {
                   <div key={major.enName || major.name} className="space-y-2 mt-5 first:mt-0">
                     {grandContact.majors.length > 1 && (
                       <h4 className="text-[12px] font-bold tracking-wider text-gray-400 uppercase">
-                        {major.name}
+                        {major.enName || major.name}
                       </h4>
                     )}
                     <ul className="space-y-1.5">
@@ -210,7 +210,7 @@ export default async function ContactCatchAllPage({ params }: Params) {
                         return (
                           <li key={sub.name}>
                             <Link
-                              href={sub.link}
+                              href={`/en${sub.link}`}
                               className={`group flex items-center py-2 text-[15px] transition-all duration-200 ${
                                 isActive
                                   ? 'text-brand-green font-black'

@@ -146,17 +146,17 @@ export default async function BusinessCatchAllPage({ params }: Params) {
           {
             num: '01',
             title: 'Innovative API Development',
-            subTitle: 'Innovative API Development',
+            subTitle: '',
             intro: 'Differentiated raw materials create new value for pharmaceuticals.',
-            body: 'We promote the development of differentiated APIs applying the latest pharmaceutical technology, including Prodrugs and high-value-added raw materials.\nBy connecting Dasan’s formulation & R&D capabilities with raw material development experience, we enhance customer product competitiveness and support global market expansion.',
+            body: 'We promote the development of differentiated APIs applying the latest pharmaceutical technology, including prodrugs and high-value-added raw materials.\nBy connecting Dasan’s formulation & R&D capabilities with raw material development experience, we enhance customer product competitiveness and support global market expansion.',
             keywords: ['Prodrug', 'High-value API', 'Process Development', 'Innovative Technology']
           },
           {
             num: '02',
             title: 'Quality First',
-            subTitle: 'Quality First',
+            subTitle: '',
             intro: 'Quality is not a choice, but the standard of trust.',
-            body: 'We apply strict quality standards starting from the raw material, which is the starting point of pharmaceuticals.\nBased on a systematic quality management system from raw material selection, manufacturing, testing, to supply, we ensure safety and consistency to become a trusted API partner.',
+            body: 'We apply strict quality standards starting from the raw material, which is the starting point of pharmaceuticals.\nBased on a systematic quality management system covering raw material selection, manufacturing, testing, and supply, we ensure safety and consistency to become a trusted API partner.',
             keywords: ['Quality Assurance', 'Reliable API', 'Traceability', 'Consistent Quality']
           },
           {
@@ -170,15 +170,15 @@ export default async function BusinessCatchAllPage({ params }: Params) {
           {
             num: '04',
             title: 'Partnership for Success',
-            subTitle: 'Partnership for Success',
-            intro: 'Partner designing success together, not just a supplier.',
-            body: 'Dasan Pharmaceutical API Business Division pursues long-term partnerships beyond simple raw material supply by understanding customers’ development stages and business strategies.\nFrom early-stage raw material evaluation to stable post-commercialization supply, we co-create optimal solutions for your projects.',
+            subTitle: '',
+            intro: 'A partner designing success together, not just a supplier.',
+            body: 'Dasan Pharmaceutical\'s API Business Division pursues long-term partnerships beyond simple raw material supply by understanding customers’ development stages and business strategies.\nFrom early-stage raw material evaluation to stable post-commercialization supply, we co-create optimal solutions for your projects.',
             keywords: ['Strategic Partnership', 'Customer-oriented', 'Development Support', 'Long-term Collaboration']
           },
           {
             num: '05',
             title: 'Global Supply Network',
-            subTitle: 'Global Supply Network',
+            subTitle: '',
             intro: 'Global Network. Reliable Supply.',
             body: 'Based on our China Business Division, we hold a long-established global network with various manufacturers and partners in major pharmaceutical markets including China, Japan, and India.\nThrough cooperation with verified overseas partners and supply chain diversification, we support stable procurement and continuous supply, building a global API supply system resilient to market shifts.',
             keywords: ['China', 'Japan', 'India', 'Global Sourcing', 'Supply Chain', 'Stable Supply']
@@ -195,7 +195,7 @@ export default async function BusinessCatchAllPage({ params }: Params) {
               </h3>
               <p className="text-sm text-gray-600 leading-relaxed pt-2 whitespace-pre-line">
                 Dasan Pharmaceutical develops and supplies high-quality Active Pharmaceutical Ingredients (APIs) based on accumulated pharmaceutical development experience and differentiated technological capabilities.{'\n'}
-                From the development of high-value-added raw materials including Prodrugs to stable global sourcing, quality control, and supply chain establishment, we provide comprehensive API solutions for customer pharmaceutical development and commercialization.
+                From the development of high-value-added raw materials including prodrugs to stable global sourcing, quality control, and supply chain establishment, we provide comprehensive API solutions for customer pharmaceutical development and commercialization.
               </p>
             </div>
 
@@ -208,7 +208,7 @@ export default async function BusinessCatchAllPage({ params }: Params) {
                       <span className="text-2xl md:text-3xl font-black text-brand-teal font-mono">{sec.num}.</span>
                       <h4 className="text-lg md:text-xl font-black text-brand-blue">{sec.title}</h4>
                     </div>
-                    <span className="text-sm font-bold text-brand-teal">{sec.subTitle}</span>
+                    {sec.subTitle && <span className="text-sm font-bold text-brand-teal">{sec.subTitle}</span>}
                   </div>
 
                   <p className="text-sm font-bold text-gray-800">
@@ -231,7 +231,7 @@ export default async function BusinessCatchAllPage({ params }: Params) {
                 Good medicine starts with good raw materials.
               </h4>
               <p className="text-sm text-gray-600 leading-relaxed">
-                Based on Innovation, Quality, Sustainability, Partnership, and Global Network, Dasan Pharmaceutical provides reliable API solutions so that customer ideas can be completed into competitive pharmaceuticals.
+                Based on Innovation, Quality, Sustainability, Partnership, and Global Network, Dasan Pharmaceutical provides reliable API solutions so that customer ideas can be transformed into competitive pharmaceuticals.
               </p>
               <p className="text-sm font-bold text-brand-teal pt-2">
                 Your Reliable Partner for Pharmaceutical Ingredients.
@@ -248,11 +248,11 @@ export default async function BusinessCatchAllPage({ params }: Params) {
         let platformTitle = 'Dasan CDMO Advantage Platform';
         let intro = 'Dasan Pharmaceutical goes beyond simple contract manufacturing (CMO) to provide a unified one-stop contract development and manufacturing (CDMO) service from drug formulation development to clinical batch production and New Drug Application (NDA) support.';
         let bullet1Title = 'Excellent Quality Control (QA/QC)';
-        let bullet1Desc = 'Holds Korea MFDS KGMP certification and thoroughly operates cGMP standard analytical equipment and Data Integrity guidelines.';
+        let bullet1Desc = 'Holds Korea MFDS KGMP certification and operates cGMP-standard analytical equipment while adhering strictly to Data Integrity guidelines.';
         let bullet2Title = 'Specialized Granule Coating Technology';
-        let bullet2Desc = 'Operates multiple fluid bed granulators and precision tablet tableting process equipment that control the dissolution rate of fine-particle APIs.';
+        let bullet2Desc = 'Operates multiple fluid bed granulators and precision tableting process equipment that control the dissolution rate of fine-particle APIs.';
         let bullet3Title = 'Global Cold Chain Logistics';
-        let bullet3Desc = 'Securing a global air/sea logistics network through perfect storage temperature and humidity control of raw materials and intermediates that must preserve biological activity.';
+        let bullet3Desc = 'Secures a global air/sea logistics network through strict storage temperature and humidity control for raw materials and intermediates that must preserve biological activity.';
 
         if (dbContent) {
           const lines = dbContent.split('\n');
@@ -321,7 +321,7 @@ export default async function BusinessCatchAllPage({ params }: Params) {
                   <div key={major.name} className="space-y-2 mt-5 first:mt-0">
                     {targetGrand.majors.length > 1 && (
                       <h4 className="text-[12px] font-bold tracking-wider text-gray-400 uppercase">
-                        {major.name}
+                        {major.enName || major.name}
                       </h4>
                     )}
                     <ul className="space-y-1.5">
@@ -330,7 +330,7 @@ export default async function BusinessCatchAllPage({ params }: Params) {
                         return (
                           <li key={sub.name}>
                             <Link
-                              href={sub.link}
+                              href={`/en${sub.link}`}
                               className={`group flex items-center py-2 text-[15px] transition-all duration-200 ${
                                 isActive
                                   ? 'text-brand-green font-black'
@@ -340,7 +340,7 @@ export default async function BusinessCatchAllPage({ params }: Params) {
                               <span className={`mr-2 h-1.5 rounded-full bg-brand-green transition-all duration-300 ${
                                 isActive ? 'w-1.5 opacity-100' : 'w-0 opacity-0 group-hover:w-1 group-hover:opacity-50'
                               }`} />
-                              {sub.name}
+                              {sub.enName || sub.name}
                             </Link>
                           </li>
                         );

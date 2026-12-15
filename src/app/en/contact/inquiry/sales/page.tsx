@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
     fallbackTitle: 'Business Inquiry | Dasan Pharmaceutical',
     fallbackKeywords: 'Dasan Pharmaceutical, Business Inquiry, Sales Inquiry, Partnership',
     fallbackDescription:
-      'Please submit your sales, purchase partnership, or business cooperation inquiry, and the relevant department will contact you promptly.',
+      'Please submit your sales, procurement partnership, or business cooperation inquiry, and the relevant department will contact you promptly.',
     locale: 'en',
   });
 }

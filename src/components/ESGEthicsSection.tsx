@@ -107,7 +107,7 @@ export default function ESGEthicsSection({ lang = 'ko', data }: Props) {
                             <CheckCircle2 className="w-3.5 h-3.5" />
                           </div>
                           <div className="break-keep">
-                            <strong className="font-bold text-slate-900">ISO 14001 Certification</strong> : Systematically operating an environmental management system meeting global standards.
+                            <strong className="font-bold text-slate-900">ISO 14001 Certification</strong>: Systematically operating an environmental management system meeting global standards.
                           </div>
                         </div>
                         <div className="flex items-start gap-3 text-sm sm:text-[14.5px] text-slate-600 leading-relaxed">
@@ -115,7 +115,7 @@ export default function ESGEthicsSection({ lang = 'ko', data }: Props) {
                             <CheckCircle2 className="w-3.5 h-3.5" />
                           </div>
                           <div className="break-keep">
-                            <strong className="font-bold text-slate-900">Smart Eco-Factory Construction</strong> : Selected for the Ministry of Environment support project, reducing pollutants and enhancing energy efficiency.
+                            <strong className="font-bold text-slate-900">Smart Eco-Factory Construction</strong>: Selected for the Ministry of Environment support project, reducing pollutants and enhancing energy efficiency.
                           </div>
                         </div>
                       </>
@@ -126,7 +126,7 @@ export default function ESGEthicsSection({ lang = 'ko', data }: Props) {
                             <CheckCircle2 className="w-3.5 h-3.5" />
                           </div>
                           <div className="break-keep">
-                            <strong className="font-bold text-slate-900">{b.bold}</strong> : {b.text}
+                            <strong className="font-bold text-slate-900">{b.bold}</strong>: {b.text}
                           </div>
                         </div>
                       ))
@@ -184,7 +184,7 @@ export default function ESGEthicsSection({ lang = 'ko', data }: Props) {
                             <CheckCircle2 className="w-3.5 h-3.5" />
                           </div>
                           <div className="break-keep">
-                            <strong className="font-bold text-slate-900">ISO 45001 Certification</strong> : Proactively identifying hazards to maintain a &quot;Zero Severe Accidents&quot; workplace.
+                            <strong className="font-bold text-slate-900">ISO 45001 Certification</strong>: Proactively identifying hazards to maintain a &quot;Zero Severe Accidents&quot; workplace.
                           </div>
                         </div>
                         <div className="flex items-start gap-3 text-sm sm:text-[14.5px] text-slate-600 leading-relaxed">
@@ -192,7 +192,7 @@ export default function ESGEthicsSection({ lang = 'ko', data }: Props) {
                             <CheckCircle2 className="w-3.5 h-3.5" />
                           </div>
                           <div className="break-keep">
-                            <strong className="font-bold text-slate-900">Great Workplace Culture</strong> : Selected as Youth-Friendly Hidden Champion, promoting work-life balance and healthy organizational culture.
+                            <strong className="font-bold text-slate-900">Great Workplace Culture</strong>: Selected as Youth-Friendly Hidden Champion, promoting work-life balance and healthy organizational culture.
                           </div>
                         </div>
                       </>
@@ -203,7 +203,7 @@ export default function ESGEthicsSection({ lang = 'ko', data }: Props) {
                             <CheckCircle2 className="w-3.5 h-3.5" />
                           </div>
                           <div className="break-keep">
-                            <strong className="font-bold text-slate-900">{b.bold}</strong> : {b.text}
+                            <strong className="font-bold text-slate-900">{b.bold}</strong>: {b.text}
                           </div>
                         </div>
                       ))
@@ -290,7 +290,7 @@ export default function ESGEthicsSection({ lang = 'ko', data }: Props) {
                             <CheckCircle2 className="w-3.5 h-3.5" />
                           </div>
                           <div className="break-keep">
-                            <strong className="font-bold text-slate-900">ISO 37001 Certification</strong> : Establishing an anti-corruption and ethical management system to rigorously control risks.
+                            <strong className="font-bold text-slate-900">ISO 37001 Certification</strong>: Establishing an anti-corruption and ethical management system to rigorously control risks.
                           </div>
                         </div>
                         <div className="flex items-start gap-3 text-sm sm:text-[14.5px] text-slate-600 leading-relaxed">
@@ -298,7 +298,7 @@ export default function ESGEthicsSection({ lang = 'ko', data }: Props) {
                             <CheckCircle2 className="w-3.5 h-3.5" />
                           </div>
                           <div className="break-keep">
-                            <strong className="font-bold text-slate-900">Meeting K-ESG Indicators</strong> : Securing governance standards meeting the Korean ESG guidelines to maximize shareholder value.
+                            <strong className="font-bold text-slate-900">Meeting K-ESG Indicators</strong>: Securing governance standards meeting the Korean ESG guidelines to maximize shareholder value.
                           </div>
                         </div>
                       </>
@@ -309,7 +309,7 @@ export default function ESGEthicsSection({ lang = 'ko', data }: Props) {
                             <CheckCircle2 className="w-3.5 h-3.5" />
                           </div>
                           <div className="break-keep">
-                            <strong className="font-bold text-slate-900">{b.bold}</strong> : {b.text}
+                            <strong className="font-bold text-slate-900">{b.bold}</strong>: {b.text}
                           </div>
                         </div>
                       ))

@@ -88,31 +88,31 @@ export const DEFAULT_MULTI_STRA_BLOCKS: CdmoMultiStraBlock[] = [
     id: 'comor',
     num: '1',
     cardKey: 'CoMor',
-    title: 'Multi- Stra®: CoMor',
+    title: 'Multi-Stra®: CoMor',
     subtitle: 'Application in pharmaceutical formulation',
     bullets: [
-      '· Control of drug release(SR, ER, Modify release etc...)',
-      '· API Protect from external environment',
-      '· Multiple-Unit Pellet System(MUPS)',
+      '· Control of drug release (SR, ER, Modified release, etc.)',
+      '· API protection from external environment',
+      '· Multiple-Unit Pellet System (MUPS)',
     ],
   },
   {
     id: 'mtab',
     num: '2',
     cardKey: 'MTab',
-    title: 'Multi- Stra®: MTab.',
+    title: 'Multi-Stra®: MTab',
     subtitle: 'Application in pharmaceutical formulation',
     bullets: [
-      '· Control release of different API(SR & IR, ER & IR, SR & ER etc...)',
+      '· Controlled release of different APIs (SR & IR, ER & IR, SR & ER, etc.)',
       '· Various drug release control through MUPS Tablet technology',
-      '· Multi-layer tablets with improved ease of administration than capsule formulation',
+      '· Multi-layer tablets with improved ease of administration compared to capsule formulations',
     ],
   },
   {
     id: 'ensolity-1',
     num: '3',
     cardKey: 'Ensolity',
-    title: 'Multi- Stra®: Ensolity',
+    title: 'Multi-Stra®: Ensolity',
     subtitle: 'Application in pharmaceutical formulation',
     bullets: [
       '· Increased API solubility',
@@ -125,10 +125,10 @@ export const DEFAULT_MULTI_STRA_BLOCKS: CdmoMultiStraBlock[] = [
     id: 'ensolity-2',
     num: '4',
     cardKey: 'Ensolity',
-    title: 'Multi- Stra®: Ensolity',
+    title: 'Multi-Stra®: Ensolity',
     subtitle: 'Application in pharmaceutical formulation',
     bullets: [
-      '· Increased API solubility(more than Solid dispersion system)',
+      '· Increased API solubility (more than solid dispersion system)',
       '· Surface treatment of API',
       '(Particle size control of micro to nano size)',
     ],
@@ -323,7 +323,7 @@ export const DEFAULT_BUSINESS_CDMO_DATA: BusinessCdmoData = {
     {
       step: 'STEP 01',
       title: '제품 선정과 연구개발',
-      desc: 'MUPS 기술과 Multi-Stra 기술을 활용한 제제연구 혹은 개발을 제안합니다. 다양한 사이즈를 갖춘 유동층 과립기를 활용한 제네릭 개발과 위수탁을 제안합니다.',
+      desc: 'MUPS 기술과 Multi-Stra® 기술을 활용한 제제연구 혹은 개발을 제안합니다. 다양한 사이즈를 갖춘 유동층 과립기를 활용한 제네릭 개발과 위수탁을 제안합니다.',
     },
     {
       step: 'STEP 02',
@@ -333,12 +333,12 @@ export const DEFAULT_BUSINESS_CDMO_DATA: BusinessCdmoData = {
     {
       step: 'STEP 03',
       title: '임상시험을 위한 자료 작성과 임상약 제조',
-      desc: '임상1상, 생동시험 등 다양한 임상시험 경험을 바탕으로 고객사에 필요한 정보를 안내하고, 성공적인 임상시험을 진행합니다.',
+      desc: '임상 1상, 생동시험 등 다양한 임상시험 경험을 바탕으로 고객사에 필요한 정보를 안내하고, 성공적인 임상시험을 진행합니다.',
     },
     {
       step: 'STEP 04',
       title: 'ODM·OEM 생산 및 공급',
-      desc: 'MUPS 및 Multi-Stra 기술과 다양한 규격의 유동층 과립기를 바탕으로 고객사가 원하는 제조단위에 맞춰 제품을 안정적으로 생산·공급합니다.',
+      desc: 'MUPS 및 Multi-Stra® 기술과 다양한 규격의 유동층 과립기를 바탕으로 고객사가 원하는 제조단위에 맞춰 제품을 안정적으로 생산·공급합니다.',
     },
     {
       step: 'STEP 05',
@@ -348,7 +348,7 @@ export const DEFAULT_BUSINESS_CDMO_DATA: BusinessCdmoData = {
   ],
   whatWeDevelopTitle: 'What We Develop',
   whatWeDevelopDesc: '다양한 유동층 과립 설비와 풍부한 생산 경험을 바탕으로 고객의 제품 특성에 맞는 최적의 CDMO 솔루션을 제공합니다.',
-  coreTechHeadline: 'CORE Technology : Multi-Stra™ (Multi-Structure of Layer technology)',
+  coreTechHeadline: 'CORE Technology: Multi-Stra® (Multi-Structure of Layer Technology)',
   multiStraBlocks: DEFAULT_MULTI_STRA_BLOCKS,
   applicationHeadline: 'Application in pharmaceutical formulation',
   applicationCards: DEFAULT_APPLICATION_CARDS,
@@ -366,12 +366,12 @@ export const DEFAULT_BUSINESS_CDMO_DATA: BusinessCdmoData = {
       sectionTitle: '1st Generic 품목',
       groups: [
         {
-          subtitle: '유동층 과립 공정 ODM품목',
-          items: ['Tamsulosin, Esomeprazole, venlafaxine'],
+          subtitle: '유동층 과립 공정 ODM 품목',
+          items: ['Tamsulosin, Esomeprazole, Venlafaxine'],
         },
         {
-          subtitle: '전공정 ODM품목',
-          items: ['Atorvastatin, pitavastatin, epinastine, pitavastatin/ezetimibe, erdosteine, clopidogrel'],
+          subtitle: '전 공정 ODM 품목',
+          items: ['Atorvastatin, Pitavastatin, Epinastine, Pitavastatin/Ezetimibe, Erdosteine, Clopidogrel'],
         },
       ],
     },
@@ -384,12 +384,12 @@ export const DEFAULT_BUSINESS_CDMO_DATA: BusinessCdmoData = {
       sectionTitle: '개량신약(염 변경)',
       groups: [
         {
-          subtitle: '개량신약(염변경)',
+          subtitle: '개량신약(염 변경)',
           items: ['Amlodipine maleate*'],
           note: '*공동개발 품목이며 다산에서 핵심기술 진행 (약물의 안정성 확보)',
         },
         {
-          subtitle: '전공정 ODM품목',
+          subtitle: '전 공정 ODM 품목',
           items: ['Dabigatran etexilate'],
         },
       ],
@@ -409,7 +409,7 @@ export const DEFAULT_BUSINESS_CDMO_DATA: BusinessCdmoData = {
         },
         {
           subtitle: '고함량 개량신약',
-          items: ['imatinib mesylate 고함량제제'],
+          items: ['Imatinib mesylate 고함량 제제'],
         },
       ],
     },
@@ -419,7 +419,7 @@ export const DEFAULT_BUSINESS_CDMO_DATA: BusinessCdmoData = {
       badge: 'ONE-STOP',
       cardTitle: '개발부터 생산까지 One-Stop',
       cardDesc: '연구개발부터 기술이전, 생산, 품질관리까지 전 과정을 연계하여 지원합니다.',
-      sectionTitle: '개량신약(복합제)&기타',
+      sectionTitle: '개량신약(복합제) & 기타',
       groups: [
         {
           subtitle: '복합제제 개량신약',

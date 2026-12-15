@@ -82,7 +82,7 @@ export default function CoreTechnology() {
                   <div className="text-[10px] md:text-sm font-extrabold text-brand-green mb-0.5">
                     01
                   </div>
-                  <h4 suppressHydrationWarning className={`font-black leading-tight whitespace-nowrap text-brand-green ${isEnglish ? 'text-[7.5px] sm:text-[9px] md:text-[13px] lg:text-[15px]' : 'text-[8px] sm:text-[9px] md:text-[13px] lg:text-[15px]'}`}>{isEnglish ? '1st Generic' : '1st Generic품목'}</h4>
+                  <h4 suppressHydrationWarning className={`font-black leading-tight whitespace-nowrap text-brand-green ${isEnglish ? 'text-[7.5px] sm:text-[9px] md:text-[13px] lg:text-[15px]' : 'text-[8px] sm:text-[9px] md:text-[13px] lg:text-[15px]'}`}>{isEnglish ? '1st Generic' : '1st Generic 품목'}</h4>
                 </motion.div>
                 {/* Content Box (Below line at y=45) */}
                 <motion.div
@@ -98,7 +98,7 @@ export default function CoreTechnology() {
                   transition={{ duration: 0.8, ease: "easeOut", delay: 1.5 }}
                 >
                   <p className="text-[9px] sm:text-xs md:text-sm lg:text-base text-gray-500 leading-relaxed font-semibold">
-                    {isEnglish ? (<>· Core Process ODM<br />· Full Process ODM</>) : (<>· 핵심공정 ODM품목<br />· 전공정 ODM품목</>)}
+                    {isEnglish ? (<>· Core Process ODM<br />· Full Process ODM</>) : (<>· 핵심공정 ODM 품목<br />· 전 공정 ODM 품목</>)}
                   </p>
                 </motion.div>
  
@@ -137,7 +137,7 @@ export default function CoreTechnology() {
                   transition={{ duration: 0.8, ease: "easeOut", delay: 1.5 }}
                 >
                   <p className="text-[9px] sm:text-xs md:text-sm lg:text-base text-gray-500 leading-relaxed font-semibold">
-                    {isEnglish ? (<>· Core Process ODM<br />· Full Process ODM</>) : (<>· 핵심공정 ODM품목<br />· 전공정 ODM품목</>)}
+                    {isEnglish ? (<>· Core Process ODM<br />· Full Process ODM</>) : (<>· 핵심공정 ODM 품목<br />· 전 공정 ODM 품목</>)}
                   </p>
                 </motion.div>
  
@@ -215,7 +215,7 @@ export default function CoreTechnology() {
                   transition={{ duration: 0.8, ease: "easeOut", delay: 1.7 }}
                 >
                   <p className="text-[9px] sm:text-xs md:text-sm lg:text-base text-gray-500 leading-relaxed font-semibold mb-1">
-                    {isEnglish ? (<>· Combination IMD<br />· Formulation Change (Others)</>) : (<>· 복합제제 개량신약<br />· 제형변경(기타)</>)}
+                    {isEnglish ? (<>· Combination IMD<br />· Formulation Change (Others)</>) : (<>· 복합제제 개량신약<br />· 제형 변경(기타)</>)}
                   </p>
                 </motion.div>
                    
@@ -406,7 +406,7 @@ export default function CoreTechnology() {
                     <div className="space-y-2">
                       <h5 className="font-extrabold text-gray-800 flex items-center space-x-2">
                         <span className="w-1.5 h-1.5 rounded-full bg-brand-green" />
-                        <span>{isEnglish ? 'Core Process ODM' : '핵심공정 ODM품목'}</span>
+                        <span>{isEnglish ? 'Core Process ODM' : '핵심공정 ODM 품목'}</span>
                       </h5>
                       <p className="text-gray-500 font-bold leading-relaxed pl-3.5">
                         Glimepiride, Tacrolimus, Itraconazole, Roxatidine SR, Tolterodine SR, Ramipril, Donepezil ODT, Montelukast Sachet, Duloxetine EC, Telmisartan/Rosuvastatin, Tolvaptan
@@ -416,7 +416,7 @@ export default function CoreTechnology() {
                     <div className="space-y-2">
                       <h5 className="font-extrabold text-gray-800 flex items-center space-x-2">
                         <span className="w-1.5 h-1.5 rounded-full bg-brand-green" />
-                        <span>{isEnglish ? 'Full Process ODM' : '전공정 ODM품목'}</span>
+                        <span>{isEnglish ? 'Full Process ODM' : '전 공정 ODM 품목'}</span>
                       </h5>
                       <p className="text-gray-500 font-bold leading-relaxed pl-3.5">
                         Adefovir, Telmisartan, Entecavir, Olmesartan/HCTZ, Telmisartan/HCTZ, Olmesartan/Amlodipine, Valsartan/Amlodipine, Amlodipine, Glimepiride/Metformin, Sitagliptin/Metformin, Sitagliptin, Telmisartan/Amlodipine, Tamsulosin 0.4mg, Atorvastatin/Ezetimibe, Donepezil, Rosuvastatin
@@ -455,7 +455,7 @@ export default function CoreTechnology() {
                         <div className="space-y-1.5">
                           <h5 className="font-extrabold text-gray-800 flex items-center space-x-2">
                             <span className="w-1.5 h-1.5 rounded-full bg-brand-green" />
-                            <span>{isEnglish ? 'IMD (Salt Change)' : '개량신약(염변경)'}</span>
+                            <span>{isEnglish ? 'IMD (Salt Change)' : '개량신약(염 변경)'}</span>
                           </h5>
                           <p className="text-gray-650 font-extrabold pl-3.5">
                             Amlodipine maleate*
@@ -467,7 +467,7 @@ export default function CoreTechnology() {
                         <div className="space-y-1.5">
                           <h5 className="font-extrabold text-gray-800 flex items-center space-x-2">
                             <span className="w-1.5 h-1.5 rounded-full bg-brand-green" />
-                            <span>{isEnglish ? 'Full Process ODM' : '전공정 ODM품목'}</span>
+                            <span>{isEnglish ? 'Full Process ODM' : '전 공정 ODM 품목'}</span>
                           </h5>
                           <p className="text-gray-500 font-bold pl-3.5">
                             Dabigatran etexilate
@@ -518,7 +518,7 @@ export default function CoreTechnology() {
                             <span>{isEnglish ? 'High Dose IMD' : '고함량 개량신약'}</span>
                           </h5>
                           <p className="text-gray-500 font-bold pl-3.5">
-                            {isEnglish ? 'imatinib mesylate high dose preparation' : 'imatinib mesylate 고함량제제'}
+                            {isEnglish ? 'Imatinib mesylate high-dose formulation' : 'Imatinib mesylate 고함량 제제'}
                           </p>
                         </div>
                       </div>
@@ -545,7 +545,7 @@ export default function CoreTechnology() {
                         04
                       </div>
                       <h3 className="text-base lg:text-lg xl:text-xl font-black text-gray-800">
-                        {isEnglish ? 'IMD (Combination) & Others' : '개량신약(복합제)&기타'}
+                        {isEnglish ? 'IMD (Combination) & Others' : '개량신약(복합제) & 기타'}
                       </h3>
                     </div>
                   </div>

@@ -17,16 +17,16 @@ export default function BusinessAreaTabSection({ isEnglish = false }: BusinessAr
   const tabItems = [
     {
       id: 'finished',
-      tabLabel: isEnglish ? 'Proprietary Finished Drugs' : '자사 완제 의약품 사업',
+      tabLabel: isEnglish ? 'Proprietary Finished Drugs' : '자사 완제의약품 사업',
       tag: isEnglish ? 'Core Business' : '주요 사업영역',
-      title: isEnglish ? 'Proprietary Finished Drug Business' : '자사 완제 의약품 사업',
+      title: isEnglish ? 'Proprietary Finished Drug Business' : '자사 완제의약품 사업',
       desc: isEnglish ? (
         <div className="flex flex-col space-y-2">
           <p className="leading-relaxed">
             We establish a robust portfolio of high-efficacy prescription (ETC) and OTC pharmaceuticals centered on key therapeutic areas including cardiovascular, respiratory, gastrointestinal, and urological systems.
           </p>
           <p className="leading-relaxed">
-            Through c-GMP-compliant advanced manufacturing facilities and rigorous quality control, we reliably produce and supply safe, high-quality medicines to healthcare institutions nationwide.
+            Through cGMP-compliant advanced manufacturing facilities and rigorous quality control, we reliably produce and supply safe, high-quality medicines to healthcare institutions nationwide.
           </p>
         </div>
       ) : (
@@ -35,7 +35,7 @@ export default function BusinessAreaTabSection({ isEnglish = false }: BusinessAr
             순환기, 호흡기, 소화기, 비뇨기 등 주요 만성질환 및 치료 영역을 중심으로 우수한 효능의 전문의약품(ETC)과 일반의약품(OTC) 제품 라인업을 구축하고 있습니다.
           </p>
           <p className="leading-relaxed">
-            c-GMP 수준의 첨단 제조 시설과 엄격한 품질관리를 통해 안전하고 신뢰할 수 있는 고품질 의약품을 전국 의료기관 및 약국에 안정적으로 생산·공급합니다.
+            cGMP 수준의 첨단 제조 시설과 엄격한 품질관리를 통해 안전하고 신뢰할 수 있는 고품질 의약품을 전국 의료기관 및 약국에 안정적으로 생산·공급합니다.
           </p>
         </div>
       ),
@@ -44,9 +44,9 @@ export default function BusinessAreaTabSection({ isEnglish = false }: BusinessAr
     },
     {
       id: 'cmo',
-      tabLabel: isEnglish ? 'Contract Finished Drugs (CMO)' : '수탁 완제 의약품 (CMO) 사업',
+      tabLabel: isEnglish ? 'Contract Finished Drugs (CDMO)' : '수탁 완제의약품(CDMO) 사업',
       tag: isEnglish ? 'Core Business' : '주요 사업영역',
-      title: isEnglish ? 'Contract Finished Drug (CMO) Business' : '수탁 완제 의약품 (CMO) 사업',
+      title: isEnglish ? 'Contract Finished Drug (CDMO) Business' : '수탁 완제의약품(CDMO) 사업',
       desc: isEnglish ? (
         <div className="flex flex-col space-y-2">
           <p className="leading-relaxed">

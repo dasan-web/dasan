@@ -6,8 +6,8 @@ import TalentApplyForm from '@/components/TalentApplyForm';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Talent Pool Application | Dasan Pharmaceutical',
-  description: 'Submit your resume and application to Dasan Pharmaceutical Talent Pool.',
+  title: 'Talent Pool Application',
+  description: 'Submit your resume and application to the Dasan Pharmaceutical Talent Pool.',
   keywords: 'Dasan Pharmaceutical careers, Talent Pool, job application, pharma recruitment',
 };
 

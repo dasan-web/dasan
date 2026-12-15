@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useRef } from 'react';
+import { usePathname } from 'next/navigation';
 import { X, GripHorizontal } from 'lucide-react';
 import { sanitizeHtml, sanitizeUrl } from '@/lib/sanitize';
 
@@ -15,7 +16,7 @@ interface PopupData {
   left_pos: number;
 }
 
-function DraggablePopupItem({ popup, closePopup }: { popup: PopupData, closePopup: (id: number, doNotShowToday: boolean) => void }) {
+function DraggablePopupItem({ popup, closePopup, isEnglish }: { popup: PopupData, closePopup: (id: number, doNotShowToday: boolean) => void, isEnglish: boolean }) {
   const [position, setPosition] = useState({ x: popup.left_pos || 100, y: popup.top_pos || 100 });
   const isDragging = useRef(false);
   const dragStart = useRef({ x: 0, y: 0 });
@@ -104,13 +105,15 @@ function DraggablePopupItem({ popup, closePopup }: { popup: PopupData, closePopu
               }}
             />
           </div>
-          <span className="text-xs font-semibold text-gray-500 group-hover:text-brand-green transition-colors">오늘 하루 보지 않기</span>
+          <span className="text-xs font-semibold text-gray-500 group-hover:text-brand-green transition-colors">
+            {isEnglish ? "Don't show again today" : '오늘 하루 보지 않기'}
+          </span>
         </label>
         <button 
           onClick={() => closePopup(popup.id, false)} 
           className="text-xs font-bold text-gray-500 hover:text-white hover:bg-brand-green transition-colors px-4 py-1.5 rounded-lg border border-gray-200 hover:border-brand-green shadow-sm"
         >
-          닫기
+          {isEnglish ? 'Close' : '닫기'}
         </button>
       </div>
     </div>
@@ -118,6 +121,8 @@ function DraggablePopupItem({ popup, closePopup }: { popup: PopupData, closePopu
 }
 
 export default function PopupWrapper() {
+  const pathname = usePathname();
+  const isEnglish = Boolean(pathname?.startsWith('/en'));
   const [popups, setPopups] = useState<PopupData[]>([]);
 
   useEffect(() => {
@@ -165,7 +170,7 @@ export default function PopupWrapper() {
         }
       `}} />
       {popups.map(popup => (
-        <DraggablePopupItem key={popup.id} popup={popup} closePopup={closePopup} />
+        <DraggablePopupItem key={popup.id} popup={popup} closePopup={closePopup} isEnglish={isEnglish} />
       ))}
     </>
   );
