@@ -359,7 +359,17 @@ export default function HistoryAccordion({ timelineData, isEn = false, mode = 'c
                                 </span>
                               )}
                               <span className="font-semibold text-black flex-1">
-                                {entry.text}
+                                {entry.text
+                                  .split(/(\(등록번호[^)]+\))/g)
+                                  .map((part, pIdx) =>
+                                    /^\(등록번호[^)]+\)$/.test(part) ? (
+                                      <span key={pIdx} className="inline-block whitespace-nowrap">
+                                        {part}
+                                      </span>
+                                    ) : (
+                                      <React.Fragment key={pIdx}>{part}</React.Fragment>
+                                    )
+                                  )}
                               </span>
                             </li>
                           ))}
