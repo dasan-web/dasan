@@ -112,14 +112,22 @@ R&D 투자액 | 9,500 | 12,000 | 13,500
 기타자본 | -7,766 | -7,766 | -7,766
 이익잉여금 | 26,462 | 34,395 | 40,616
 자본총계 | 23,400 | 31,333 | 37,554
-매출액 | 80,027 | 93,817 | 110,191
+매출액 | 80,027 | 93,817 | 110,192
+매출원가 | 48,409 | 48,243 | 58,375
+매출총이익 | 31,618 | 45,575 | 51,817
+판매관리비 | 29,751 | 39,413 | 51,478
+연구개발비 | 1,561 | 1,682 | 2,304
 영업이익 | 1,867 | 6,161 | 338
-법인세차감전순이익 | 46 | 8,247 | 3,238
-당기순이익 | 1,815 | 8,035 | 3,690
+영업외손익 | (1,821) | 2,086 | 2,900
+세전이익 | 46 | 8,247 | 3,238
 매출액 | 79,275 | 92,734 | 106,877
+매출원가 | 47,876 | 47,915 | 56,110
+매출총이익 | 31,399 | 44,819 | 50,768
+판매관리비 | 29,010 | 38,751 | 49,369
+연구개발비 | 4,462 | 5,572 | 5,512
 영업이익 | 2,389 | 6,068 | 1,399
-법인세차감전순이익 | 547 | 8,150 | 4,547
-당기순이익 | 2,316 | 7,929 | 4,937`;
+영업외손익 | (1,842) | 2,082 | 3,148
+세전이익 | 547 | 8,150 | 4,547`;
 
 // Module-level caches to prevent screen blink on navigation
 let cachedUser: { username: string; name: string; role: string } | null = null;
@@ -4671,7 +4679,7 @@ export default function AdminDashboardPage() {
                         {/* 재무정보 정적 페이지 */}
                         {currentSubPath === 'about/ir/financial' && (() => {
                           const lines = (staticContent || '').split('\n');
-                          while (lines.length < 37) lines.push('');
+                          while (lines.length < 45) lines.push('');
                           
                           const titleVal = lines[0] || '';
                           const descVal = lines[1] || '';
@@ -4680,7 +4688,7 @@ export default function AdminDashboardPage() {
 
                           const updateFinancialLine = (lineIdx: number, colIdx: number, val: string) => {
                             const newLines = (staticContent || '').split('\n');
-                            while (newLines.length < 37) newLines.push('');
+                            while (newLines.length < 45) newLines.push('');
                             const parts = (newLines[lineIdx] || '').split('|').map(s => s.trim());
                             while (parts.length < 4) parts.push('');
                             parts[colIdx] = val;
@@ -4690,7 +4698,7 @@ export default function AdminDashboardPage() {
 
                           const updateFinancialHeader = (colIdx: number, val: string) => {
                             const newLines = (staticContent || '').split('\n');
-                            while (newLines.length < 37) newLines.push('');
+                            while (newLines.length < 45) newLines.push('');
                             const currentHeaders = (newLines[2] || '').split('|').map(s => s.trim());
                             while (currentHeaders.length < 3) currentHeaders.push('');
                             currentHeaders[colIdx] = val;
@@ -4700,14 +4708,14 @@ export default function AdminDashboardPage() {
 
                           const updateFinancialTitle = (val: string) => {
                             const newLines = (staticContent || '').split('\n');
-                            while (newLines.length < 37) newLines.push('');
+                            while (newLines.length < 45) newLines.push('');
                             newLines[0] = val;
                             setStaticContent(newLines.join('\n'));
                           };
 
                           const updateFinancialDesc = (val: string) => {
                             const newLines = (staticContent || '').split('\n');
-                            while (newLines.length < 37) newLines.push('');
+                            while (newLines.length < 45) newLines.push('');
                             newLines[1] = val;
                             setStaticContent(newLines.join('\n'));
                           };
@@ -4716,8 +4724,8 @@ export default function AdminDashboardPage() {
                             { key: 'summary', label: '핵심 실적 (3개년)' },
                             { key: 'cons_bs', label: '연결 재무상태표', count: 12 },
                             { key: 'sep_bs', label: '별도 재무상태표', count: 11 },
-                            { key: 'cons_is', label: '연결 손익계산서', count: 4 },
-                            { key: 'sep_is', label: '별도 손익계산서', count: 4 }
+                            { key: 'cons_is', label: '연결 손익계산서', count: 8 },
+                            { key: 'sep_is', label: '별도 손익계산서', count: 8 }
                           ];
 
                           const renderRowInputs = (lineIdx: number, defaultLabel: string, isHighlighted: boolean = false) => {
@@ -4780,7 +4788,7 @@ export default function AdminDashboardPage() {
                                 <button
                                   type="button"
                                   onClick={() => {
-                                    if (confirm('기본 37라인 재무제표 전체 데이터로 복원하시겠습니까?')) {
+                                    if (confirm('기본 재무제표 전체 데이터로 복원하시겠습니까?')) {
                                       setStaticContent(DEFAULT_FINANCIAL_CONTENT);
                                     }
                                   }}
@@ -4959,11 +4967,11 @@ export default function AdminDashboardPage() {
                                 </div>
                               )}
 
-                              {/* Tab Content 4: Consolidated IS (4 rows: lines 29 to 32) */}
+                              {/* Tab Content 4: Consolidated IS (8 rows: lines 29 to 36) */}
                               {financialEditorTab === 'cons_is' && (
                                 <div className="space-y-3">
                                   <div className="flex items-center justify-between">
-                                    <span className="text-xs font-bold text-white">연결 손익계산서 (4개 항목)</span>
+                                    <span className="text-xs font-bold text-white">연결 손익계산서 (8개 항목)</span>
                                     <span className="text-[10px] text-gray-400">단위: 백만원</span>
                                   </div>
                                   <div className="overflow-x-auto bg-white/5 p-3 rounded-xl border border-white/10">
@@ -4979,9 +4987,13 @@ export default function AdminDashboardPage() {
                                       <tbody className="divide-y divide-white/5">
                                         {[
                                           { idx: 29, label: '매출액', highlight: false },
-                                          { idx: 30, label: '영업이익', highlight: true },
-                                          { idx: 31, label: '법인세차감전순이익', highlight: false },
-                                          { idx: 32, label: '당기순이익', highlight: true },
+                                          { idx: 30, label: '매출원가', highlight: false },
+                                          { idx: 31, label: '매출총이익', highlight: false },
+                                          { idx: 32, label: '판매관리비', highlight: false },
+                                          { idx: 33, label: '연구개발비', highlight: false },
+                                          { idx: 34, label: '영업이익', highlight: true },
+                                          { idx: 35, label: '영업외손익', highlight: false },
+                                          { idx: 36, label: '세전이익', highlight: true },
                                         ].map(item => renderRowInputs(item.idx, item.label, item.highlight))}
                                       </tbody>
                                     </table>
@@ -4989,11 +5001,11 @@ export default function AdminDashboardPage() {
                                 </div>
                               )}
 
-                              {/* Tab Content 5: Separate IS (4 rows: lines 33 to 36) */}
+                              {/* Tab Content 5: Separate IS (8 rows: lines 37 to 44) */}
                               {financialEditorTab === 'sep_is' && (
                                 <div className="space-y-3">
                                   <div className="flex items-center justify-between">
-                                    <span className="text-xs font-bold text-white">별도 손익계산서 (4개 항목)</span>
+                                    <span className="text-xs font-bold text-white">별도 손익계산서 (8개 항목)</span>
                                     <span className="text-[10px] text-gray-400">단위: 백만원</span>
                                   </div>
                                   <div className="overflow-x-auto bg-white/5 p-3 rounded-xl border border-white/10">
@@ -5008,10 +5020,14 @@ export default function AdminDashboardPage() {
                                       </thead>
                                       <tbody className="divide-y divide-white/5">
                                         {[
-                                          { idx: 33, label: '매출액', highlight: false },
-                                          { idx: 34, label: '영업이익', highlight: true },
-                                          { idx: 35, label: '법인세차감전순이익', highlight: false },
-                                          { idx: 36, label: '당기순이익', highlight: true },
+                                          { idx: 37, label: '매출액', highlight: false },
+                                          { idx: 38, label: '매출원가', highlight: false },
+                                          { idx: 39, label: '매출총이익', highlight: false },
+                                          { idx: 40, label: '판매관리비', highlight: false },
+                                          { idx: 41, label: '연구개발비', highlight: false },
+                                          { idx: 42, label: '영업이익', highlight: true },
+                                          { idx: 43, label: '영업외손익', highlight: false },
+                                          { idx: 44, label: '세전이익', highlight: true },
                                         ].map(item => renderRowInputs(item.idx, item.label, item.highlight))}
                                       </tbody>
                                     </table>
@@ -8571,17 +8587,25 @@ export default function AdminDashboardPage() {
                               ];
 
                               let consolidatedIS = [
-                                ['매출액', '80,027', '93,817', '110,191'],
+                                ['매출액', '80,027', '93,817', '110,192'],
+                                ['매출원가', '48,409', '48,243', '58,375'],
+                                ['매출총이익', '31,618', '45,575', '51,817'],
+                                ['판매관리비', '29,751', '39,413', '51,478'],
+                                ['연구개발비', '1,561', '1,682', '2,304'],
                                 ['영업이익', '1,867', '6,161', '338'],
-                                ['법인세차감전순이익', '46', '8,247', '3,238'],
-                                ['당기순이익', '1,815', '8,035', '3,690']
+                                ['영업외손익', '(1,821)', '2,086', '2,900'],
+                                ['세전이익', '46', '8,247', '3,238']
                               ];
 
                               let separateIS = [
                                 ['매출액', '79,275', '92,734', '106,877'],
+                                ['매출원가', '47,876', '47,915', '56,110'],
+                                ['매출총이익', '31,399', '44,819', '50,768'],
+                                ['판매관리비', '29,010', '38,751', '49,369'],
+                                ['연구개발비', '4,462', '5,572', '5,512'],
                                 ['영업이익', '2,389', '6,068', '1,399'],
-                                ['법인세차감전순이익', '547', '8,150', '4,547'],
-                                ['당기순이익', '2,316', '7,929', '4,937']
+                                ['영업외손익', '(1,842)', '2,082', '3,148'],
+                                ['세전이익', '547', '8,150', '4,547']
                               ];
 
                               for (let i = 0; i < 12; i++) {
@@ -8594,14 +8618,22 @@ export default function AdminDashboardPage() {
                                   separateBS[i] = lines[18 + i].split('|').map(s => s.trim());
                                 }
                               }
-                              for (let i = 0; i < 4; i++) {
-                                if (lines[29 + i]) {
-                                  consolidatedIS[i] = lines[29 + i].split('|').map(s => s.trim());
+                              if (lines.length >= 45) {
+                                for (let i = 0; i < 8; i++) {
+                                  if (lines[29 + i]) {
+                                    consolidatedIS[i] = lines[29 + i].split('|').map(s => s.trim());
+                                  }
                                 }
-                              }
-                              for (let i = 0; i < 4; i++) {
-                                if (lines[33 + i]) {
-                                  separateIS[i] = lines[33 + i].split('|').map(s => s.trim());
+                                for (let i = 0; i < 8; i++) {
+                                  if (lines[37 + i]) {
+                                    separateIS[i] = lines[37 + i].split('|').map(s => s.trim());
+                                  }
+                                }
+                              } else if (lines.length >= 41) {
+                                for (let i = 0; i < 8; i++) {
+                                  if (lines[29 + i]) {
+                                    consolidatedIS[i] = lines[29 + i].split('|').map(s => s.trim());
+                                  }
                                 }
                               }
 

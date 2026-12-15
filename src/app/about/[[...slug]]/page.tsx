@@ -1541,17 +1541,25 @@ export default async function AboutCatchAllPage({ params }: Params) {
         ];
 
         let consolidatedIS = [
-          ['매출액', '80,027', '93,817', '110,191'],
+          ['매출액', '80,027', '93,817', '110,192'],
+          ['매출원가', '48,409', '48,243', '58,375'],
+          ['매출총이익', '31,618', '45,575', '51,817'],
+          ['판매관리비', '29,751', '39,413', '51,478'],
+          ['연구개발비', '1,561', '1,682', '2,304'],
           ['영업이익', '1,867', '6,161', '338'],
-          ['법인세차감전순이익', '46', '8,247', '3,238'],
-          ['당기순이익', '1,815', '8,035', '3,690']
+          ['영업외손익', '(1,821)', '2,086', '2,900'],
+          ['세전이익', '46', '8,247', '3,238']
         ];
 
         let separateIS = [
           ['매출액', '79,275', '92,734', '106,877'],
+          ['매출원가', '47,876', '47,915', '56,110'],
+          ['매출총이익', '31,399', '44,819', '50,768'],
+          ['판매관리비', '29,010', '38,751', '49,369'],
+          ['연구개발비', '4,462', '5,572', '5,512'],
           ['영업이익', '2,389', '6,068', '1,399'],
-          ['법인세차감전순이익', '547', '8,150', '4,547'],
-          ['당기순이익', '2,316', '7,929', '4,937']
+          ['영업외손익', '(1,842)', '2,082', '3,148'],
+          ['세전이익', '547', '8,150', '4,547']
         ];
 
         if (currentPath === '/about/ir/announcement' && dbContent) {
@@ -1580,16 +1588,23 @@ export default async function AboutCatchAllPage({ params }: Params) {
               separateBS[i] = lines[18 + i].split('|').map(s => s.trim());
             }
           }
-          // Parse 연결 손익계산서 (4 rows: lines[29] to lines[32])
-          for (let i = 0; i < 4; i++) {
-            if (lines[29 + i]) {
-              consolidatedIS[i] = lines[29 + i].split('|').map(s => s.trim());
+          // Parse 연결 손익계산서 (8 rows: lines[29]..lines[36]) & 별도 손익계산서 (8 rows: lines[37]..lines[44])
+          if (lines.length >= 45) {
+            for (let i = 0; i < 8; i++) {
+              if (lines[29 + i]) {
+                consolidatedIS[i] = lines[29 + i].split('|').map(s => s.trim());
+              }
             }
-          }
-          // Parse 별도 손익계산서 (4 rows: lines[33] to lines[36])
-          for (let i = 0; i < 4; i++) {
-            if (lines[33 + i]) {
-              separateIS[i] = lines[33 + i].split('|').map(s => s.trim());
+            for (let i = 0; i < 8; i++) {
+              if (lines[37 + i]) {
+                separateIS[i] = lines[37 + i].split('|').map(s => s.trim());
+              }
+            }
+          } else if (lines.length >= 41) {
+            for (let i = 0; i < 8; i++) {
+              if (lines[29 + i]) {
+                consolidatedIS[i] = lines[29 + i].split('|').map(s => s.trim());
+              }
             }
           }
         }

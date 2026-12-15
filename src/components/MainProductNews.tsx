@@ -3,7 +3,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { sanitizeHtml } from '@/lib/sanitize';
+import { sanitizeHtml, linkifyHtml } from '@/lib/sanitize';
 import { 
   ArrowRight, 
   ChevronLeft, 
@@ -147,6 +147,33 @@ const extractFirstImageFromContent = (html?: string): string | null => {
   return match ? match[1] : null;
 };
 
+const extractPlainExcerpt = (content?: string, title?: string): string => {
+  if (!content) return '';
+  let text = content
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<\/(h[1-6]|p|div|li|tr|br)\s*>/gi, ' ')
+    .replace(/<br\s*\/?>/gi, ' ')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#0?39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&amp;/gi, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (title) {
+    const normalizedTitle = title.replace(/\s+/g, ' ').trim();
+    if (normalizedTitle && text.startsWith(normalizedTitle)) {
+      text = text.slice(normalizedTitle.length).trim();
+    }
+  }
+
+  return text;
+};
+
 function NewsCardImage({ src, alt }: { src: string; alt: string }) {
   return (
     <div className="relative w-full h-[300px] overflow-hidden select-none shrink-0 bg-[#f8f9fa]">
@@ -252,21 +279,12 @@ export default function MainProductNews({ initialItems, initialPressNews }: Main
   }, [allProductItems, activeCategory]);
 
   // Press news data
-  const pressDefaultImages = [
-    '/press_exhibition.webp', // 0: 게시판 6번 (과학기술정보통신부 2026 우수 기업부설연구소 신규 지정)
-    '/press_factory.webp',    // 1: 게시판 5번 (흔한 DDS, CDMO? 류형선 대표 "정밀화 제어 기술 차별화")
-    '/press_ceo.webp',        // 2: 게시판 4번 (창립 30주년 맞는 2026년 시무식)
-    '/ESG.jpeg',              // 3: 게시판 3번 (다산제약, ESG 인증 확보…IPO 앞두고 신뢰 다진다)
-    '/rd_synthesis_lab.jpg',  // 4: 게시판 2번 (다산제약, 신규 R&D 연구센터 개소로 혁신 신약 파이프라인 가속화)
-    '/press_group.png',       // 5: 게시판 1번 (다산제약, 글로벌 제약사와 CDMO 협력 양해각서(MOU) 체결)
-  ];
-
   const pressItems = useMemo(() => {
     const raw = dbPressNews && dbPressNews.length > 0 
       ? dbPressNews 
       : (initialPressNews && initialPressNews.length > 0 ? initialPressNews : defaultPressCards);
     return raw.map((item, idx) => {
-      // 관리자페이지에서 첨부한 사진(file_url)을 최우선으로 일치
+      // 첨부 이미지(file_url) 또는 본문 내 실제 <img>가 있는 경우에만 이미지 카드로 표시 (없으면 텍스트 카드로 렌더링)
       let articleImage = '';
       if (item.file_url && isImageFile(item.file_url)) {
         articleImage = item.file_url;
@@ -276,8 +294,6 @@ export default function MainProductNews({ initialItems, initialPressNews }: Main
         const contentImg = extractFirstImageFromContent(item.content);
         if (contentImg) {
           articleImage = contentImg;
-        } else {
-          articleImage = pressDefaultImages[idx % pressDefaultImages.length];
         }
       }
 
@@ -296,9 +312,14 @@ export default function MainProductNews({ initialItems, initialPressNews }: Main
     });
   }, [dbPressNews, initialPressNews]);
 
-  // Current active items based on activeTab
-  const currentItems = activeTab === 'productNews' ? filteredProductItems : pressItems;
+  // Current active items based on activeTab (메인 페이지 슬라이더는 최신 2페이지 / 최대 6건까지 표시)
   const cardsPerPage = 3;
+  const maxPages = 2;
+  const rawCurrentItems = activeTab === 'productNews' ? filteredProductItems : pressItems;
+  const currentItems = useMemo(
+    () => rawCurrentItems.slice(0, cardsPerPage * maxPages),
+    [rawCurrentItems]
+  );
   const total = currentItems.length;
 
   const handlePrev = () => {
@@ -542,9 +563,10 @@ export default function MainProductNews({ initialItems, initialPressNews }: Main
                     const dateParts = dateStr.includes('-') ? dateStr.split('-') : dateStr.split('.');
                     const yearMonth = dateParts.length >= 2 ? `${dateParts[0]}.${dateParts[1]}` : '2026.06';
                     const day = dateParts.length >= 3 ? dateParts[2] : '25';
-                    const plainContent = item.content ? item.content.replace(/<[^>]*>/g, '').trim() : '';
+                    const plainContent = extractPlainExcerpt(item.content, item.title);
+                    const hasCardImage = Boolean((item as any).image && isImageFile((item as any).image));
 
-                    if (activeTab === 'pressRelease') {
+                    if (activeTab === 'pressRelease' && hasCardImage) {
                       return (
                         <div
                           key={`${activeTab}-${item.id}-${idx}`}
@@ -553,7 +575,7 @@ export default function MainProductNews({ initialItems, initialPressNews }: Main
                         >
                           {/* Upper Section: Photo container (가로 사진 꽉 채움 + 세로/정사각형 사진 잘림 방지 및 블러 배경 채움) */}
                           <NewsCardImage
-                            src={(item as any).image || '/press_exhibition.webp'}
+                            src={(item as any).image}
                             alt={item.title}
                           />
 
@@ -771,27 +793,60 @@ export default function MainProductNews({ initialItems, initialPressNews }: Main
 
                 {/* Optional Image for Press Release */}
                 {selectedModalItem.image && (
-                  <div className="w-full rounded-2xl overflow-hidden shadow-xs border border-gray-100 bg-white flex items-center justify-center p-3">
+                  <div className="w-full overflow-hidden bg-white flex items-center justify-center">
                     <img
                       src={selectedModalItem.image}
                       alt={selectedModalItem.title}
-                      className="max-h-[480px] w-auto h-auto object-contain mx-auto"
+                      className="max-h-[480px] w-auto h-auto object-contain mx-auto rounded-xl"
                     />
                   </div>
                 )}
 
                 {/* Modal Content */}
-                <div className="text-xs sm:text-sm text-gray-700 leading-relaxed py-3.5 px-4.5 bg-white rounded-2xl border border-gray-100 font-normal">
+                <div className="text-xs sm:text-sm text-gray-700 leading-relaxed py-1 bg-white font-normal">
                   {isHtml(selectedModalItem.content) ? (
                     <div
-                      className="modal-rich-text text-xs sm:text-sm text-gray-700 leading-relaxed space-y-1.5 [&_h1]:!text-sm sm:[&_h1]:!text-[15px] [&_h1]:!font-bold [&_h1]:!text-gray-900 [&_h1]:!mt-1 [&_h1]:!mb-1.5 [&_h1]:!leading-snug [&_h2]:!text-xs sm:[&_h2]:!text-sm [&_h2]:!font-bold [&_h2]:!text-gray-800 [&_h2]:!mt-1 [&_h2]:!mb-1.5 [&_h2]:!leading-snug [&_h3]:!text-xs sm:[&_h3]:!text-sm [&_h3]:!font-semibold [&_h3]:!text-gray-800 [&_h3]:!mb-1 [&_p]:!text-xs sm:[&_p]:!text-sm [&_p]:!leading-relaxed [&_p]:!mb-1.5 [&_p]:!text-gray-700 [&_span]:!text-xs sm:[&_span]:!text-sm [&_span]:!bg-transparent [&_a]:!text-xs sm:[&_a]:!text-sm [&_a]:!text-brand-green [&_a]:hover:!underline [&_a]:!break-all"
+                      className="modal-rich-text text-xs sm:text-sm text-gray-700 leading-relaxed space-y-1.5 [&_h1]:!text-sm sm:[&_h1]:!text-[15px] [&_h1]:!font-bold [&_h1]:!text-gray-900 [&_h1]:!mt-1 [&_h1]:!mb-2.5 [&_h1]:!leading-snug [&_h2]:!text-xs sm:[&_h2]:!text-sm [&_h2]:!font-bold [&_h2]:!text-gray-800 [&_h2]:!mt-1 [&_h2]:!mb-5 sm:[&_h2]:!mb-6 [&_h2]:!leading-snug [&_blockquote]:!mb-5 sm:[&_blockquote]:!mb-6 [&_h3]:!text-xs sm:[&_h3]:!text-sm [&_h3]:!font-semibold [&_h3]:!text-gray-800 [&_h3]:!mb-2 [&_p]:!text-xs sm:[&_p]:!text-sm [&_p]:!leading-relaxed [&_p]:!mb-2 [&_p]:!text-gray-700 [&_span]:!text-xs sm:[&_span]:!text-sm [&_span]:!bg-transparent [&_a]:!text-xs sm:[&_a]:!text-sm [&_a]:!text-brand-green [&_a]:underline [&_a]:underline-offset-2 [&_a]:hover:!text-brand-green-dark [&_a]:!break-all [&_a]:cursor-pointer"
                       dangerouslySetInnerHTML={{
-                        __html: sanitizeHtml(cleanHtmlContent(selectedModalItem.content))
+                        __html: linkifyHtml(sanitizeHtml(cleanHtmlContent(selectedModalItem.content)))
                       }}
                     />
                   ) : (
                     <div className="whitespace-pre-line text-xs sm:text-sm text-gray-700 leading-relaxed">
-                      {formatSentenceLineBreaks(selectedModalItem.content) || (isEnglish ? 'Detailed content for this notice.' : '본 소식에 대한 세부 내용입니다.')}
+                      {selectedModalItem.content ? (
+                        String(selectedModalItem.content)
+                          .split(/(https?:\/\/[^\s<>"'()[\]{}]+)/gi)
+                          .map((part: string, idx: number) => {
+                            if (/^https?:\/\//i.test(part)) {
+                              let urlText = part;
+                              let trailing = '';
+                              while (urlText.length > 0 && /[.,;:!?]$/.test(urlText)) {
+                                trailing = urlText.slice(-1) + trailing;
+                                urlText = urlText.slice(0, -1);
+                              }
+                              return (
+                                <React.Fragment key={idx}>
+                                  <a
+                                    href={urlText}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-brand-green underline underline-offset-2 hover:text-brand-green-dark break-all cursor-pointer"
+                                  >
+                                    {urlText}
+                                  </a>
+                                  {trailing}
+                                </React.Fragment>
+                              );
+                            }
+                            return (
+                              <React.Fragment key={idx}>
+                                {formatSentenceLineBreaks(part)}
+                              </React.Fragment>
+                            );
+                          })
+                      ) : (
+                        isEnglish ? 'Detailed content for this notice.' : '본 소식에 대한 세부 내용입니다.'
+                      )}
                     </div>
                   )}
                 </div>

@@ -18,12 +18,15 @@ export default function FinancialChart({
   data,
   isEnglish = false,
 }: FinancialChartProps) {
-  // Parse string values (e.g., "154,600" -> 154600)
+  // Parse string values (e.g., "154,600" -> 154600, "(1,821)" -> -1821)
   const parseValue = (valStr: string): number => {
     if (!valStr) return 0;
-    const cleaned = valStr.replace(/,/g, '').trim();
+    const trimmed = valStr.trim();
+    const isParenNeg = /^\([\d,.]+\)$/.test(trimmed);
+    const cleaned = trimmed.replace(/[(),]/g, '').trim();
     const num = parseFloat(cleaned);
-    return isNaN(num) ? 0 : num;
+    if (isNaN(num)) return 0;
+    return isParenNeg ? -num : num;
   };
 
   // Format number to Korean format (e.g., 154600 -> "154,600")
@@ -32,9 +35,13 @@ export default function FinancialChart({
   };
 
   // Determine which rows to chart based on category
+  const hasNetIncome = data.some(r => r[0] === (isEnglish ? 'Net Income' : '당기순이익'));
+  const thirdISLabel = hasNetIncome
+    ? (isEnglish ? 'Net Income' : '당기순이익')
+    : (isEnglish ? 'Income before Tax' : '세전이익');
   const targetLabels = category === 'bs' 
     ? (isEnglish ? ['Total Assets', 'Total Liabilities', 'Total Equity'] : ['자산총계', '부채총계', '자본총계'])
-    : (isEnglish ? ['Sales', 'Operating Profit', 'Net Income'] : ['매출액', '영업이익', '당기순이익']);
+    : (isEnglish ? ['Sales', 'Operating Profit', thirdISLabel] : ['매출액', '영업이익', thirdISLabel]);
 
   const colors: Record<string, { bg: string; fill: string; text: string }> = {
     '자산총계': { bg: 'bg-brand-green', fill: '#379A35', text: 'text-brand-green-dark' },
@@ -49,6 +56,8 @@ export default function FinancialChart({
     'Operating Profit': { bg: 'bg-amber-500', fill: '#F59E0B', text: 'text-amber-600' },
     '당기순이익': { bg: 'bg-red-500', fill: '#EF4444', text: 'text-red-600' },
     'Net Income': { bg: 'bg-red-500', fill: '#EF4444', text: 'text-red-600' },
+    '세전이익': { bg: 'bg-red-500', fill: '#EF4444', text: 'text-red-600' },
+    'Income before Tax': { bg: 'bg-red-500', fill: '#EF4444', text: 'text-red-600' },
   };
 
   // Extract row data
@@ -59,16 +68,17 @@ export default function FinancialChart({
   });
 
   const isBS = category === 'bs';
-  const maxScaleValue = isBS ? 250000 : 125000;
+  const maxScaleValue = isBS ? 120000 : 125000;
   
   // Custom Ticks representing Korean '억' units
   const ticks = isBS
     ? [
-        { val: 250000, label: '2,500' },
-        { val: 200000, label: '2,000' },
-        { val: 150000, label: '1,500' },
+        { val: 120000, label: '1,200' },
         { val: 100000, label: '1,000' },
-        { val: 50000, label: '500' },
+        { val: 80000, label: '800' },
+        { val: 60000, label: '600' },
+        { val: 40000, label: '400' },
+        { val: 20000, label: '200' },
         { val: 0, label: '0' }
       ]
     : [
@@ -86,7 +96,11 @@ export default function FinancialChart({
         <h5 className="text-xs sm:text-sm font-bold text-gray-800 flex items-center space-x-1.5 flex-wrap">
           <span className="w-1.5 h-3 bg-brand-green rounded-full animate-pulse"></span>
           <span>
-            {category === 'bs' ? (isEnglish ? 'Financial Structure' : '재무구조') : (isEnglish ? 'Net Income Trend' : '당기순이익 추이')}
+            {category === 'bs'
+              ? (isEnglish ? 'Financial Structure' : '재무구조')
+              : hasNetIncome
+                ? (isEnglish ? 'Net Income Trend' : '당기순이익 추이')
+                : (isEnglish ? 'Income before Tax Trend' : '세전이익 추이')}
             {subCategory === 'consolidated' ? (isEnglish ? ' (Consolidated)' : ' (연결)') : (isEnglish ? ' (Separate)' : ' (별도)')}
           </span>
           <span className="text-[10px] text-gray-500 font-medium ml-1 sm:ml-1.5">{isEnglish ? '(Unit: Million KRW)' : '(단위: 백만원)'}</span>

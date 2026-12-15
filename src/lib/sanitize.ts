@@ -225,3 +225,47 @@ export function sanitizeHtml(html: string | null | undefined): string {
 
   return output;
 }
+
+/**
+ * Convert bare http(s):// URLs inside text nodes of already-sanitized HTML into clickable <a> links.
+ * Skips HTML tags/attributes and text already inside an existing <a>...</a> element.
+ */
+export function linkifyHtml(sanitizedHtml: string | null | undefined): string {
+  if (!sanitizedHtml) return '';
+
+  const tokens = String(sanitizedHtml).split(/(<[^>]+>)/g);
+  let anchorDepth = 0;
+
+  return tokens
+    .map((token) => {
+      if (!token) return '';
+      if (token.startsWith('<') && token.endsWith('>')) {
+        if (/^<a\b/i.test(token)) {
+          anchorDepth++;
+        } else if (/^<\/a\s*>/i.test(token)) {
+          anchorDepth = Math.max(0, anchorDepth - 1);
+        }
+        return token;
+      }
+
+      if (anchorDepth > 0) {
+        return token;
+      }
+
+      return token.replace(/https?:\/\/[^\s<>"'()[\]{}]+/gi, (rawMatch) => {
+        let urlText = rawMatch;
+        let trailing = '';
+        while (urlText.length > 0 && /[.,;:!?]$/.test(urlText)) {
+          trailing = urlText.slice(-1) + trailing;
+          urlText = urlText.slice(0, -1);
+        }
+
+        const decodedUrl = urlText.replace(/&amp;/gi, '&');
+        const safeHref = sanitizeUrl(decodedUrl, false);
+        if (!safeHref) return rawMatch;
+
+        return `<a href="${escapeHtml(safeHref)}" target="_blank" rel="noopener noreferrer">${urlText}</a>${trailing}`;
+      });
+    })
+    .join('');
+}

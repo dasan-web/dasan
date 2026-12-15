@@ -17,11 +17,18 @@ export default function RdActivitiesContent({ dbContent }: RdActivitiesContentPr
       {/* 1. Hero Headline & Visual Banner */}
       {/* ========================================================================= */}
       <section className="space-y-5 md:space-y-6 pt-2">
-        {data.platformTitle && (
-          <div className="text-left">
-            <h1 className="text-2xl sm:text-3xl md:text-[34px] font-black text-slate-900 tracking-tight leading-snug break-keep">
-              {data.platformTitle}
-            </h1>
+        {(data.platformTitle || data.platformDesc) && (
+          <div className="text-left space-y-2.5">
+            {data.platformTitle && (
+              <h1 className="text-2xl sm:text-3xl md:text-[34px] font-black text-slate-900 tracking-tight leading-snug break-keep">
+                {data.platformTitle}
+              </h1>
+            )}
+            {data.platformDesc && (
+              <p className="text-sm sm:text-base md:text-[17px] text-slate-600 font-normal leading-relaxed break-keep max-w-4xl whitespace-pre-line">
+                {data.platformDesc}
+              </p>
+            )}
           </div>
         )}
 
@@ -52,12 +59,6 @@ export default function RdActivitiesContent({ dbContent }: RdActivitiesContentPr
           </div>
 
           <div className="relative z-10 space-y-4 sm:space-y-5 w-full">
-            {data.platformDesc && (
-              <p className="text-sm sm:text-base md:text-[17px] text-slate-600 font-normal leading-relaxed break-keep max-w-4xl whitespace-pre-line">
-                {data.platformDesc}
-              </p>
-            )}
-
             {Array.isArray(data.platformBullets) && data.platformBullets.some((b) => b.trim()) && (
               <ul className="space-y-2.5 pt-2 text-sm sm:text-base md:text-[16.5px] text-slate-700 leading-relaxed break-keep">
                 {data.platformBullets.map((bullet, idx) => {
@@ -92,10 +93,10 @@ export default function RdActivitiesContent({ dbContent }: RdActivitiesContentPr
       {/* ========================================================================= */}
       <section
         id="rd-history"
-        className="space-y-8 bg-white pt-4 md:pt-5 pb-6 md:pb-12 px-0 relative overflow-hidden"
+        className="space-y-5 bg-white pt-4 md:pt-5 pb-6 md:pb-12 px-0 relative overflow-hidden"
       >
-        {/* Header (Company-연혁 동일 레이아웃, 좌측 끝단 정렬) */}
-        <div className="text-left mb-8 relative z-10 w-full">
+        {/* Header (좌측 끝단 정렬) */}
+        <div className="text-left mb-5 relative z-10 w-full">
           <h3
             className="text-xl md:text-2xl font-pretendard font-black text-gray-900 tracking-tight animate-fade-in-up"
             style={{ animationDelay: '200ms' }}

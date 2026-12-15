@@ -26,7 +26,7 @@ export default function DetailedFinancialTables({
   const [subCategory, setSubCategory] = useState<'consolidated' | 'separate'>('consolidated');
 
   const highlightRowsBS = ['자산총계', '부채총계', '자본총계', 'Total Assets', 'Total Liabilities', 'Total Equity'];
-  const highlightRowsIS = ['영업이익', '당기순이익', 'Operating Profit', 'Net Income'];
+  const highlightRowsIS = ['영업이익', '세전이익', '당기순이익', 'Operating Profit', 'Income before Tax', 'Net Income'];
 
   const renderTable = (title: string, data: string[][], isBS: boolean = false) => {
     return (
@@ -91,12 +91,16 @@ export default function DetailedFinancialTables({
                       if (!isLastRow && !isLastCol) borderClass = 'border-b border-r';
                       else if (!isLastRow && isLastCol) borderClass = 'border-b';
                       else if (isLastRow && !isLastCol) borderClass = 'border-r';
+                      const cellValue = row[colIdx + 1] || '';
+                      const isNegativeParen = /^\([\d,.]+\)$/.test(cellValue.trim());
                       return (
                         <td
                           key={colIdx}
-                          className={`p-2 text-center ${borderClass} border-gray-400 font-medium`}
+                          className={`p-2 text-center ${borderClass} border-gray-400 font-medium ${
+                            isNegativeParen ? 'text-red-600' : ''
+                          }`}
                         >
-                          {row[colIdx + 1] || ''}
+                          {cellValue}
                         </td>
                       );
                     })}

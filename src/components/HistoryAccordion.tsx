@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Maximize } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 interface TimelineEvent {
@@ -162,8 +162,13 @@ export default function HistoryAccordion({ timelineData, isEn = false, mode = 'c
     return filterTimeline(timelineData, selectedCategory, isEn, mode);
   }, [timelineData, selectedCategory, isEn, mode]);
 
-  // Keep eras open by default
+  // Keep eras open by default for company timeline
   const [openEras, setOpenEras] = useState<boolean[]>(timelineData.map(() => true));
+
+  // For RD mode: default to first era expanded and others collapsed (matching card accordion design)
+  const [openRdEras, setOpenRdEras] = useState<Set<string>>(
+    () => new Set(timelineData.length > 0 ? [timelineData[0].eraTitle] : [])
+  );
 
   const toggleEra = (index: number) => {
     setOpenEras(prev => {
@@ -173,18 +178,209 @@ export default function HistoryAccordion({ timelineData, isEn = false, mode = 'c
     });
   };
 
+  const toggleRdEra = (eraTitle: string) => {
+    setOpenRdEras(prev => {
+      const next = new Set(prev);
+      if (next.has(eraTitle)) {
+        next.delete(eraTitle);
+      } else {
+        next.add(eraTitle);
+      }
+      return next;
+    });
+  };
+
   const handleCategorySelect = (catId: string) => {
     setSelectedCategory(catId);
     setAnimKey(prev => prev + 1);
+    if (mode === 'rd') {
+      if (catId === '전체' || catId === 'All') {
+        setOpenRdEras(new Set(timelineData.length > 0 ? [timelineData[0].eraTitle] : []));
+      } else {
+        const nextFiltered = filterTimeline(timelineData, catId, isEn, 'rd');
+        setOpenRdEras(new Set(nextFiltered.map(e => e.eraTitle)));
+      }
+      return;
+    }
     // Expand all eras on category change
     setOpenEras(timelineData.map(() => true));
   };
+
+  if (mode === 'rd') {
+    const isAllSelected = selectedCategory === '전체' || selectedCategory === 'All';
+    const allRdOpen =
+      filteredTimeline.length > 0 &&
+      filteredTimeline.every((era) => openRdEras.has(era.eraTitle));
+
+    const handleToggleAllRd = () => {
+      if (allRdOpen) {
+        setOpenRdEras(new Set());
+      } else {
+        setOpenRdEras(new Set(filteredTimeline.map((era) => era.eraTitle)));
+      }
+    };
+
+    return (
+      <div className="relative w-full z-10">
+        {/* Top Row: Category Filter Pills (Left) + Expand/Collapse All Button (Right) */}
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6 md:mb-7">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+            {categories.map((cat) => {
+              const isActive = selectedCategory === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => handleCategorySelect(cat.id)}
+                  className={`rounded-full px-5 sm:px-6 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold transition-all duration-300 cursor-pointer select-none active:scale-95 border ${
+                    isActive
+                      ? 'bg-brand-green text-white border-brand-green font-bold'
+                      : 'bg-white text-gray-900 border-gray-300 hover:bg-brand-green hover:text-white hover:border-brand-green'
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={handleToggleAllRd}
+            className="inline-flex items-center gap-2 rounded-full px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold bg-gray-50 hover:bg-gray-100 text-gray-800 border border-gray-300 transition-colors duration-200 cursor-pointer select-none whitespace-nowrap active:scale-95"
+          >
+            <Maximize className="w-3.5 h-3.5 text-gray-600 shrink-0" />
+            <span>{isEn ? 'Expand / Collapse All' : '전체 펼치기 / 접기'}</span>
+          </button>
+        </div>
+
+        {/* Era Accordion Cards */}
+        {filteredTimeline.length === 0 ? (
+          <div className="text-center py-16 text-gray-400 rounded-2xl border border-gray-200 bg-gray-50/50">
+            {isEn ? 'No timeline events found for this category.' : '해당 카테고리의 연혁 항목이 없습니다.'}
+          </div>
+        ) : (
+          <div className="space-y-3.5 md:space-y-4 subpixel-antialiased">
+            {filteredTimeline.map((era) => {
+              const isOpen = openRdEras.has(era.eraTitle);
+              const flatItems = era.events.flatMap((event) =>
+                event.details.map((raw) => {
+                  const clean = raw.replace(/^•\s*/, '').trim();
+                  const dateMatch = clean.match(/^(\d{4}(?:\.\d{2})?)\s+([\s\S]+)$/);
+                  return {
+                    raw: clean,
+                    dateLabel: dateMatch ? dateMatch[1] : event.year || '',
+                    text: dateMatch ? dateMatch[2] : clean,
+                  };
+                })
+              );
+
+              const totalCount = flatItems.length;
+              let breakdownText = '';
+              if (isAllSelected && totalCount > 0) {
+                const order = isEn
+                  ? ['Approval', 'Patent', 'Bioequivalence']
+                  : ['품목허가', '특허', '생물학적 동등성'];
+                const counts: Record<string, number> = {};
+                flatItems.forEach((item) => {
+                  const cats = getCategories(item.raw, isEn, 'rd');
+                  cats.forEach((c) => {
+                    counts[c] = (counts[c] || 0) + 1;
+                  });
+                });
+                const parts = order
+                  .filter((key) => (counts[key] || 0) > 0)
+                  .map((key) => `${key} ${counts[key]}`);
+                breakdownText = parts.join(' · ');
+              }
+
+              return (
+                <div
+                  key={`${selectedCategory}-${era.eraTitle}`}
+                  className="rounded-xl sm:rounded-2xl border border-gray-300/90 bg-white overflow-hidden shadow-2xs transition-colors duration-200"
+                >
+                  {/* Card Header Bar */}
+                  <button
+                    type="button"
+                    onClick={() => toggleRdEra(era.eraTitle)}
+                    aria-expanded={isOpen}
+                    className={`relative w-full flex items-center justify-between gap-4 px-5 sm:px-6 py-4 sm:py-4.5 text-left transition-colors duration-200 cursor-pointer select-none ${
+                      isOpen
+                        ? 'bg-[#f3f5f4] border-b border-gray-200/90'
+                        : 'bg-[#f3f5f4] hover:bg-[#ecefed]'
+                    }`}
+                  >
+                    {isOpen && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute left-0 top-0 bottom-0 w-[5px] bg-brand-green"
+                      />
+                    )}
+
+                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 pl-1">
+                      <h4 className="text-[19px] sm:text-[21px] font-black text-black tracking-tight">
+                        {era.eraTitle}
+                      </h4>
+                      <span className="text-[15px] sm:text-base font-bold text-black">
+                        {isEn ? `${totalCount} items` : `총 ${totalCount}건`}
+                      </span>
+                      {breakdownText && (
+                        <span className="text-[13px] sm:text-[14.5px] font-semibold text-gray-700">
+                          ({breakdownText})
+                        </span>
+                      )}
+                    </div>
+
+                    <ChevronDown
+                      className={`w-5 h-5 shrink-0 transition-transform duration-300 ease-in-out ${
+                        isOpen ? 'text-brand-green rotate-180' : 'text-black'
+                      }`}
+                    />
+                  </button>
+
+                  {/* Card Body: 2-Column Responsive Grid */}
+                  <div
+                    className={`grid transition-all duration-300 ease-in-out ${
+                      isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <div className="bg-white px-6 sm:px-8 py-6 sm:py-7">
+                        <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-8 lg:gap-x-12 gap-y-4 sm:gap-y-5">
+                          {flatItems.map((entry, idx) => (
+                            <li
+                              key={`${era.eraTitle}-${idx}`}
+                              className="flex items-start gap-2.5 text-[15px] sm:text-[16px] leading-[1.65] tracking-[-0.01em] break-keep"
+                            >
+                              <span className="mt-[10px] w-1.5 h-1.5 rounded-full bg-brand-green shrink-0" />
+                              {entry.dateLabel && (
+                                <span className="font-extrabold text-black tabular-nums whitespace-nowrap shrink-0 min-w-[66px]">
+                                  {entry.dateLabel}
+                                </span>
+                              )}
+                              <span className="font-semibold text-black flex-1">
+                                {entry.text}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   // Pre-calculate top-to-bottom sequential index for staggered cascade animation
   let sequenceCounter = 0;
 
   return (
-    <div className={mode === 'rd' ? 'relative w-full z-10' : 'relative w-full max-w-5xl mx-auto z-10'}>
+    <div className="relative w-full max-w-5xl mx-auto z-10">
       {/* Category Filter Buttons (그림 1 '전체보기' 버튼 디자인 100% 반영: 둥근 알약, border-gray-300, 폰트, hover & active) */}
       <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 mb-10 md:mb-12">
         {categories.map((cat) => {
@@ -207,7 +403,7 @@ export default function HistoryAccordion({ timelineData, isEn = false, mode = 'c
       </div>
 
       {/* Timeline Section */}
-      <div className={mode === 'rd' ? 'relative w-full' : 'relative max-w-4xl mx-auto'}>
+      <div className="relative max-w-4xl mx-auto">
         {/* Vertical Line */}
         <motion.div
           key={`line-${selectedCategory}-${animKey}`}
@@ -287,17 +483,9 @@ export default function HistoryAccordion({ timelineData, isEn = false, mode = 'c
                               <ul className="space-y-2">
                                 {event.details.map((detail, dIndex) => {
                                   const cleanDetail = detail.replace(/^•\s*/, '');
-                                  const dateMatch = mode === 'rd' ? cleanDetail.match(/^(\d{4}(?:\.\d{2})?)\s+([\s\S]+)$/) : null;
                                   return (
                                     <li key={dIndex} className="text-gray-600 leading-relaxed text-[15px] flex items-start break-keep">
-                                      {dateMatch ? (
-                                        <span className="font-medium">
-                                          <span className="font-bold text-gray-800 mr-1.5 tabular-nums">{dateMatch[1]}</span>
-                                          {dateMatch[2]}
-                                        </span>
-                                      ) : (
-                                        <span className="font-medium">{cleanDetail}</span>
-                                      )}
+                                      <span className="font-medium">{cleanDetail}</span>
                                     </li>
                                   );
                                 })}

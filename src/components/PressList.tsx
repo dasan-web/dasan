@@ -12,7 +12,7 @@ import {
   FileText,
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
-import { sanitizeHtml } from '@/lib/sanitize';
+import { sanitizeHtml, linkifyHtml } from '@/lib/sanitize';
 
 export interface NewsItem {
   id: number;
@@ -387,8 +387,8 @@ export default function PressList({
                             <div className="font-sans font-normal text-[11pt] text-gray-900 antialiased leading-relaxed py-1 overflow-x-auto">
                               {isHtmlContent(item.content) ? (
                                 <div
-                                  className="space-y-1.5 font-sans font-normal text-[11pt] text-gray-900 antialiased [&_*]:![font-family:inherit] [&_*]:!text-[11pt] [&_*]:!text-gray-900 [&_*]:!leading-relaxed [&_*]:!static [&_h1]:!text-[12.5pt] [&_h1]:!font-bold [&_h1]:mb-2 [&_h2]:!text-[12pt] [&_h2]:!font-bold [&_h2]:mb-2 [&_strong]:!font-semibold [&_b]:!font-semibold [&_p]:mb-1.5 [&_img]:max-w-full [&_img]:h-auto [&_table]:max-w-full [&_table]:border-collapse [&_a]:!text-brand-green [&_a]:underline [&_a]:break-all"
-                                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(item.content) }}
+                                  className="space-y-1.5 font-sans font-normal text-[11pt] text-gray-900 antialiased [&_*]:![font-family:inherit] [&_*]:!text-[11pt] [&_*]:!text-gray-900 [&_*]:!leading-relaxed [&_*]:!static [&_h1]:!text-[12.5pt] [&_h1]:!font-bold [&_h1]:!mb-2.5 [&_h2]:!text-[12pt] [&_h2]:!font-bold [&_h2]:!mb-5 [&_blockquote]:!mb-5 [&_strong]:!font-semibold [&_b]:!font-semibold [&_p]:mb-2 [&_img]:max-w-full [&_img]:h-auto [&_table]:max-w-full [&_table]:border-collapse [&_a]:!text-brand-green [&_a]:underline [&_a]:underline-offset-2 [&_a]:break-all"
+                                  dangerouslySetInnerHTML={{ __html: linkifyHtml(sanitizeHtml(item.content)) }}
                                 />
                               ) : (
                                 <div className="whitespace-pre-line font-sans font-normal text-[11pt] text-gray-900 antialiased">
