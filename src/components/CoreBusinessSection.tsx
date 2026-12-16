@@ -504,19 +504,19 @@ export default function CoreBusinessSection() {
                         <button
                           key={item.id}
                           onClick={() => goToSlide(item.targetSlide)}
-                          className="group relative w-full pl-6 sm:pl-8 lg:pl-10 xl:pl-12 pr-16 sm:pr-20 py-3.5 sm:py-4 lg:py-4.5 xl:py-5 flex items-center justify-between border-t border-gray-200 bg-white hover:bg-emerald-50/40 transition-all duration-300 ease-out cursor-pointer overflow-hidden text-left"
+                          className="group relative w-full pl-6 sm:pl-8 lg:pl-10 xl:pl-12 pr-16 sm:pr-20 py-3.5 sm:py-4 lg:py-4.5 xl:py-5 flex items-center justify-between border-t border-gray-200 bg-white hover:bg-gray-100 active:bg-gray-200/70 transition-all duration-300 ease-out cursor-pointer overflow-hidden text-left"
                         >
                           <div className="flex items-center gap-3 sm:gap-3.5 relative z-10">
-                            <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-emerald-50 border border-emerald-200/60 text-brand-green font-bold text-[11px] sm:text-xs flex items-center justify-center font-mono transition-all duration-300 shrink-0">
+                            <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white border-2 border-black text-black font-extrabold text-xs sm:text-sm leading-none tabular-nums flex items-center justify-center transition-all duration-300 shrink-0">
                               {item.num}
                             </span>
-                            <span className="text-base sm:text-lg lg:text-[19px] xl:text-[21px] font-bold tracking-tight break-keep text-gray-800 group-hover:text-brand-green transition-colors duration-300">
+                            <span className="text-base sm:text-lg lg:text-[19px] xl:text-[21px] font-bold tracking-tight break-keep text-gray-950 group-hover:text-gray-700 group-active:text-gray-700 transition-colors duration-300">
                               {item.title}
                             </span>
                           </div>
 
                           <div className="absolute right-5 sm:right-7 top-1/2 -translate-y-1/2 flex items-center justify-center">
-                            <div className="w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-full bg-slate-50 border border-gray-200 text-brand-green flex items-center justify-center shadow-2xs group-hover:scale-105 group-hover:bg-brand-green group-hover:text-white group-hover:border-brand-green group-hover:shadow-md transition-all duration-300 ease-out">
+                            <div className="w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-full bg-slate-50 border border-gray-200 text-gray-600 flex items-center justify-center shadow-2xs group-hover:scale-105 group-hover:bg-brand-green group-hover:text-white group-hover:border-brand-green group-active:bg-brand-green group-active:border-brand-green group-hover:shadow-md transition-all duration-300 ease-out">
                               <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5] transition-transform duration-300 group-hover:translate-x-0.5" />
                             </div>
                           </div>
@@ -560,7 +560,7 @@ export default function CoreBusinessSection() {
                               className={`inline-flex items-center justify-center px-2 sm:px-2.5 xl:px-3 py-1 sm:py-1.5 rounded-full text-[10.5px] sm:text-[11px] lg:text-[11px] xl:text-xs font-semibold tracking-tight transition-all duration-300 cursor-pointer border select-none whitespace-nowrap shrink-0 shadow-none ${
                                 isActive
                                   ? 'bg-brand-green text-white border-brand-green font-bold'
-                                  : 'bg-white text-gray-700 border-gray-300 hover:border-brand-green hover:text-brand-green hover:bg-emerald-50/40'
+                                  : 'bg-white text-gray-700 border-gray-300 hover:border-gray-400 hover:text-gray-900 hover:bg-gray-50'
                               }`}
                             >
                               <span>{item.title}</span>

@@ -10,7 +10,7 @@ export async function GET() {
     const session = await getValidAdminSession();
     if (!session) {
       return NextResponse.json(
-        { error: '인증 세션이 만료되었습니다. 다시 로그인해주세요.' },
+        { error: '인증 세션이 만료되었습니다. 다시 로그인해 주세요.' },
         { status: 401 }
       );
     }
@@ -20,7 +20,7 @@ export async function GET() {
   } catch (err: any) {
     console.error('API Popups fetch error:', err);
     return NextResponse.json(
-      { error: '팝업 목록을 가져오는데 실패했습니다.' },
+      { error: '팝업 목록을 가져오는 데 실패했습니다.' },
       { status: 500 }
     );
   }

@@ -9,7 +9,7 @@ export async function GET(request: Request) {
     const session = await getValidAdminSession();
     if (!session) {
       return NextResponse.json(
-        { error: '인증 세션이 만료되었습니다. 다시 로그인해주세요.' },
+        { error: '인증 세션이 만료되었습니다. 다시 로그인해 주세요.' },
         { status: 401 }
       );
     }

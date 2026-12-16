@@ -7,7 +7,7 @@ export async function POST(request: Request) {
     const session = await getValidAdminSession();
     if (!session) {
       return NextResponse.json(
-        { error: '인증 세션이 만료되었습니다. 다시 로그인해주세요.' },
+        { error: '인증 세션이 만료되었습니다. 다시 로그인해 주세요.' },
         { status: 401 }
       );
     }
@@ -16,7 +16,7 @@ export async function POST(request: Request) {
 
     if (!currentPassword || !newPassword) {
       return NextResponse.json(
-        { error: '현재 비밀번호와 새 비밀번호를 모두 입력해주세요.' },
+        { error: '현재 비밀번호와 새 비밀번호를 모두 입력해 주세요.' },
         { status: 400 }
       );
     }

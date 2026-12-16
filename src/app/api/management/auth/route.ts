@@ -17,7 +17,7 @@ export async function POST(request: Request) {
 
     if (!cleanUsername || typeof password !== 'string' || !password) {
       return NextResponse.json(
-        { error: '아이디와 비밀번호를 모두 입력해주세요.' },
+        { error: '아이디와 비밀번호를 모두 입력해 주세요.' },
         { status: 400 }
       );
     }
@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     const limit = checkRateLimit(`admin:login:${ip}:${cleanUsername.toLowerCase()}`, 10, 15 * 60 * 1000);
     if (!limit.allowed) {
       return NextResponse.json(
-        { error: '로그인 시도 횟수를 초과했습니다. 15분 후 다시 시도해주세요.' },
+        { error: '로그인 시도 횟수를 초과했습니다. 15분 후 다시 시도해 주세요.' },
         { status: 429, headers: { 'Retry-After': String(limit.retryAfterSec) } }
       );
     }

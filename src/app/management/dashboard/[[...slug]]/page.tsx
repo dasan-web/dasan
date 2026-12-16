@@ -653,16 +653,16 @@ export default function AdminDashboardPage() {
       'DASAN GREEN',
       'RGB: 0, 137, 83 | HEX: #008953',
       '#008953',
-      '생명력, 인류의 건강, 지속가능한 경영 가치 상징',
+      '생명력, 인류의 건강, 지속 가능한 경영 가치 상징',
       'DASAN CHARCOAL',
       'RGB: 99, 102, 106 | HEX: #63666A',
       '#63666A',
       '기술적인 전문성, 정직한 기업 경영과 신뢰성 상징',
       '/clear_space_grid.png',
-      '다산제약 브랜드 아이덴티티를 대표하는 메인 로고입니다, 대내외 다양한 커뮤니케이션에 최우선으로 사용합니다.<br/>다산제약의 메인 로고는 각 형태에 따라 비례를 조정한 것이므로, 글자와 도형의 형태, 굵기, 비례 등을 임의로 변경할 수 없습니다.',
-      '시그니처 조합형(가로 , 세로, 워드마크)',
-      '로고 최상의 시각적 효과 가독성 및 식별을 보장하기 위해 단독 적용 시 최소 사용 여백을 유지해야 합니다. 표시된 심볼 주변 공간은 최소 여백을 나타내며 이 공간에는 다른 요소가 나타나지 않도록 적용하여야 합니다.<br/><strong>(서브 로고형도 동일하게 적용합니다.)</strong><br/><br/>최소 공간 규정의 기준 단위(X)는 심볼(육각형)의 절반 높이를 기준으로 설정한 가상선과 워드마크(DASAN) 상단 간의 거리에서 도출하였습니다. 이는 심볼과 워드마크간의 구조적 비례 관계를 반영한 값으로, 로고의 일체감과 시각적 균형을 유지하기 위한 기준입니다.',
-      'Dasan Light Green',
+      '다산제약 브랜드 아이덴티티를 대표하는 메인 로고입니다. 대내외 다양한 커뮤니케이션에 최우선으로 사용합니다.<br/>다산제약의 메인 로고는 각 형태에 따라 비례를 조정한 것이므로, 글자와 도형의 형태, 굵기, 비례 등을 임의로 변경할 수 없습니다.',
+      '시그니처 조합형(가로, 세로, 워드마크)',
+      '로고 최상의 시각적 효과, 가독성 및 식별을 보장하기 위해 단독 적용 시 최소 사용 여백을 유지해야 합니다. 표시된 심볼 주변 공간은 최소 여백을 나타내며 이 공간에는 다른 요소가 나타나지 않도록 적용하여야 합니다.<br/><strong>(서브 로고형도 동일하게 적용합니다.)</strong><br/><br/>최소 공간 규정의 기준 단위(X)는 심볼(육각형)의 절반 높이를 기준으로 설정한 가상선과 워드마크(DASAN) 상단 간의 거리에서 도출하였습니다. 이는 심볼과 워드마크 간의 구조적 비례 관계를 반영한 값으로, 로고의 일체감과 시각적 균형을 유지하기 위한 기준입니다.',
+      'DASAN LIGHT GREEN',
       'RGB: 132, 189, 0 | HEX: #84BD00',
       '#84BD00',
       '생동감과 확장성을 담은 컬러로, 브랜드에 유연한 흐름과 밝은 에너지를 더해주는 보조 컬러',
@@ -725,14 +725,14 @@ export default function AdminDashboardPage() {
       '',
       '41.6906,123.4779',
       '다산제약 중국 선양연구소',
-      'Room 310, Building F9, Shangshengou Village, Hunnan District, Shenyang, Liaoning, 중국 110179',
+      'Room 310, Building F9, Shangshengou Village, Hunnan District, Shenyang, Liaoning, China 110179',
       '',
-      '심양 트램 1·2호선 궈지롼젠위안(国际软件园)역 하차|심양 지하철 2호선 취안윈루(全运路)역 또는 백탑하(白塔河路)역 하차 후 택시 이동',
+      '선양 트램 1·2호선 궈지롼젠위안(国际软件园)역 하차|선양 지하철 2호선 취안윈루(全运路)역 또는 바이타허루(白塔河路)역 하차 후 택시 이동',
       '선양국제소프트웨어파크(Shenyang International Software Park) 방면 버스 이용|상성거우(上深沟, Shangshengou) 또는 소프트웨어파크 F동 인근 하차',
-      '중국 안휘성 공장',
+      '중국 안후이성 공장',
       '',
       '32.674439,118.916379',
-      '다산제약 중국 안휘성 공장 (안휘허이다산의약)',
+      '다산제약 중국 안후이성 공장 (안휘허이다산의약)',
       '安徽省滁州市天长市滁州高新技术产业开发区经十一路8号 (안후이성 추저우시 톈창시 추저우 고신기술산업개발구 징11로 8호)',
       '',
       '난징 루커우 국제공항(NKG) 또는 톈창시 시외버스터미널 연계 차량 이동|고속철도 추저우역(滁州站) 또는 난징남역(南京南站) 하차 후 차량 이동',
@@ -741,23 +741,23 @@ export default function AdminDashboardPage() {
     ].join('\n');
 
     const defaultHistoryContent = [
-      '성장 연혁 (History)|원천기술 확보에서 글로벌 고성장·고수익 창출 기업으로 도약해 온 다산제약의 발자취입니다',
+      '성장 연혁 (History)|원천기술 확보에서 글로벌 고성장·고수익 창출 기업으로 도약해 온 다산제약의 발자취입니다.',
       'ERA:2022 ~ Present|도약기',
       'YEAR:2025|• 환경부 한국환경공단 스마트생태공장 구축 사업 선정',
-      "YEAR:2024|• 중소벤처기업부 글로벌강소기업 1000+ 프로젝트 선정 / 식약처 공급망 안정화 선도 사업자 선정 / 안전보건경영시스템(ISO 45001) 인증 획득 / 중국 '안휘허이다산의약유한회사' 합작법인 설립",
+      "YEAR:2024|• 중소벤처기업부 글로벌 강소기업 1000+ 프로젝트 선정 / 식약처 공급망 안정화 선도 사업자 선정 / 안전보건경영시스템(ISO 45001) 인증 획득 / 중국 '안휘허이다산의약유한회사' 합작법인 설립",
       'YEAR:2023|• 부패방지경영시스템(ISO 37001) 인증 획득',
-      'YEAR:2022|• 무역의날 산자부 장관표창 및 700만불 수출탑 수상 / 혁신성장 유공중소기업 장관상 수상 / 의약품수출분야 보건복지부 장관상 수상 / 4년 연속 청년친화 강소기업 선정',
+      'YEAR:2022|• 무역의 날 산업부 장관 표창 및 700만 불 수출의 탑 수상 / 혁신성장 유공 중소기업 장관상 수상 / 의약품 수출 분야 보건복지부 장관상 수상 / 4년 연속 청년친화 강소기업 선정',
       'ERA:2013 ~ 2021|성장기',
       'YEAR:2021|• 충청남도 우수기업인상 수상 / 좋은 일자리 기업 선정 / 글로벌 강소기업 선정',
       'YEAR:2020|• 충청남도 유망 중소기업 선정',
-      'YEAR:2019|• 매출 500억 원 달성 / 아산 제2공장 완공 / 심양연구소(중국 랴오닝성) 확장',
+      'YEAR:2019|• 매출 500억 원 달성 / 아산 제2공장 완공 / 선양연구소(중국 랴오닝성) 확장',
       'YEAR:2018|• 중앙연구소 통합 개소',
       'YEAR:2017|• 사명 변경 ("주식회사 다산제약")',
       'YEAR:2016|• 중앙연구소 확장 이전',
       'YEAR:2013|• 완제의약품 물류센터 완공 / 벤처기업 중소기업청장상 표창 / 합성연구소 확장 이전',
       'ERA:1996 ~ 2011|설립기',
       "YEAR:2011|• 'KIBO 성공기업' 선정",
-      'YEAR:2009|• 300만불 수출탑 수상',
+      'YEAR:2009|• 300만 불 수출의 탑 수상',
       'YEAR:2008|• 매출 100억 원 달성 / KGMP 인증',
       'YEAR:2007|• 기술혁신형중소기업(INNO-BIZ) 인증 / 3D Clean 사업장 인증',
       'YEAR:2002|• BGMP 인증',
@@ -821,10 +821,10 @@ export default function AdminDashboardPage() {
         } else if (key === 'about/business-area') {
           const defaultBizLines = [
             '다산제약은 연구개발(R&D)부터 판매까지<br />의약품 전 주기의 Key Value Chain 인프라를 구축하여<br />고부가가치 사업 성장성을 확보하고 있습니다.',
-            '자사 완제 의약품 사업|순환기, 호흡기, 비뇨기 중심의<br />우수한 제품 라인업 구축 및 생산·판매|/images/business_hero1.jpg|/business/finished/search',
-            '수탁 완제 의약품 (CMO) 사업|독자적인 제제기술 및 공정 최적화를 통한<br />전문의약품 수탁 생산|/images/business_hero2.jpg|/business/cdmo',
-            '의약품 핵심 원료 및 중간체 사업|의약품 핵심 원료 및 중간체 개발 및 특허 확보,<br />신규 합성 및 신규 수입 원료 DMF 등록관리|/images/business_hero3.jpg|/business/api/raw',
-            '신약 및 신제형개발, 임상연구|저분자 신약 및 혁신 치료제 발굴부터,<br />신제형 개발, 개량신약 및 임상시험 연구|/images/business_hero4.jpg|/rd/activities'
+            '자사 완제의약품 사업|순환기, 호흡기, 비뇨기 중심의<br />우수한 제품 라인업 구축 및 생산·판매|/images/business_hero1.jpg|/business/finished/search',
+            '수탁 완제의약품(CMO) 사업|독자적인 제제기술 및 공정 최적화를 통한<br />전문의약품 수탁 생산|/images/business_hero2.jpg|/business/cdmo',
+            '의약품 핵심 원료 및 중간체 사업|의약품 핵심 원료 및 중간체 개발 및 특허 확보,<br />신규 합성 및 신규 수입 원료 DMF 등록 관리|/images/business_hero3.jpg|/business/api/raw',
+            '신약 및 신제형 개발, 임상연구|저분자 신약 및 혁신 치료제 발굴부터,<br />신제형 개발, 개량신약 및 임상시험 연구|/images/business_hero4.jpg|/rd/activities'
           ];
           if (!contentVal) {
             contentVal = defaultBizLines.join('\n');
@@ -853,10 +853,10 @@ export default function AdminDashboardPage() {
         } else if (key === 'about/business-area') {
           contentVal = [
             '다산제약은 연구개발(R&D)부터 판매까지<br />의약품 전 주기의 Key Value Chain 인프라를 구축하여<br />고부가가치 사업 성장성을 확보하고 있습니다.',
-            '자사 완제 의약품 사업|순환기, 호흡기, 비뇨기 중심의<br />우수한 제품 라인업 구축 및 생산·판매|/images/business_hero1.jpg|/business/finished/search',
-            '수탁 완제 의약품 (CMO) 사업|독자적인 제제기술 및 공정 최적화를 통한<br />전문의약품 수탁 생산|/images/business_hero2.jpg|/business/cdmo',
-            '의약품 핵심 원료 및 중간체 사업|의약품 핵심 원료 및 중간체 개발 및 특허 확보,<br />신규 합성 및 신규 수입 원료 DMF 등록관리|/images/business_hero3.jpg|/business/api/raw',
-            '신약 및 신제형개발, 임상연구|저분자 신약 및 혁신 치료제 발굴부터,<br />신제형 개발, 개량신약 및 임상시험 연구|/images/business_hero4.jpg|/rd/activities'
+            '자사 완제의약품 사업|순환기, 호흡기, 비뇨기 중심의<br />우수한 제품 라인업 구축 및 생산·판매|/images/business_hero1.jpg|/business/finished/search',
+            '수탁 완제의약품(CMO) 사업|독자적인 제제기술 및 공정 최적화를 통한<br />전문의약품 수탁 생산|/images/business_hero2.jpg|/business/cdmo',
+            '의약품 핵심 원료 및 중간체 사업|의약품 핵심 원료 및 중간체 개발 및 특허 확보,<br />신규 합성 및 신규 수입 원료 DMF 등록 관리|/images/business_hero3.jpg|/business/api/raw',
+            '신약 및 신제형 개발, 임상연구|저분자 신약 및 혁신 치료제 발굴부터,<br />신제형 개발, 개량신약 및 임상시험 연구|/images/business_hero4.jpg|/rd/activities'
           ].join('\n');
         } else if (key === 'about/greeting') {
           contentVal = defaultGreetingContent;
@@ -1800,7 +1800,7 @@ export default function AdminDashboardPage() {
             onClick={() => navigateTo('')}
             className="font-extrabold text-sm tracking-wider text-brand-green uppercase cursor-pointer hover:opacity-80 transition-opacity"
           >
-            DASAN PHARM
+            Dasan Pharmaceutical
           </button>
           <span className="text-white/20">|</span>
           <button
@@ -3782,7 +3782,7 @@ export default function AdminDashboardPage() {
                               <label className="text-[11px] font-bold text-gray-400 block">Clear Space 설명</label>
                               <div className="bg-white rounded-xl overflow-hidden text-gray-900">
                                 <RichTextEditor
-                                  value={(staticContent || '').split('\n')[13] || '로고 최상의 시각적 효과 가독성 및 식별을 보장하기 위해 단독 적용 시 최소 사용 여백을 유지해야 합니다. 표시된 심볼 주변 공간은 최소 여백을 나타내며 이 공간에는 다른 요소가 나타나지 않도록 적용하여야 합니다.<br/>(서브 로고형도 동일하게 적용합니다.)<br/><br/>최소 공간 규정의 기준 단위(X)는 심볼(육각형)의 절반 높이를 기준으로 설정한 가상선과 워드마크(DASAN) 상단 간의 거리에서 도출하였습니다. 이는 심볼과 워드마크간의 구조적 비례 관계를 반영한 값으로, 로고의 일체감과 시각적 균형을 유지하기 위한 기준입니다.'}
+                                  value={(staticContent || '').split('\n')[13] || '로고 최상의 시각적 효과, 가독성 및 식별을 보장하기 위해 단독 적용 시 최소 사용 여백을 유지해야 합니다. 표시된 심볼 주변 공간은 최소 여백을 나타내며 이 공간에는 다른 요소가 나타나지 않도록 적용하여야 합니다.<br/>(서브 로고형도 동일하게 적용합니다.)<br/><br/>최소 공간 규정의 기준 단위(X)는 심볼(육각형)의 절반 높이를 기준으로 설정한 가상선과 워드마크(DASAN) 상단 간의 거리에서 도출하였습니다. 이는 심볼과 워드마크 간의 구조적 비례 관계를 반영한 값으로, 로고의 일체감과 시각적 균형을 유지하기 위한 기준입니다.'}
                                   onChange={(val) => {
                                     const lines = (staticContent || '').split('\n');
                                     while (lines.length <= 13) lines.push('');
@@ -3855,7 +3855,7 @@ export default function AdminDashboardPage() {
                                     setStaticContent(lines.join('\n'));
                                   }}
                                   className="w-full bg-white/5 border border-white/10 rounded-lg p-2.5 text-xs text-white outline-none focus:border-brand-green focus:bg-white/[0.07] transition-all"
-                                  placeholder="생명력, 인류의 건강, 지속가능한 경영 가치 상징"
+                                  placeholder="생명력, 인류의 건강, 지속 가능한 경영 가치 상징"
                                 />
                               </div>
                             </div>
@@ -3876,11 +3876,11 @@ export default function AdminDashboardPage() {
                                       setStaticContent(lines.join('\n'));
                                     }}
                                     className="w-full bg-white/5 border border-white/10 rounded-lg p-2.5 text-xs text-white outline-none focus:border-brand-green focus:bg-white/[0.07] transition-all"
-                                    placeholder="Dasan Light Green"
+                                    placeholder="DASAN LIGHT GREEN"
                                   />
                                 </div>
                                 <div className="space-y-1">
-                                  <label className="text-[11px] text-gray-400 block">HEX 코드 (예: #8dc63f)</label>
+                                  <label className="text-[11px] text-gray-400 block">HEX 코드 (예: #84BD00)</label>
                                   <input
                                     type="text"
                                     value={(staticContent || '').split('\n')[16] || ''}
@@ -3891,12 +3891,12 @@ export default function AdminDashboardPage() {
                                       setStaticContent(lines.join('\n'));
                                     }}
                                     className="w-full bg-white/5 border border-white/10 rounded-lg p-2.5 text-xs text-white outline-none focus:border-brand-green focus:bg-white/[0.07] transition-all"
-                                    placeholder="#8dc63f"
+                                    placeholder="#84BD00"
                                   />
                                 </div>
                               </div>
                               <div className="space-y-1">
-                                <label className="text-[11px] text-gray-400 block">RGB 및 HEX 전체 표기 (예: RGB: 141, 198, 63 | HEX: #8dc63f)</label>
+                                <label className="text-[11px] text-gray-400 block">RGB 및 HEX 전체 표기 (예: RGB: 132, 189, 0 | HEX: #84BD00)</label>
                                 <input
                                   type="text"
                                   value={(staticContent || '').split('\n')[15] || ''}
@@ -4370,7 +4370,7 @@ export default function AdminDashboardPage() {
                                             const lines = (staticContent || '').split('\n');
                                             while (lines.length <= 48) lines.push('');
                                             if (lines[40] && (lines[40].startsWith('/') || lines[40].startsWith('http'))) {
-                                              lines[40] = '중국 안휘성 공장';
+                                              lines[40] = '중국 안후이성 공장';
                                             }
                                             lines[48] = data.url;
                                             setStaticContent(lines.join('\n'));
@@ -4409,7 +4409,7 @@ export default function AdminDashboardPage() {
                                             while (lines.length <= 48) lines.push('');
                                             lines[48] = '/location_hero.jpg';
                                             if (lines[40] && (lines[40].startsWith('/') || lines[40].startsWith('http'))) {
-                                              lines[40] = '중국 안휘성 공장';
+                                              lines[40] = '중국 안후이성 공장';
                                             }
                                             if (lines[32] && (lines[32].startsWith('/uploads/') || lines[32].startsWith('http'))) {
                                               lines[32] = '중국 선양연구소';
@@ -4431,13 +4431,13 @@ export default function AdminDashboardPage() {
                               </div>
                             </div>
                             <span className="text-xs font-bold text-gray-400 block mb-2">
-                              총 6개의 지점 정보를 관리합니다. 각 지점별로 상세한 정보를 정확히 입력해주세요.
+                              총 6개의 지점 정보를 관리합니다. 각 지점별로 상세한 정보를 정확히 입력해 주세요.
                             </span>
 
                             {[0, 1, 2, 3, 4, 5].map((locIdx) => {
                               const offset = locIdx * 8;
                               const titleColor = locIdx === 0 ? 'text-brand-teal' : locIdx === 1 ? 'text-brand-blue' : locIdx === 2 ? 'text-brand-green' : locIdx === 3 ? 'text-brand-cyan' : locIdx === 4 ? 'text-amber-400' : 'text-purple-400';
-                              const labelPrefix = locIdx === 0 ? '서울 사무실' : locIdx === 1 ? '수원 중앙연구소' : locIdx === 2 ? '아산 제1공장' : locIdx === 3 ? '아산 제2공장' : locIdx === 4 ? '중국 선양연구소' : '중국 안휘성 공장';
+                              const labelPrefix = locIdx === 0 ? '서울 사무실' : locIdx === 1 ? '수원 중앙연구소' : locIdx === 2 ? '아산 제1공장' : locIdx === 3 ? '아산 제2공장' : locIdx === 4 ? '중국 선양연구소' : '중국 안후이성 공장';
 
                               return (
                                 <div key={locIdx} className="bg-white/5 p-5 rounded-xl border border-white/10 space-y-4">
@@ -4783,7 +4783,7 @@ export default function AdminDashboardPage() {
                               <div className="flex items-center justify-between pb-2 border-b border-white/10">
                                 <span className="text-[11px] font-bold text-brand-cyan uppercase flex items-center gap-1.5">
                                   <LineChart size={14} />
-                                  <span>재무제표 데이터 편집 (단위: 백만원)</span>
+                                  <span>재무제표 데이터 편집 (단위: 백만 원)</span>
                                 </span>
                                 <button
                                   type="button"
@@ -4897,7 +4897,7 @@ export default function AdminDashboardPage() {
                                 <div className="space-y-3">
                                   <div className="flex items-center justify-between">
                                     <span className="text-xs font-bold text-white">연결 재무상태표 (12개 항목)</span>
-                                    <span className="text-[10px] text-gray-400">단위: 백만원</span>
+                                    <span className="text-[10px] text-gray-400">단위: 백만 원</span>
                                   </div>
                                   <div className="overflow-x-auto bg-white/5 p-3 rounded-xl border border-white/10">
                                     <table className="w-full text-xs text-left min-w-[480px]">
@@ -4935,7 +4935,7 @@ export default function AdminDashboardPage() {
                                 <div className="space-y-3">
                                   <div className="flex items-center justify-between">
                                     <span className="text-xs font-bold text-white">별도 재무상태표 (11개 항목)</span>
-                                    <span className="text-[10px] text-gray-400">단위: 백만원</span>
+                                    <span className="text-[10px] text-gray-400">단위: 백만 원</span>
                                   </div>
                                   <div className="overflow-x-auto bg-white/5 p-3 rounded-xl border border-white/10">
                                     <table className="w-full text-xs text-left min-w-[480px]">
@@ -4972,7 +4972,7 @@ export default function AdminDashboardPage() {
                                 <div className="space-y-3">
                                   <div className="flex items-center justify-between">
                                     <span className="text-xs font-bold text-white">연결 손익계산서 (8개 항목)</span>
-                                    <span className="text-[10px] text-gray-400">단위: 백만원</span>
+                                    <span className="text-[10px] text-gray-400">단위: 백만 원</span>
                                   </div>
                                   <div className="overflow-x-auto bg-white/5 p-3 rounded-xl border border-white/10">
                                     <table className="w-full text-xs text-left min-w-[480px]">
@@ -5006,7 +5006,7 @@ export default function AdminDashboardPage() {
                                 <div className="space-y-3">
                                   <div className="flex items-center justify-between">
                                     <span className="text-xs font-bold text-white">별도 손익계산서 (8개 항목)</span>
-                                    <span className="text-[10px] text-gray-400">단위: 백만원</span>
+                                    <span className="text-[10px] text-gray-400">단위: 백만 원</span>
                                   </div>
                                   <div className="overflow-x-auto bg-white/5 p-3 rounded-xl border border-white/10">
                                     <table className="w-full text-xs text-left min-w-[480px]">
@@ -5162,7 +5162,7 @@ export default function AdminDashboardPage() {
                                     value={rdData.centerTitle}
                                     onChange={(e) => updateRdIntro(prev => ({ ...prev, centerTitle: e.target.value }))}
                                     className="w-full bg-white/5 border border-white/10 rounded-xl outline-none p-3 text-xs md:text-sm text-white placeholder-gray-500 focus:border-brand-green focus:bg-white/[0.07] transition-all font-medium"
-                                    placeholder="중앙 연구소"
+                                    placeholder="중앙연구소"
                                   />
                                 </div>
 
@@ -5374,7 +5374,7 @@ export default function AdminDashboardPage() {
                                     연구 활동 콘텐츠 설정
                                   </h3>
                                   <p className="text-[11px] text-gray-400 mt-0.5">
-                                    핵심 제제 플랫폼 Multi-Stra™ 및 5대 핵심 기술을 실시간 편집합니다.
+                                    핵심 제제 플랫폼 Multi-Stra® 및 5대 핵심 기술을 실시간 편집합니다.
                                   </p>
                                 </div>
                                 <button
@@ -5730,7 +5730,7 @@ export default function AdminDashboardPage() {
                                     CDMO 솔루션 콘텐츠 설정
                                   </h3>
                                   <p className="text-[11px] text-gray-400 mt-0.5">
-                                    사용자 페이지 순서 그대로 글로벌 확장, CDMO 헤더, 5대 프로세스, What We Develop(Multi-Stra™), WHY DASAN, Manufacturing Facility 전 영역을 실시간 편집합니다.
+                                    사용자 페이지 순서 그대로 글로벌 확장, CDMO 헤더, 5대 프로세스, What We Develop(Multi-Stra®), WHY DASAN, Manufacturing Facility 전 영역을 실시간 편집합니다.
                                   </p>
                                 </div>
                                 <button
@@ -5863,10 +5863,10 @@ export default function AdminDashboardPage() {
                                 ))}
                               </div>
 
-                              {/* Section 4: What We Develop & CORE Technology : Multi-Stra™ 영역 */}
+                              {/* Section 4: What We Develop & CORE Technology: Multi-Stra® 영역 */}
                               <div className="bg-white/5 p-4 rounded-xl border border-white/10 space-y-4">
                                 <span className="text-xs font-bold text-brand-green uppercase tracking-wider block">
-                                  4. What We Develop & CORE Technology : Multi-Stra™ 설정
+                                  4. What We Develop & CORE Technology: Multi-Stra® 설정
                                 </span>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                   <div className="space-y-1">
@@ -5898,7 +5898,7 @@ export default function AdminDashboardPage() {
                                     value={cdmoData.coreTechHeadline}
                                     onChange={(e) => updateCdmo(prev => ({ ...prev, coreTechHeadline: e.target.value }))}
                                     className="w-full bg-white/5 border border-white/10 rounded-xl outline-none p-2.5 text-xs text-white focus:border-brand-green"
-                                    placeholder="CORE Technology : Multi-Stra™ (Multi-Structure of Layer technology)"
+                                    placeholder="CORE Technology: Multi-Stra® (Multi-Structure of Layer Technology)"
                                   />
                                 </div>
 
@@ -6393,10 +6393,10 @@ export default function AdminDashboardPage() {
                             </div>
                             {[1, 2, 3, 4].map((idx) => {
                               const defaultItems = [
-                                { title: '자사 완제 의약품 사업', desc: '순환기, 호흡기, 비뇨기 중심의<br />우수한 제품 라인업 구축 및 생산·판매', image: '/images/business_hero1.jpg', link: '/business/finished/search' },
-                                { title: '수탁 완제 의약품 (CMO) 사업', desc: '독자적인 제제기술 및 공정 최적화를 통한<br />전문의약품 수탁 생산', image: '/images/business_hero2.jpg', link: '/business/cdmo' },
-                                { title: '의약품 핵심 원료 및 중간체 사업', desc: '의약품 핵심 원료 및 중간체 개발 및 특허 확보,<br />신규 합성 및 신규 수입 원료 DMF 등록관리', image: '/images/business_hero3.jpg', link: '/business/api/raw' },
-                                { title: '신약 및 신제형개발, 임상연구', desc: '저분자 신약 및 혁신 치료제 발굴부터,<br />신제형 개발, 개량신약 및 임상시험 연구', image: '/images/business_hero4.jpg', link: '/rd/activities' }
+                                { title: '자사 완제의약품 사업', desc: '순환기, 호흡기, 비뇨기 중심의<br />우수한 제품 라인업 구축 및 생산·판매', image: '/images/business_hero1.jpg', link: '/business/finished/search' },
+                                { title: '수탁 완제의약품(CMO) 사업', desc: '독자적인 제제기술 및 공정 최적화를 통한<br />전문의약품 수탁 생산', image: '/images/business_hero2.jpg', link: '/business/cdmo' },
+                                { title: '의약품 핵심 원료 및 중간체 사업', desc: '의약품 핵심 원료 및 중간체 개발 및 특허 확보,<br />신규 합성 및 신규 수입 원료 DMF 등록 관리', image: '/images/business_hero3.jpg', link: '/business/api/raw' },
+                                { title: '신약 및 신제형 개발, 임상연구', desc: '저분자 신약 및 혁신 치료제 발굴부터,<br />신제형 개발, 개량신약 및 임상시험 연구', image: '/images/business_hero4.jpg', link: '/rd/activities' }
                               ];
                               const defItem = defaultItems[idx - 1];
                               const line = (staticContent || '').split('\n')[idx] || '';
@@ -7819,10 +7819,10 @@ export default function AdminDashboardPage() {
                               const heroImg = introParts[1] || '/images/business_hero.jpg';
 
                               const defaultCards = [
-                                { title: '자사 완제 의약품 사업', desc: '순환기, 호흡기, 비뇨기 중심의<br />우수한 제품 라인업 구축 및 생산·판매', image: '/images/business_hero1.jpg' },
-                                { title: '수탁 완제 의약품 (CMO) 사업', desc: '독자적인 제제기술 및 공정 최적화를 통한<br />전문의약품 수탁 생산', image: '/images/business_hero2.jpg' },
-                                { title: '의약품 핵심 원료 및 중간체 사업', desc: '의약품 핵심 원료 및 중간체 개발 및 특허 확보,<br />신규 합성 및 신규 수입 원료 DMF 등록관리', image: '/images/business_hero3.jpg' },
-                                { title: '신약 및 신제형개발, 임상연구', desc: '저분자 신약 및 혁신 치료제 발굴부터,<br />신제형 개발, 개량신약 및 임상시험 연구', image: '/images/business_hero4.jpg' }
+                                { title: '자사 완제의약품 사업', desc: '순환기, 호흡기, 비뇨기 중심의<br />우수한 제품 라인업 구축 및 생산·판매', image: '/images/business_hero1.jpg' },
+                                { title: '수탁 완제의약품(CMO) 사업', desc: '독자적인 제제기술 및 공정 최적화를 통한<br />전문의약품 수탁 생산', image: '/images/business_hero2.jpg' },
+                                { title: '의약품 핵심 원료 및 중간체 사업', desc: '의약품 핵심 원료 및 중간체 개발 및 특허 확보,<br />신규 합성 및 신규 수입 원료 DMF 등록 관리', image: '/images/business_hero3.jpg' },
+                                { title: '신약 및 신제형 개발, 임상연구', desc: '저분자 신약 및 혁신 치료제 발굴부터,<br />신제형 개발, 개량신약 및 임상시험 연구', image: '/images/business_hero4.jpg' }
                               ];
 
                               const cards = [1, 2, 3, 4].map((cardIdx) => {
@@ -7909,7 +7909,7 @@ export default function AdminDashboardPage() {
                           <div className="bg-white p-5 sm:p-7 rounded-2xl text-gray-800 shadow-sm border border-gray-150 font-pretendard">
                             {(() => {
                               const parts = (staticContent || '').split('|');
-                              const title = (parts[0] || '인류의 건강을 위한 혁신,다산제약').replace(/^[1-9]\.\s?/, '').trim();
+                              const title = (parts[0] || '인류의 건강을 위한 혁신, 다산제약').replace(/^[1-9]\.\s?/, '').trim();
                               let body = parts.slice(1).join('|') || '(입력된 문구가 여기에 표시됩니다)';
 
                               // Strip redundant '4대 경영 철학' line so it matches the User Page where PhilosophyGraphic renders it
@@ -7985,7 +7985,7 @@ export default function AdminDashboardPage() {
                               const introLine = lines[0] || '';
                               const parts = introLine.split('|');
                               const historyTitle = parts[0] || '성장 연혁 (History)';
-                              const historyIntro = parts[1] || '원천기술 확보에서 글로벌 고성장·고수익 창출 기업으로 도약해 온 다산제약의 발자취입니다';
+                              const historyIntro = parts[1] || '원천기술 확보에서 글로벌 고성장·고수익 창출 기업으로 도약해 온 다산제약의 발자취입니다.';
                               const historyHero = (parts[2] && (parts[2].trim().startsWith('/') || parts[2].trim().startsWith('http')))
                                 ? parts[2].trim()
                                 : '/history_hero_spiral.png';
@@ -8015,9 +8015,9 @@ export default function AdminDashboardPage() {
                                   eraSubtitle: '도약기',
                                   events: [
                                     { year: '2025', details: ['• 환경부 한국환경공단 스마트생태공장 구축 사업 선정'] },
-                                    { year: '2024', details: ['• 중소벤처기업부 글로벌강소기업 1000+ 프로젝트 선정 / 식약처 공급망 안정화 선도 사업자 선정 / 안전보건경영시스템(ISO 45001) 인증 획득 / 중국 \'안휘허이다산의약유한회사\' 합작법인 설립'] },
+                                    { year: '2024', details: ['• 중소벤처기업부 글로벌 강소기업 1000+ 프로젝트 선정 / 식약처 공급망 안정화 선도 사업자 선정 / 안전보건경영시스템(ISO 45001) 인증 획득 / 중국 \'안휘허이다산의약유한회사\' 합작법인 설립'] },
                                     { year: '2023', details: ['• 부패방지경영시스템(ISO 37001) 인증 획득'] },
-                                    { year: '2022', details: ['• 무역의날 산자부 장관표창 및 700만불 수출탑 수상 / 혁신성장 유공중소기업 장관상 수상 / 의약품수출분야 보건복지부 장관상 수상 / 4년 연속 청년친화 강소기업 선정'] }
+                                    { year: '2022', details: ['• 무역의 날 산업부 장관 표창 및 700만 불 수출의 탑 수상 / 혁신성장 유공 중소기업 장관상 수상 / 의약품 수출 분야 보건복지부 장관상 수상 / 4년 연속 청년친화 강소기업 선정'] }
                                   ]
                                 },
                                 {
@@ -8026,7 +8026,7 @@ export default function AdminDashboardPage() {
                                   events: [
                                     { year: '2021', details: ['• 충청남도 우수기업인상 수상 / 좋은 일자리 기업 선정 / 글로벌 강소기업 선정'] },
                                     { year: '2020', details: ['• 충청남도 유망 중소기업 선정'] },
-                                    { year: '2019', details: ['• 매출 500억 원 달성 / 아산 제2공장 완공 / 심양연구소(중국 랴오닝성) 확장'] },
+                                    { year: '2019', details: ['• 매출 500억 원 달성 / 아산 제2공장 완공 / 선양연구소(중국 랴오닝성) 확장'] },
                                     { year: '2018', details: ['• 중앙연구소 통합 개소'] },
                                     { year: '2017', details: ['• 사명 변경 ("주식회사 다산제약")'] },
                                     { year: '2016', details: ['• 중앙연구소 확장 이전'] },
@@ -8038,7 +8038,7 @@ export default function AdminDashboardPage() {
                                   eraSubtitle: '설립기',
                                   events: [
                                     { year: '2011', details: ['• \'KIBO 성공기업\' 선정'] },
-                                    { year: '2009', details: ['• 300만불 수출탑 수상'] },
+                                    { year: '2009', details: ['• 300만 불 수출의 탑 수상'] },
                                     { year: '2008', details: ['• 매출 100억 원 달성 / KGMP 인증'] },
                                     { year: '2007', details: ['• 기술혁신형중소기업(INNO-BIZ) 인증 / 3D Clean 사업장 인증'] },
                                     { year: '2002', details: ['• BGMP 인증'] },
@@ -8090,7 +8090,7 @@ export default function AdminDashboardPage() {
                               const lines = (staticContent || '').split('\n');
                               const ciIntro = lines[0] || '육각형 심볼은 분자 구조와 함께 안정성과 신뢰를 상징하며, 대각선으로 절제된 워드마크는 혁신성과 기술적 진보를 표현합니다. 내부의 흐름형 그래픽(그라데이션-잎)은 생명과 기술의 연결을 의미하고, 그린 컬러는 생명·친환경·신뢰의 가치를 담고 있습니다.';
                               const ciSymbol = lines[1] || '';
-                              const primaryLogoDesc = lines[11] || '다산제약 브랜드 아이덴티티를 대표하는 메인 로고입니다, 대내외 다양한 커뮤니케이션에 최우선으로 사용합니다.\n다산제약의 메인 로고는 각 형태에 따라 비례를 조정한 것이므로, 글자와 도형의 형태, 굵기, 비례 등을 임의로 변경할 수 없습니다.';
+                              const primaryLogoDesc = lines[11] || '다산제약 브랜드 아이덴티티를 대표하는 메인 로고입니다. 대내외 다양한 커뮤니케이션에 최우선으로 사용합니다.\n다산제약의 메인 로고는 각 형태에 따라 비례를 조정한 것이므로, 글자와 도형의 형태, 굵기, 비례 등을 임의로 변경할 수 없습니다.';
                               const customLogo = (lines[10] && (lines[10].trim().startsWith('/') || lines[10].trim().startsWith('http')))
                                 ? lines[10].trim()
                                 : '/clear_space_grid.png';
@@ -8098,16 +8098,16 @@ export default function AdminDashboardPage() {
                               const colors = [
                                 {
                                   name: lines[2] || 'DASAN GREEN',
-                                  desc: lines[5] || '생명력, 인류의 건강, 지속가능한 경영 가치 상징',
-                                  cmyk: '90,30,90,0',
+                                  desc: lines[5] || '생명력, 인류의 건강, 지속 가능한 경영 가치 상징',
+                                  cmyk: '90, 30, 90, 0',
                                   rgb: lines[3]?.includes('|') ? lines[3].split('|')[0]?.replace('RGB:', '').trim() : '0, 137, 83',
                                   pantone: '3425 C',
                                   hex: lines[4] || '#008953'
                                 },
                                 {
-                                  name: lines[14] || 'Dasan Light Green',
+                                  name: lines[14] || 'DASAN LIGHT GREEN',
                                   desc: lines[17] || '생동감과 확장성을 담은 컬러로, 브랜드에 유연한 흐름과 밝은 에너지를 더해주는 보조 컬러',
-                                  cmyk: '50,0,100,0',
+                                  cmyk: '50, 0, 100, 0',
                                   rgb: lines[15]?.includes('|') ? lines[15].split('|')[0]?.replace('RGB:', '').trim() : '132, 189, 0',
                                   pantone: '376 C',
                                   hex: lines[16] || '#84BD00'
@@ -8115,7 +8115,7 @@ export default function AdminDashboardPage() {
                                 {
                                   name: lines[6] || 'DASAN CHARCOAL',
                                   desc: lines[9] || '기술적인 전문성, 정직한 기업 경영과 신뢰성 상징',
-                                  cmyk: '0,0,0,70',
+                                  cmyk: '0, 0, 0, 70',
                                   rgb: lines[7]?.includes('|') ? lines[7].split('|')[0]?.replace('RGB:', '').trim() : '99, 102, 106',
                                   pantone: 'Cool Gray 10 C',
                                   hex: lines[8] || '#63666A'
@@ -8166,16 +8166,16 @@ export default function AdminDashboardPage() {
                                       <div className="border-t border-gray-100 pt-4 flex flex-col gap-2">
                                         <div className="flex items-center space-x-2 text-xs">
                                           <span className="font-bold text-white bg-[#2A5C43] px-2.5 py-0.5 rounded-full text-[10px]">인쇄용</span>
-                                          <span className="text-gray-700 font-medium">가로기준 권장: 30mm이상, 최소: 25mm</span>
+                                          <span className="text-gray-700 font-medium">가로 기준 권장 30mm 이상, 최소 25mm</span>
                                         </div>
                                         <div className="flex items-center space-x-2 text-xs">
                                           <span className="font-bold text-white bg-[#50A5D6] px-2.5 py-0.5 rounded-full text-[10px]">디지털</span>
-                                          <span className="text-gray-700 font-medium">가로기준 권장: 130px이상, 최소 120px</span>
+                                          <span className="text-gray-700 font-medium">가로 기준 권장 130px 이상, 최소 120px</span>
                                         </div>
                                       </div>
                                     </div>
                                     <p className="text-[11px] text-gray-500 leading-relaxed">
-                                      로고 활용 시 규정된 최소 사이즈 미만의 사용을 금합니다. 모바일 애플리케이션 등 작게 적용될 수 밖에 없는 매체에서는 주어진 공간에서 최대한 크게 보일 수 있게 적용합니다.
+                                      로고 활용 시 규정된 최소 사이즈 미만의 사용을 금합니다. 모바일 애플리케이션 등 작게 적용될 수밖에 없는 매체에서는 주어진 공간에서 최대한 크게 보일 수 있게 적용합니다.
                                     </p>
                                   </div>
 
@@ -8183,11 +8183,11 @@ export default function AdminDashboardPage() {
                                   <div className="pt-4 border-t border-gray-100 space-y-2.5">
                                     <h4 className="font-bold text-[#2A5C43] text-sm sm:text-base">Clear Space</h4>
                                     <p className="text-xs text-gray-600 leading-relaxed break-keep">
-                                      로고 최상의 시각적 효과 가독성 및 식별을 보장하기 위해 단독 적용 시 최소 사용 여백을 유지해야 합니다. 표시된 심볼 주변 공간은 최소 여백을 나타내며 이 공간에는 다른 요소가 나타나지 않도록 적용하여야 합니다.<br />
+                                      로고 최상의 시각적 효과, 가독성 및 식별을 보장하기 위해 단독 적용 시 최소 사용 여백을 유지해야 합니다. 표시된 심볼 주변 공간은 최소 여백을 나타내며 이 공간에는 다른 요소가 나타나지 않도록 적용하여야 합니다.<br />
                                       <strong>(서브 로고형도 동일하게 적용합니다.)</strong>
                                     </p>
                                     <p className="text-xs text-gray-600 leading-relaxed break-keep">
-                                      최소 공간 규정의 기준 단위(X)는 심볼(육각형)의 절반 높이를 기준으로 설정한 가상선과 워드마크(DASAN) 상단 간의 거리에서 도출하였습니다. 이는 심볼과 워드마크간의 구조적 비례 관계를 반영한 값으로, 로고의 일체감과 시각적 균형을 유지하기 위한 기준입니다.
+                                      최소 공간 규정의 기준 단위(X)는 심볼(육각형)의 절반 높이를 기준으로 설정한 가상선과 워드마크(DASAN) 상단 간의 거리에서 도출하였습니다. 이는 심볼과 워드마크 간의 구조적 비례 관계를 반영한 값으로, 로고의 일체감과 시각적 균형을 유지하기 위한 기준입니다.
                                     </p>
                                     <div className="pt-1">
                                       <span className="bg-[#2A5C43] text-white inline-block px-3 py-1 rounded-full text-[11px] font-bold mb-2">외부 사용자 Tip</span>
@@ -8663,7 +8663,7 @@ export default function AdminDashboardPage() {
                                       <table className="w-full text-xs text-left border-collapse">
                                         <thead className="bg-brand-green text-white uppercase">
                                           <tr>
-                                            <th className="p-3 border-b border-r border-gray-400 font-bold">재무 항목 (단위: 백만원)</th>
+                                            <th className="p-3 border-b border-r border-gray-400 font-bold">재무 항목 (단위: 백만 원)</th>
                                             {financialHeaders.map((header, idx) => {
                                               const isLastCol = idx === financialHeaders.length - 1;
                                               return (
@@ -8951,7 +8951,7 @@ export default function AdminDashboardPage() {
                             {staticContent.split('|')[0] || '페이지 타이틀'}
                           </h4>
                           <span className="text-brand-green text-[10px] block truncate font-mono">
-                            https://www.dasanpharm.com{activeSeoSubpage === 'seo/main' ? '' : `/${activeSeoSubpage.replace('seo/', '')}`}
+                            https://www.dspharm.com{activeSeoSubpage === 'seo/main' ? '' : `/${activeSeoSubpage.replace('seo/', '')}`}
                           </span>
                           <p className="text-gray-300 text-xs leading-relaxed line-clamp-3">
                             {staticContent.split('|')[2] || '검색엔진 노출을 위한 설명문구가 여기에 표시됩니다.'}
@@ -9848,7 +9848,7 @@ export default function AdminDashboardPage() {
                       required
                       value={prodName}
                       onChange={(e) => setProdName(e.target.value)}
-                      placeholder="제품명을 입력해주세요."
+                      placeholder="제품명을 입력해 주세요."
                       className="w-full bg-white/5 border border-white/10 rounded-xl outline-none p-3 text-xs md:text-sm text-white focus:border-brand-green focus:bg-white/[0.07] transition-all font-semibold"
                     />
                   </div>
@@ -9858,7 +9858,7 @@ export default function AdminDashboardPage() {
                       type="text"
                       value={prodEngName}
                       onChange={(e) => setProdEngName(e.target.value)}
-                      placeholder="영문명 또는 제품 상세설명을 입력해주세요."
+                      placeholder="영문명 또는 제품 상세설명을 입력해 주세요."
                       className="w-full bg-white/5 border border-white/10 rounded-xl outline-none p-3 text-xs md:text-sm text-white focus:border-brand-green focus:bg-white/[0.07] transition-all font-semibold"
                     />
                   </div>
@@ -9869,7 +9869,7 @@ export default function AdminDashboardPage() {
                       required
                       value={prodEfficacy}
                       onChange={(e) => setProdEfficacy(e.target.value)}
-                      placeholder="효능/효과를 입력해주세요. (예: 혈압강하제)"
+                      placeholder="효능/효과를 입력해 주세요. (예: 혈압강하제)"
                       className="w-full bg-white/5 border border-white/10 rounded-xl outline-none p-3 text-xs md:text-sm text-white focus:border-brand-green focus:bg-white/[0.07] transition-all font-semibold"
                     />
                   </div>
@@ -10071,7 +10071,7 @@ export default function AdminDashboardPage() {
                       type="text"
                       value={pipePartner}
                       onChange={(e) => setPipePartner(e.target.value)}
-                      placeholder="협력 기관을 입력해주세요. (공란 가능)"
+                      placeholder="협력 기관을 입력해 주세요. (공란 가능)"
                       className="w-full bg-white/5 border border-white/10 rounded-xl outline-none p-3 text-xs md:text-sm text-white focus:border-brand-green focus:bg-white/[0.07] transition-all font-semibold"
                     />
                   </div>
@@ -10203,7 +10203,7 @@ export default function AdminDashboardPage() {
                       value={newsContent}
                       onChange={(e) => setNewsContent(e.target.value)}
                       rows={4}
-                      placeholder="사진에 대한 설명을 입력해주세요 (선택 사항)"
+                      placeholder="사진에 대한 설명을 입력해 주세요 (선택 사항)"
                       className="w-full bg-white/5 border border-white/10 rounded-xl outline-none p-3 text-xs md:text-sm text-white focus:border-brand-green focus:bg-white/[0.07] transition-all font-semibold resize-none"
                     />
                   </div>
@@ -10251,7 +10251,7 @@ export default function AdminDashboardPage() {
                       required
                       value={newsTitle}
                       onChange={(e) => setNewsTitle(e.target.value)}
-                      placeholder="제목을 입력해주세요."
+                      placeholder="제목을 입력해 주세요."
                       className="w-full bg-white/5 border border-white/10 rounded-xl outline-none p-3 text-xs md:text-sm text-white focus:border-brand-green focus:bg-white/[0.07] transition-all font-semibold"
                     />
                   </div>
@@ -10260,7 +10260,7 @@ export default function AdminDashboardPage() {
                     <RichTextEditor
                       value={newsContent}
                       onChange={(value) => setNewsContent(value)}
-                      placeholder="본문 내용을 상세히 적어주세요."
+                      placeholder="본문 내용을 상세히 적어 주세요."
                     />
                   </div>
                   <div className="space-y-1 mt-2">
@@ -10342,7 +10342,7 @@ export default function AdminDashboardPage() {
                       required
                       value={newsTitle}
                       onChange={(e) => setNewsTitle(e.target.value)}
-                      placeholder="공고명을 입력해주세요."
+                      placeholder="공고명을 입력해 주세요."
                       className="w-full bg-white/5 border border-white/10 rounded-xl outline-none p-3 text-xs md:text-sm text-white focus:border-brand-green focus:bg-white/[0.07] transition-all font-semibold"
                     />
                   </div>
@@ -10389,7 +10389,7 @@ export default function AdminDashboardPage() {
                     <RichTextEditor
                       value={jobDescription}
                       onChange={(value) => setJobDescription(value)}
-                      placeholder="상세한 모집요강 및 지원방법을 입력해주세요."
+                      placeholder="상세한 모집요강 및 지원방법을 입력해 주세요."
                     />
                   </div>
                   <div className="space-y-1 mt-2">

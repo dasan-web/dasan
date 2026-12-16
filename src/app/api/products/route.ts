@@ -9,7 +9,7 @@ async function checkAuth(allowedRoles: string[], allowEditor3 = false) {
   const session = await getValidAdminSession();
 
   if (!session) {
-    return { error: '인증 세션이 만료되었습니다. 다시 로그인해주세요.', status: 401 };
+    return { error: '인증 세션이 만료되었습니다. 다시 로그인해 주세요.', status: 401 };
   }
 
   if (allowEditor3 && session.username === 'editor3') {

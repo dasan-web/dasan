@@ -45,7 +45,7 @@ export async function POST(request: Request) {
     const { username, password, name, role } = await request.json();
 
     if (!username || !password || !name || !role) {
-      return NextResponse.json({ error: '모든 필수 항목을 입력해주세요.' }, { status: 400 });
+      return NextResponse.json({ error: '모든 필수 항목을 입력해 주세요.' }, { status: 400 });
     }
 
     // Check if username already exists
@@ -113,7 +113,7 @@ export async function PUT(request: Request) {
     const { id, username, password, name, role } = await request.json();
 
     if (!id || !username || !name || !role) {
-      return NextResponse.json({ error: 'ID 및 필수 항목을 확인해주세요.' }, { status: 400 });
+      return NextResponse.json({ error: 'ID 및 필수 항목을 확인해 주세요.' }, { status: 400 });
     }
 
     // Check if the username belongs to another existing user

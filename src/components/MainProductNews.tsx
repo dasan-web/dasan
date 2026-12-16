@@ -719,9 +719,9 @@ export default function MainProductNews({ initialItems, initialPressNews }: Main
           <div className="md:col-start-3 w-full">
             <form 
               onSubmit={handleSearchSubmit}
-              className="relative flex items-center w-full bg-gray-50/90 hover:bg-white focus-within:bg-white border border-gray-200/90 focus-within:border-brand-green focus-within:ring-4 focus-within:ring-brand-green/10 rounded-full px-4.5 py-2.5 sm:py-3 transition-all duration-300 shadow-2xs focus-within:shadow-md"
+              className="relative flex items-center w-full bg-gray-50/90 hover:bg-white focus-within:bg-white border border-gray-200/90 focus-within:border-gray-400 focus-within:ring-4 focus-within:ring-gray-200/60 rounded-full px-4.5 py-2.5 sm:py-3 transition-all duration-300 shadow-2xs focus-within:shadow-md"
             >
-            <Search className="w-4 h-4 sm:w-4.5 sm:h-4.5 text-gray-400 focus-within:text-brand-green shrink-0 mr-2.5 transition-colors" />
+            <Search className="w-4 h-4 sm:w-4.5 sm:h-4.5 text-gray-400 shrink-0 mr-2.5 transition-colors" />
             <input
               type="text"
               value={searchKeyword}

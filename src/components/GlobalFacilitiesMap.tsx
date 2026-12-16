@@ -7,6 +7,7 @@ import {
   Landmark,
   Zap, 
   MapPin, 
+  Phone,
   Train, 
   BusFront, 
   Layers,
@@ -81,7 +82,7 @@ const FACILITIES_DATA: FacilityLocation[] = [
     labelPositionClass: 'bottom-5 left-1/2 -translate-x-1/2', // Above pointer (North)
     address: '서울특별시 영등포구 선유로 70 우리벤처타운 II 1302호',
     enAddress: '#1302, Woori Venture Town II, 70 Seonyu-ro, Yeongdeungpo-gu, Seoul, Korea',
-    tel: '02-2627-5300',
+    tel: '02-2679-5206',
     role: '경영 총괄, 국내외 영업 및 마케팅, 글로벌 사업개발(BD) 등 지속 가능한 미래 성장 전략 수립',
     enRole: 'Management, domestic & overseas sales, BD, and long-term sustainable growth strategy formulation.',
     description: '다산제약의 두뇌 역할을 하는 전략적 컨트롤 타워로서, 국내외 제약사와의 파트너십, 의약품 유통, 신성장 동력 발굴을 이끌어갑니다.',
@@ -203,7 +204,7 @@ const FACILITIES_DATA: FacilityLocation[] = [
     labelPositionClass: 'right-5 top-1/2 -translate-y-1/2', // Left of pointer (West)
     address: '충청남도 아산시 도고면 덕암산로 342 (와산리 10번지)',
     enAddress: '342 Deogamsan-ro, Dogo-myeon, Asan-si, Chungcheongnam-do, Korea',
-    tel: '041-543-5311',
+    tel: '041-543-5311~3',
     role: '원료 및 완제의약품 생산본부, cGMP 및 KGMP 규격에 부합하는 우수 의약품 대량 제조',
     enRole: 'API & finished dosage production conforming to cGMP/KGMP standards, mass solid dosage production.',
     description: '독일 Glatt社 최첨단 유동층 코팅 설비와 초고속 타정 라인을 기반으로 연간 9억 정 이상의 정제, 캡슐제, 과립제를 안정적으로 양산하는 핵심 생산기지입니다.',
@@ -887,11 +888,17 @@ export default function GlobalFacilitiesMap({ isEnglish = false }: { isEnglish?:
               <h4 className="font-black text-gray-900 text-xl sm:text-2xl text-brand-blue">
                 {isEnglish ? selectedLoc.enPic3Title : selectedLoc.pic3Title}
               </h4>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 text-xs sm:text-sm">
+              <div className="flex flex-col gap-1 pt-0.5 text-xs sm:text-sm">
                 <span className="text-gray-600 font-semibold flex items-center gap-1.5">
                   <MapPin size={14} className="shrink-0 text-gray-400" />
                   {isEnglish ? selectedLoc.enAddress : selectedLoc.address}
                 </span>
+                {selectedLoc.tel && selectedLoc.tel !== '-' && (
+                  <span className="text-gray-600 font-semibold flex items-center gap-1.5">
+                    <Phone size={14} className="shrink-0 text-gray-400" />
+                    <span>{selectedLoc.tel}</span>
+                  </span>
+                )}
               </div>
             </div>
           </div>
@@ -901,7 +908,7 @@ export default function GlobalFacilitiesMap({ isEnglish = false }: { isEnglish?:
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs text-gray-600 pt-1">
           {/* Subway Section */}
           <div className="p-4.5 sm:p-5 bg-white border border-gray-200 rounded-2xl space-y-3">
-            <div className="flex items-center space-x-2 text-brand-green font-bold">
+            <div className="flex items-center space-x-2 text-gray-700 font-bold">
               <Train size={18} />
               <h5 className="text-brand-blue text-sm font-extrabold">
                 {isEnglish ? "By Subway/Train" : "지하철/철도 이용 시"}
@@ -916,7 +923,7 @@ export default function GlobalFacilitiesMap({ isEnglish = false }: { isEnglish?:
 
           {/* Bus Section */}
           <div className="p-4.5 sm:p-5 bg-white border border-gray-200 rounded-2xl space-y-3">
-            <div className="flex items-center space-x-2 text-brand-green font-bold">
+            <div className="flex items-center space-x-2 text-gray-700 font-bold">
               <BusFront size={18} />
               <h5 className="text-brand-blue text-sm font-extrabold">
                 {isEnglish ? "By Bus" : "버스 이용 시"}
