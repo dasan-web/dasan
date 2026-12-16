@@ -246,12 +246,13 @@ export default function CoreBusinessSection() {
   const stickyRef = useRef<HTMLDivElement>(null);
   const sloganLayerRef = useRef<HTMLDivElement>(null);
   const contentLayerRef = useRef<HTMLDivElement>(null);
-  const expandedModeRef = useRef(true);
+  const modeRef = useRef<'full' | 'catch' | 'collapsed'>('full');
 
-  // Downward-only sticky catch: collapse 320vh runway cleanly on upward scroll while keeping Core Business visible
+  // Downward-only sticky catch: collapse 320vh runway cleanly on upward scroll while keeping Core Business visible;
+  // when scrolling back down while Core Business is already visible on screen, engage gentle sticky catch (78vh) with 0px jump.
   useEffect(() => {
     const applyMode = (expanded: boolean) => {
-      expandedModeRef.current = expanded;
+      modeRef.current = expanded ? 'full' : 'collapsed';
       const container = containerRef.current;
       const sticky = stickyRef.current;
       const sloganEl = sloganLayerRef.current;
@@ -272,15 +273,35 @@ export default function CoreBusinessSection() {
       contentEl?.classList.remove('sticky-upward-revealed');
     };
 
-    expandedModeRef.current = true;
+    const applyCatchMode = () => {
+      const container = containerRef.current;
+      const sticky = stickyRef.current;
+      const sloganEl = sloganLayerRef.current;
+      const contentEl = contentLayerRef.current;
+      if (!container || !sticky) return;
+
+      if (window.innerWidth < 1024 || window.innerHeight < 540) {
+        return;
+      }
+
+      modeRef.current = 'catch';
+      container.style.height = 'calc(178vh - 6rem)';
+      sticky.style.position = '';
+      sloganEl?.classList.add('sticky-upward-hidden');
+      contentEl?.classList.add('sticky-upward-revealed');
+      setIsSectionActive(true);
+    };
+
+    modeRef.current = 'full';
     const unregister = registerCdmoCatch({
       id: 'core-business',
       getRunway: () => containerRef.current,
       getSticky: () => stickyRef.current,
-      getStickyTop: () => 96,
+      getStickyTop: () => document.getElementById('main-header')?.offsetHeight || 96,
       getReexpandMinTop: () => Math.round(window.innerHeight * 0.72),
+      applyCatchMode,
       applyMode,
-      isExpanded: () => expandedModeRef.current,
+      isExpanded: () => modeRef.current !== 'collapsed',
     });
 
     return () => {
@@ -305,6 +326,10 @@ export default function CoreBusinessSection() {
   // Keep Core Business strictly on Slide 0 (Figure 2 Overview) until the user scrolls past Figure 1 into Core Business
   useEffect(() => {
     const unsubscribe = smoothProgress.on('change', (latest) => {
+      if (modeRef.current === 'catch') {
+        setIsSectionActive(true);
+        return;
+      }
       if (latest < 0.50) {
         setIsSectionActive(false);
         setCurrentSlide(0);

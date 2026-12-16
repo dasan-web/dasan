@@ -16,8 +16,10 @@ export interface CdmoCatchEntry {
   getRunway: () => HTMLElement | null;
   getSticky: () => HTMLElement | null;
   getStickyTop: () => number;
-  /** Minimum runway.getBoundingClientRect().top required before re-expanding on downward scroll */
+  /** Minimum runway.getBoundingClientRect().top required before re-expanding full scroll animation on downward scroll */
   getReexpandMinTop?: () => number;
+  /** Optional sticky-catch mode when scrolling down while the revealed content is already visible above getReexpandMinTop */
+  applyCatchMode?: () => void;
   applyMode: (expanded: boolean) => void;
   isExpanded: () => boolean;
 }
@@ -105,11 +107,14 @@ function restoreUpcomingForDownwardScroll() {
     const runway = entry.getRunway();
     if (!runway) continue;
     const top = runway.getBoundingClientRect().top;
-    const minTop = entry.getReexpandMinTop
+    const stickyMinTop = entry.getStickyTop() - 4;
+    const fullMinTop = entry.getReexpandMinTop
       ? entry.getReexpandMinTop()
-      : entry.getStickyTop() - 4;
-    if (top >= minTop) {
+      : stickyMinTop;
+    if (top >= fullMinTop) {
       entry.applyMode(true);
+    } else if (entry.applyCatchMode && top >= stickyMinTop) {
+      entry.applyCatchMode();
     }
   }
 }
