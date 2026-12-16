@@ -7740,16 +7740,24 @@ export default function AdminDashboardPage() {
 
                                   {/* 2-Column Responsive Layout matching user page */}
                                   <div className="flex flex-col xl:flex-row gap-6 items-start">
-                                    {/* Left Column: Prominent CEO Photo Card */}
-                                    <div className="w-full xl:w-[190px] shrink-0">
-                                      <div className="bg-slate-50/80 border border-slate-200/80 rounded-2xl p-2.5 shadow-sm">
-                                        <div className="relative aspect-[3/4.2] w-full rounded-xl overflow-hidden shadow-md bg-slate-900">
-                                          <img 
-                                            src={data.imageUrl || '/images/ceo_greeting.webp'} 
-                                            alt={data.signerName ? `다산제약 ${data.signerTitle} ${data.signerName}` : '대표이사'} 
-                                            className="w-full h-full object-cover object-top"
-                                          />
-                                        </div>
+                                    {/* Left Column: Prominent Factory Photo with Soft White Feathered Vignette */}
+                                    <div className="w-full max-w-[210px] xl:w-[205px] shrink-0">
+                                      <div className="relative aspect-[5/6] w-full bg-white overflow-hidden">
+                                        <img 
+                                          src={data.imageUrl || '/images/greeting_factory.jpg'} 
+                                          alt="다산제약 사옥 및 생산시설 전경" 
+                                          className="w-full h-full object-fill"
+                                        />
+                                        <div
+                                          aria-hidden="true"
+                                          className="pointer-events-none absolute -inset-1"
+                                          style={{
+                                            boxShadow:
+                                              'inset 0 0 12px 7px #ffffff, inset 0 0 24px 12px rgba(255,255,255,0.92), inset 0 0 40px 14px rgba(255,255,255,0.48)',
+                                            background:
+                                              'radial-gradient(ellipse 74% 76% at 50% 50%, rgba(255,255,255,0) 54%, rgba(255,255,255,0.18) 72%, rgba(255,255,255,0.72) 88%, #ffffff 98%)',
+                                          }}
+                                        />
                                       </div>
                                     </div>
 

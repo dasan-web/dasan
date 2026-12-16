@@ -475,17 +475,24 @@ export default async function AboutCatchAllPage({ params }: Params) {
 
             {/* 2-Column Responsive Layout: Photo Card (Left) & Fully Expanded Greeting Body (Right) */}
             <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 xl:gap-14 items-start w-full">
-              {/* Left Column: Prominent Large CEO Photo Card */}
-              <div className="w-full lg:w-[380px] xl:w-[440px] 2xl:w-[480px] shrink-0 lg:sticky lg:top-24">
-                <div className="bg-slate-50/80 border border-slate-200/80 rounded-[32px] p-3 sm:p-4 shadow-sm hover:shadow-md transition-shadow">
-                  {/* Large Photo Frame */}
-                  <div className="relative aspect-[3/4.2] w-full rounded-2xl overflow-hidden shadow-md bg-slate-900 group">
-                    <img 
-                      src={greetingData.imageUrl || '/images/ceo_greeting.webp'} 
-                      alt={greetingData.signerName ? `다산제약 ${greetingData.signerTitle} ${greetingData.signerName}` : '다산제약 대표이사 류형선'} 
-                      className="w-full h-full object-cover object-top"
-                    />
-                  </div>
+              {/* Left Column: Prominent Large Factory Photo with Soft White Feathered Vignette */}
+              <div className="w-full max-w-[455px] mx-auto lg:mx-0 lg:w-[380px] xl:w-[420px] 2xl:w-[455px] shrink-0">
+                <div className="relative aspect-[5/6] w-full bg-white overflow-hidden">
+                  <img 
+                    src={greetingData.imageUrl || '/images/greeting_factory.jpg'} 
+                    alt="다산제약 사옥 및 생산시설 전경" 
+                    className="w-full h-full object-fill"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -inset-1"
+                    style={{
+                      boxShadow:
+                        'inset 0 0 22px 12px #ffffff, inset 0 0 46px 22px rgba(255,255,255,0.92), inset 0 0 76px 26px rgba(255,255,255,0.48)',
+                      background:
+                        'radial-gradient(ellipse 74% 76% at 50% 50%, rgba(255,255,255,0) 54%, rgba(255,255,255,0.18) 72%, rgba(255,255,255,0.72) 88%, #ffffff 98%)',
+                    }}
+                  />
                 </div>
               </div>
 

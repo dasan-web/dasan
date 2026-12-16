@@ -11,7 +11,7 @@ export interface GreetingData {
 
 export const DEFAULT_GREETING_DATA: GreetingData = {
   title: 'CEO 메시지',
-  imageUrl: '/images/ceo_greeting.webp',
+  imageUrl: '/images/greeting_factory.jpg',
   slogan: '신뢰와 혁신으로 열어가는 더 건강한 미래',
   greeting: '다산제약 홈페이지를 방문해 주신 고객과 주주, 그리고 협력사 여러분을 진심으로 환영합니다.',
   body: `<p>1996년 첫발을 내디딘 다산제약은 '차별화된 의약품 연구개발'이라는 확고한 신념을 바탕으로 대한민국 제약 산업과 함께 성장해 왔습니다.<br />우수한 제조 기술력과 엄격한 품질 관리를 기반으로 국내외 시장에서 두터운 신뢰를 쌓을 수 있었던 것은 모두 여러분의 변함없는 성원 덕분입니다.</p>
