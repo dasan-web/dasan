@@ -507,7 +507,7 @@ export default function CoreBusinessSection() {
                           className="group relative w-full pl-6 sm:pl-8 lg:pl-10 xl:pl-12 pr-16 sm:pr-20 py-3.5 sm:py-4 lg:py-4.5 xl:py-5 flex items-center justify-between border-t border-gray-200 bg-white hover:bg-gray-100 active:bg-gray-200/70 transition-all duration-300 ease-out cursor-pointer overflow-hidden text-left"
                         >
                           <div className="flex items-center gap-3 sm:gap-3.5 relative z-10">
-                            <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white border-2 border-black text-black font-extrabold text-xs sm:text-sm leading-none tabular-nums flex items-center justify-center transition-all duration-300 shrink-0">
+                            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white border border-gray-300 text-gray-900 font-bold text-xs sm:text-[13px] leading-none tabular-nums shadow-2xs flex items-center justify-center group-hover:border-gray-400 group-hover:text-gray-950 transition-all duration-300 shrink-0">
                               {item.num}
                             </span>
                             <span className="text-base sm:text-lg lg:text-[19px] xl:text-[21px] font-bold tracking-tight break-keep text-gray-950 group-hover:text-gray-700 group-active:text-gray-700 transition-colors duration-300">

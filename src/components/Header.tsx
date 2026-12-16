@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X, Globe, Search, ChevronDown, ChevronRight } from 'lucide-react';
@@ -25,7 +25,15 @@ export default function Header() {
   const [activeMobileMajor, setActiveMobileMajor] = useState<string | null>(null);
   const [activeGrand, setActiveGrand] = useState<string | null>(null);
   const [hoveredGrand, setHoveredGrand] = useState<string | null>(null);
+  const [lastOpenGrandName, setLastOpenGrandName] = useState<string | null>(null);
+  const [textSlideDir, setTextSlideDir] = useState<number>(0);
   const [isEngPopupOpen, setIsEngPopupOpen] = useState(false);
+
+  const navRef = useRef<HTMLElement | null>(null);
+  const navItemRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const prevOpenIdxRef = useRef<number>(-1);
+  const [navOffsets, setNavOffsets] = useState<number[]>([]);
+  const [navWidth, setNavWidth] = useState<number>(0);
 
   const [hiddenSlugs, setHiddenSlugs] = useState<string[]>(['business/finished/pharmacy', 'about/location']);
 
@@ -70,6 +78,71 @@ export default function Header() {
   };
 
   const filteredNavigation = getFilteredNavigation();
+
+  // 상단 메뉴(Company, Innovation, Product, CDMO, Connect)의 실제 좌측 위치 측정 (드롭다운 컬럼 정렬용)
+  useEffect(() => {
+    const measure = () => {
+      const navEl = navRef.current;
+      if (!navEl) return;
+      const navRect = navEl.getBoundingClientRect();
+      if (navRect.width === 0) return;
+      const offsets = filteredNavigation.map((_, idx) => {
+        const itemEl = navItemRefs.current[idx];
+        if (!itemEl) return 0;
+        return Math.round(itemEl.getBoundingClientRect().left - navRect.left);
+      });
+      const measuredWidth = Math.round(navRect.width);
+      setNavWidth((prev) => (prev === measuredWidth ? prev : measuredWidth));
+      setNavOffsets((prev) =>
+        prev.length === offsets.length && prev.every((v, i) => v === offsets[i])
+          ? prev
+          : offsets
+      );
+    };
+
+    measure();
+    window.addEventListener('resize', measure);
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      document.fonts.ready.then(measure);
+    }
+    return () => window.removeEventListener('resize', measure);
+  }, [hiddenSlugs, isEnglish, filteredNavigation.length]);
+
+  const dropdownWidthPx = Math.max(700, navWidth + 80);
+  const dropdownGridColumns = (() => {
+    const count = filteredNavigation.length;
+    if (navOffsets.length === count && count > 1 && navOffsets[count - 1] > 0) {
+      const tracks: string[] = [];
+      for (let i = 0; i < count - 1; i++) {
+        const width = Math.max(80, navOffsets[i + 1] - navOffsets[i]);
+        tracks.push(`${width}px`);
+      }
+      tracks.push('minmax(0, 1fr)');
+      return tracks.join(' ');
+    }
+    return `repeat(${Math.max(1, count)}, minmax(0, 1fr))`;
+  })();
+
+  const openGrandName = hoveredGrand ?? activeGrand;
+  const openGrandIdx = openGrandName
+    ? filteredNavigation.findIndex(
+        (g) => g.name === openGrandName && g.majors.some((m) => m.subMenus && m.subMenus.length > 0)
+      )
+    : -1;
+  const openGrand = openGrandIdx >= 0 ? filteredNavigation[openGrandIdx] : null;
+  const isSharedDropdownOpen = Boolean(openGrand);
+
+  const displayedGrandIdx = openGrand
+    ? openGrandIdx
+    : lastOpenGrandName
+    ? filteredNavigation.findIndex(
+        (g) => g.name === lastOpenGrandName && g.majors.some((m) => m.subMenus && m.subMenus.length > 0)
+      )
+    : -1;
+  const displayedGrand = displayedGrandIdx >= 0 ? filteredNavigation[displayedGrandIdx] : null;
+  const displayedStartColIdx = displayedGrand
+    ? Math.min(displayedGrandIdx, Math.max(0, filteredNavigation.length - displayedGrand.majors.length))
+    : 0;
 
   // Close menus and log visit on route change
   useEffect(() => {
@@ -157,23 +230,15 @@ export default function Header() {
 
             {/* Desktop Navigation ( GNB ) */}
             <nav 
-              className="hidden lg:flex space-x-10 xl:space-x-14 h-full"
-              onMouseLeave={() => setHoveredGrand(null)}
+              ref={navRef}
+              className="hidden lg:flex relative space-x-10 xl:space-x-14 h-full"
+              onMouseLeave={() => {
+                setHoveredGrand(null);
+                prevOpenIdxRef.current = -1;
+              }}
             >
-              {filteredNavigation.map((grand) => {
-                const colCount = grand.majors.length;
+              {filteredNavigation.map((grand, grandIdx) => {
                 const hasDropdown = grand.majors.some(m => m.subMenus && m.subMenus.length > 0);
-                
-                const isConnect = grand.link === '/contact' || grand.name === 'Connect';
-                // 각 대메뉴별 시작점/끝점 정렬 클래스 지정
-                const alignClass = '-left-6 origin-top-left';
-                const dropdownWidth = isConnect
-                  ? '600px'
-                  : colCount === 1
-                  ? '240px'
-                  : colCount === 2
-                  ? '480px'
-                  : '700px';
 
                 const checkPath = pathname.replace(/^\/en/, '') || '/';
                 const isActive = grand.link === '/business'
@@ -184,14 +249,37 @@ export default function Header() {
                 return (
                   <div
                      key={isEnglish ? (grand.enName || grand.name) : grand.name}
-                     className="relative flex items-center h-full group"
-                     onMouseEnter={() => setHoveredGrand(grand.name)}
+                     ref={(el) => {
+                       navItemRefs.current[grandIdx] = el;
+                     }}
+                     className="flex items-center h-full group"
+                     onMouseEnter={() => {
+                       if (hasDropdown) {
+                         if (prevOpenIdxRef.current >= 0 && prevOpenIdxRef.current !== grandIdx) {
+                           setTextSlideDir(grandIdx > prevOpenIdxRef.current ? 1 : -1);
+                         } else {
+                           setTextSlideDir(0);
+                         }
+                         prevOpenIdxRef.current = grandIdx;
+                         setLastOpenGrandName(grand.name);
+                       } else {
+                         prevOpenIdxRef.current = -1;
+                       }
+                       setHoveredGrand(grand.name);
+                       if (activeGrand && activeGrand !== grand.name) {
+                         setActiveGrand(null);
+                       }
+                     }}
                   >
                       <Link
                         href={`${basePath}${grand.majors[0]?.link || grand.majors[0]?.subMenus[0]?.link || grand.link}`}
                         onClick={() => {
                           if (hasDropdown) {
-                            setActiveGrand(activeGrand === grand.name ? null : grand.name);
+                            const nextActive = activeGrand === grand.name ? null : grand.name;
+                            setActiveGrand(nextActive);
+                            if (nextActive) {
+                              setLastOpenGrandName(grand.name);
+                            }
                           } else {
                             setActiveGrand(null);
                             setHoveredGrand(null);
@@ -201,90 +289,108 @@ export default function Header() {
                       >
                       {isEnglish ? (grand.enName || grand.name) : grand.name}
                     </Link>
-
-                    {/* Localized Dropdown Menu Wrapper with Hover Bridge (CSS Hover - Aligned) */}
-                    {hasDropdown && (
-                      <div
-                        className={`absolute top-20 ${alignClass} pt-4 z-50 max-w-[calc(100vw-2rem)] ${activeGrand===grand.name ? 'opacity-100 visible pointer-events-auto translate-y-0' : 'opacity-0 invisible pointer-events-none translate-y-1'} group-hover:opacity-100 group-hover:visible group-hover:pointer-events-auto group-hover:translate-y-0 transition-all duration-200 ease-out will-change-[opacity,transform]`}
-                        style={{
-                          width: dropdownWidth
-                        }}
-                      >
-                        <div 
-                          className="w-full bg-white/90 backdrop-blur-xl backdrop-saturate-150 border border-gray-200/80 rounded-2xl p-6 text-gray-900 shadow-2xl shadow-slate-900/10"
-                          style={{
-                            display: 'grid',
-                            gridTemplateColumns: `repeat(${colCount}, minmax(0, 1fr))`,
-                            gap: '1.5rem'
-                          }}
-                        >
-                          {grand.majors.map((major) => {
-                            const isMajorActive = (major.link && major.link !== '#' && (pathname === major.link || pathname.startsWith(major.link))) ||
-                              (major.subMenus && major.subMenus.some(sub => pathname === sub.link || (pathname.startsWith(sub.link) && sub.link !== '/')));
-                            
-                            return (
-                              <div key={isEnglish ? (major.enName || major.name) : major.name} className="flex flex-col space-y-2 group/major">
-                                <Link
-                                  href={`${basePath}${major.link || major.subMenus[0]?.link || '#'}`}
-                                  onClick={() => {
-                                    setActiveGrand(null);
-                                    setHoveredGrand(null);
-                                    }}
-                                >
-                                  <h3 className={`text-sm lg:text-[15px] xl:text-[16px] font-extrabold uppercase tracking-wider pb-1.5 text-left transition-colors cursor-pointer ${
-                                    isMajorActive
-                                      ? 'text-[#367e47] border-b-2 border-[#367e47]'
-                                      : 'text-gray-900 border-b border-gray-100 hover:text-[#367e47]'
-                                  }`}>
-                                    {isEnglish ? (major.enName || major.name) : major.name}
-                                  </h3>
-                                </Link>
-                                <ul className="space-y-1.5 text-left">
-                                  {major.subMenus.map((sub) => {
-                                    const isSubActive = pathname === sub.link || (pathname.startsWith(sub.link) && sub.link !== '/');
-                                    return (
-                                      <li key={isEnglish ? (sub.enName || sub.name) : sub.name}>
-                                        {sub.link.startsWith('#') ? (
-                                          <a
-                                            href={`${basePath}${sub.link}`}
-                                            onClick={(e) => {
-                                              handleEnglishClick(e);
-                                              setActiveGrand(null);
-                                              setHoveredGrand(null);
-                                            }}
-                                            className="text-gray-800 hover:text-[#367e47] text-[13px] lg:text-[14px] xl:text-[15px] font-semibold transition-colors block py-0.5 hover:translate-x-1 duration-200 transform"
-                                          >
-                                            {isEnglish ? (sub.enName || sub.name) : sub.name}
-                                          </a>
-                                        ) : (
-                                          <Link
-                                            href={`${basePath}${sub.link}`}
-                                            onClick={() => {
-                                              setActiveGrand(null);
-                                              setHoveredGrand(null);
-                                            }}
-                                            className={`text-[13px] lg:text-[14px] xl:text-[15px] transition-colors block py-0.5 hover:translate-x-1 duration-200 transform ${
-                                              isSubActive
-                                                ? 'text-[#367e47] font-bold'
-                                                : 'text-gray-800 hover:text-[#367e47] font-semibold'
-                                            }`}
-                                          >
-                                            {isEnglish ? (sub.enName || sub.name) : sub.name}
-                                          </Link>
-                                        )}
-                                      </li>
-                                    );
-                                  })}
-                                </ul>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )}
                   </div>
                 );
               })}
+
+              {/* Single Shared Dropdown Panel: Outer bar stays completely stationary while only inner menu columns switch */}
+              <div
+                className={`absolute top-[calc(100%-16px)] -left-[25px] origin-top pt-[14px] z-50 max-w-[calc(100vw-2rem)] ${
+                  isSharedDropdownOpen
+                    ? 'opacity-100 visible pointer-events-auto translate-y-0'
+                    : 'opacity-0 invisible pointer-events-none translate-y-1'
+                } transition-[opacity,transform,visibility] duration-200 ease-out will-change-[opacity,transform]`}
+                style={{
+                  width: `${dropdownWidthPx}px`
+                }}
+              >
+                <div
+                  className="w-full min-h-[280px] backdrop-blur-xl backdrop-saturate-150 border-x border-b border-t-0 border-gray-200/80 rounded-b-2xl p-6 text-gray-900 shadow-[0_20px_32px_-8px_rgba(15,23,42,0.12)] overflow-hidden"
+                  style={{
+                    background: 'linear-gradient(to bottom, #ffffff 0px, #ffffff 5px, rgba(255, 255, 255, 0.9) 24px, rgba(255, 255, 255, 0.9) 100%)',
+                  }}
+                >
+                  {displayedGrand && (
+                    <motion.div
+                      key={displayedGrand.name}
+                      initial={{ opacity: 0.35, x: textSlideDir * 10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.16, ease: 'easeOut' }}
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: dropdownGridColumns,
+                        gap: 0
+                      }}
+                    >
+                      {displayedGrand.majors.map((major, majorIdx) => {
+                        const isMajorActive = (major.link && major.link !== '#' && (pathname === major.link || pathname.startsWith(major.link))) ||
+                          (major.subMenus && major.subMenus.some(sub => pathname === sub.link || (pathname.startsWith(sub.link) && sub.link !== '/')));
+                        
+                        return (
+                          <div
+                            key={isEnglish ? (major.enName || major.name) : major.name}
+                            className="flex flex-col space-y-2 group/major pr-4 last:pr-0"
+                            style={{ gridColumnStart: displayedStartColIdx + majorIdx + 1 }}
+                          >
+                            <Link
+                              href={`${basePath}${major.link || major.subMenus[0]?.link || '#'}`}
+                              onClick={() => {
+                                setActiveGrand(null);
+                                setHoveredGrand(null);
+                              }}
+                            >
+                              <h3 className={`text-sm lg:text-[15px] xl:text-[16px] font-extrabold uppercase tracking-wider pb-1.5 text-left transition-colors cursor-pointer ${
+                                isMajorActive
+                                  ? 'text-[#367e47] border-b-2 border-[#367e47]'
+                                  : 'text-gray-900 border-b border-gray-100 hover:text-[#367e47]'
+                              }`}>
+                                {isEnglish ? (major.enName || major.name) : major.name}
+                              </h3>
+                            </Link>
+                            <ul className="space-y-1.5 text-left">
+                              {major.subMenus.map((sub) => {
+                                const isSubActive = pathname === sub.link || (pathname.startsWith(sub.link) && sub.link !== '/');
+                                return (
+                                  <li key={isEnglish ? (sub.enName || sub.name) : sub.name}>
+                                    {sub.link.startsWith('#') ? (
+                                      <a
+                                        href={`${basePath}${sub.link}`}
+                                        onClick={(e) => {
+                                          handleEnglishClick(e);
+                                          setActiveGrand(null);
+                                          setHoveredGrand(null);
+                                        }}
+                                        className="text-gray-800 hover:text-[#367e47] text-[13px] lg:text-[14px] xl:text-[15px] font-semibold transition-colors block py-0.5 hover:translate-x-1 duration-200 transform"
+                                      >
+                                        {isEnglish ? (sub.enName || sub.name) : sub.name}
+                                      </a>
+                                    ) : (
+                                      <Link
+                                        href={`${basePath}${sub.link}`}
+                                        onClick={() => {
+                                          setActiveGrand(null);
+                                          setHoveredGrand(null);
+                                        }}
+                                        className={`text-[13px] lg:text-[14px] xl:text-[15px] transition-colors block py-0.5 hover:translate-x-1 duration-200 transform ${
+                                          isSubActive
+                                            ? 'text-[#367e47] font-bold'
+                                            : 'text-gray-800 hover:text-[#367e47] font-semibold'
+                                        }`}
+                                      >
+                                        {isEnglish ? (sub.enName || sub.name) : sub.name}
+                                      </Link>
+                                    )}
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          </div>
+                        );
+                      })}
+                    </motion.div>
+                  )}
+                </div>
+              </div>
             </nav>
 
             {/* Language & Search utility */}

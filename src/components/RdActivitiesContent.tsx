@@ -16,16 +16,16 @@ export default function RdActivitiesContent({ dbContent }: RdActivitiesContentPr
       {/* ========================================================================= */}
       {/* 1. Hero Headline & Visual Banner */}
       {/* ========================================================================= */}
-      <section className="space-y-5 md:space-y-6 pt-2">
+      <section>
         {(data.platformTitle || data.platformDesc) && (
-          <div className="text-left space-y-2.5">
+          <div className="text-left space-y-3 pt-2 mb-5 md:mb-6">
             {data.platformTitle && (
-              <h1 className="text-2xl sm:text-3xl md:text-[34px] font-black text-slate-900 tracking-tight leading-snug break-keep">
+              <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-[38px] font-black text-slate-900 tracking-tight leading-tight break-keep whitespace-pre-line">
                 {data.platformTitle}
               </h1>
             )}
             {data.platformDesc && (
-              <p className="text-sm sm:text-base md:text-[17px] text-slate-600 font-normal leading-relaxed break-keep max-w-4xl whitespace-pre-line">
+              <p className="text-sm sm:text-base md:text-lg text-slate-500 font-normal leading-relaxed w-full break-keep whitespace-pre-line">
                 {data.platformDesc}
               </p>
             )}

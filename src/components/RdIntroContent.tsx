@@ -164,8 +164,8 @@ export default function RdIntroContent({ dbContent }: RdIntroContentProps) {
                     onMouseLeave={() => setHoveredDivision(null)}
                     className={`group relative p-6 sm:p-8 rounded-[28px] sm:rounded-[32px] border transition-all duration-500 bg-white ${
                       isHovered 
-                        ? 'border-emerald-300 shadow-xl -translate-y-1' 
-                        : 'border-slate-200/80 shadow-sm hover:border-slate-300'
+                        ? 'border-gray-400 shadow-xl -translate-y-1' 
+                        : 'border-slate-200/80 shadow-sm hover:border-gray-400'
                     }`}
                   >
                     <div className={`grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center ${isEven ? 'lg:flex-row-reverse' : ''}`}>
@@ -185,7 +185,13 @@ export default function RdIntroContent({ dbContent }: RdIntroContentProps) {
                         
                         {/* Header with Division Icon */}
                         <div className="flex items-center gap-3">
-                          <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-2xl ${item.id === 'A' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/80' : 'bg-teal-50 text-teal-700 border border-teal-200/80'} flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform duration-300`}>
+                          <div
+                            className={`w-10 h-10 sm:w-11 sm:h-11 rounded-2xl border flex items-center justify-center shrink-0 transition-all duration-300 ${
+                              isHovered
+                                ? 'bg-brand-green text-white border-brand-green -translate-y-0.5 scale-105'
+                                : 'bg-white text-brand-green border-slate-200'
+                            }`}
+                          >
                             <Icon className="w-5 h-5 sm:w-5.5 sm:h-5.5 stroke-[1.8]" />
                           </div>
                           <div>
