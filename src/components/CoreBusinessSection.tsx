@@ -248,8 +248,23 @@ export default function CoreBusinessSection() {
   const contentLayerRef = useRef<HTMLDivElement>(null);
   const modeRef = useRef<'full' | 'catch' | 'collapsed'>('full');
 
+  // Raw Scroll Progress
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ['start start', 'end end']
+  });
+
+  // Ultra-Smooth Physics Spring Easing
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 90,
+    damping: 30,
+    mass: 0.1,
+    restDelta: 0.001,
+  });
+
   // Downward-only sticky catch: collapse 320vh runway cleanly on upward scroll while keeping Core Business visible;
-  // when scrolling back down while Core Business is already visible on screen, engage gentle sticky catch (78vh) with 0px jump.
+  // when scrolling back down while Core Business is already visible on screen, engage gentle sticky catch (78vh) with 0px jump;
+  // when returning to the top of the page, restore full 320vh slogan sequence and reset spring progress to 0.
   useEffect(() => {
     const applyMode = (expanded: boolean) => {
       modeRef.current = expanded ? 'full' : 'collapsed';
@@ -271,6 +286,21 @@ export default function CoreBusinessSection() {
       sticky.style.position = '';
       sloganEl?.classList.remove('sticky-upward-hidden');
       contentEl?.classList.remove('sticky-upward-revealed');
+
+      // When re-expanding while user is above Core Business (e.g. scrolled back to Hero/top),
+      // immediately reset progress to 0 so the 1 -> 2 -> 3 slogan sequence replays cleanly without reverse-spring artifacts.
+      if (container.getBoundingClientRect().top > 0) {
+        scrollYProgress.jump(0);
+        smoothProgress.jump(0);
+        setIsSectionActive(false);
+        setCurrentSlide(0);
+        requestAnimationFrame(() => {
+          if (containerRef.current && containerRef.current.getBoundingClientRect().top > 0 && modeRef.current === 'full') {
+            scrollYProgress.jump(0);
+            smoothProgress.jump(0);
+          }
+        });
+      }
     };
 
     const applyCatchMode = () => {
@@ -300,6 +330,7 @@ export default function CoreBusinessSection() {
       getStickyTop: () => document.getElementById('main-header')?.offsetHeight || 96,
       getReexpandMinTop: () => Math.round(window.innerHeight * 0.72),
       applyCatchMode,
+      isFullMode: () => modeRef.current === 'full',
       applyMode,
       isExpanded: () => modeRef.current !== 'collapsed',
     });
@@ -307,21 +338,7 @@ export default function CoreBusinessSection() {
     return () => {
       unregister();
     };
-  }, []);
-
-  // Raw Scroll Progress
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start start', 'end end']
-  });
-
-  // Ultra-Smooth Physics Spring Easing
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 90,
-    damping: 30,
-    mass: 0.1,
-    restDelta: 0.001,
-  });
+  }, [scrollYProgress, smoothProgress]);
 
   // Keep Core Business strictly on Slide 0 (Figure 2 Overview) until the user scrolls past Figure 1 into Core Business
   useEffect(() => {
@@ -340,27 +357,27 @@ export default function CoreBusinessSection() {
     return () => unsubscribe();
   }, [smoothProgress]);
 
-  // 1. Line-by-line sequential fade-in (그림 1: 기술과 혁신으로 -> 건강한 내일을 만듭니다 -> DASAN 로고)
-  const line1Opacity = useTransform(smoothProgress, [0.02, 0.10, 0.38, 0.48], [0, 1, 1, 0]);
-  const line3Opacity = useTransform(smoothProgress, [0.08, 0.16, 0.38, 0.48], [0, 1, 1, 0]);
-  const line2TextOpacity = useTransform(smoothProgress, [0.15, 0.23, 0.38, 0.48], [0, 1, 1, 0]);
+  // 1. Line-by-line sequential fade-in (1. 기술과 혁신으로 -> 2. 건강한 내일을 만듭니다. -> 3. DASAN 로고)
+  const line1Opacity = useTransform(smoothProgress, [0.02, 0.11, 0.40, 0.49], [0, 1, 1, 0]);
+  const line3Opacity = useTransform(smoothProgress, [0.12, 0.21, 0.40, 0.49], [0, 1, 1, 0]);
+  const line2TextOpacity = useTransform(smoothProgress, [0.22, 0.31, 0.40, 0.49], [0, 1, 1, 0]);
   
-  const hexOpacity = useTransform(smoothProgress, [0.15, 0.23, 0.56, 0.64], [0, 1, 1, 0]);
+  const hexOpacity = useTransform(smoothProgress, [0.22, 0.31, 0.56, 0.64], [0, 1, 1, 0]);
   const hexScale = useTransform(
     smoothProgress, 
-    [0.0, 0.38, 0.48, 0.56, 0.64], 
+    [0.0, 0.40, 0.50, 0.57, 0.64], 
     [1, 1, 3.2, 14, 50]
   );
   const hexX = useTransform(
     smoothProgress,
-    [0.38, 0.49],
+    [0.40, 0.50],
     ['0%', '-29.3%']
   );
 
   const hexFilter = useTransform(smoothProgress, (p) => {
-    if (p <= 0.38) return 'brightness(1) saturate(1)';
+    if (p <= 0.40) return 'brightness(1) saturate(1)';
     if (p >= 0.64) return 'brightness(2.2) saturate(0)';
-    const t = (p - 0.38) / (0.64 - 0.38);
+    const t = (p - 0.40) / (0.64 - 0.40);
     const b = 1 + (2.2 - 1) * t;
     const s = 1 - t;
     return `brightness(${b.toFixed(3)}) saturate(${s.toFixed(3)})`;

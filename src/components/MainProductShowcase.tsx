@@ -126,6 +126,20 @@ export default function MainProductShowcase({ initialProducts }: MainProductShow
   const productsLayerRef = useRef<HTMLDivElement>(null);
   const modeRef = useRef<'full' | 'catch' | 'collapsed'>('full');
 
+  // Raw Scroll Progress
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ['start start', 'end end']
+  });
+
+  // Ultra-Smooth Physics Spring Easing (Zero jank / Instant smooth response)
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 90,
+    damping: 30,
+    mass: 0.1,
+    restDelta: 0.001,
+  });
+
   // Downward-only sticky catch: collapse 320vh runway cleanly on upward scroll while keeping Product List visible;
   // when scrolling back down while already revealed on screen, engage gentle sticky catch (78vh) with 0px jump.
   useEffect(() => {
@@ -149,6 +163,17 @@ export default function MainProductShowcase({ initialProducts }: MainProductShow
       sticky.style.position = '';
       sloganEl?.classList.remove('sticky-upward-hidden');
       productsEl?.classList.remove('sticky-upward-revealed');
+
+      if (container.getBoundingClientRect().top > 0) {
+        scrollYProgress.jump(0);
+        smoothProgress.jump(0);
+        requestAnimationFrame(() => {
+          if (containerRef.current && containerRef.current.getBoundingClientRect().top > 0 && modeRef.current === 'full') {
+            scrollYProgress.jump(0);
+            smoothProgress.jump(0);
+          }
+        });
+      }
     };
 
     const applyCatchMode = () => {
@@ -177,6 +202,7 @@ export default function MainProductShowcase({ initialProducts }: MainProductShow
       getStickyTop: () => 0,
       getReexpandMinTop: () => Math.round(window.innerHeight * 0.72),
       applyCatchMode,
+      isFullMode: () => modeRef.current === 'full',
       applyMode,
       isExpanded: () => modeRef.current !== 'collapsed',
     });
@@ -184,21 +210,7 @@ export default function MainProductShowcase({ initialProducts }: MainProductShow
     return () => {
       unregister();
     };
-  }, []);
-
-  // Raw Scroll Progress
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start start', 'end end']
-  });
-
-  // Ultra-Smooth Physics Spring Easing (Zero jank / Instant smooth response)
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 90,
-    damping: 30,
-    mass: 0.1,
-    restDelta: 0.001,
-  });
+  }, [scrollYProgress, smoothProgress]);
 
   // 1. Line-by-line sequential fade-in (애니메이션 효과 순서: 1. 기술과 혁신으로 -> 2. 건강한 내일을 만듭니다. -> 3. DASAN 로고)
   // 1번: 기술과 혁신으로 (가장 먼저 서서히 등장)

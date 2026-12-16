@@ -20,6 +20,8 @@ export interface CdmoCatchEntry {
   getReexpandMinTop?: () => number;
   /** Optional sticky-catch mode when scrolling down while the revealed content is already visible above getReexpandMinTop */
   applyCatchMode?: () => void;
+  /** Optional check for whether entry is already in full expanded mode (vs lightweight catch/collapsed) */
+  isFullMode?: () => boolean;
   applyMode: (expanded: boolean) => void;
   isExpanded: () => boolean;
 }
@@ -119,10 +121,35 @@ function restoreUpcomingForDownwardScroll() {
   }
 }
 
+function resetAllAtTop() {
+  const sorted = getSortedEntries();
+  if (sorted.length === 0) return;
+
+  currentDirection = 'down';
+  for (const entry of sorted) {
+    const isFull = entry.isFullMode ? entry.isFullMode() : entry.isExpanded();
+    if (!isFull) {
+      entry.applyMode(true);
+    }
+  }
+}
+
+function handleScroll() {
+  if (Date.now() < navLockUntil) return;
+  if (window.scrollY <= 4) {
+    resetAllAtTop();
+  }
+}
+
 function handleWheel(e: WheelEvent) {
   if (Date.now() < navLockUntil) return;
   if (Math.abs(e.deltaY) < 2) return;
   if (e.deltaY < 0) {
+    // Already at the very top of the page: keep sections ready for fresh downward scroll
+    if (window.scrollY <= 4) {
+      resetAllAtTop();
+      return;
+    }
     collapseAllForUpwardScroll();
   } else {
     restoreUpcomingForDownwardScroll();
@@ -178,6 +205,7 @@ function handleTouchMove(e: TouchEvent) {
 function attachListeners() {
   if (listenersAttached || typeof window === 'undefined') return;
   listenersAttached = true;
+  window.addEventListener('scroll', handleScroll, { passive: true });
   window.addEventListener('wheel', handleWheel, { passive: true });
   window.addEventListener('keydown', handleKeyDown, { passive: true });
   window.addEventListener('touchstart', handleTouchStart, { passive: true });
@@ -187,6 +215,7 @@ function attachListeners() {
 function detachListenersIfEmpty() {
   if (!listenersAttached || entries.size > 0 || typeof window === 'undefined') return;
   listenersAttached = false;
+  window.removeEventListener('scroll', handleScroll);
   window.removeEventListener('wheel', handleWheel);
   window.removeEventListener('keydown', handleKeyDown);
   window.removeEventListener('touchstart', handleTouchStart);
