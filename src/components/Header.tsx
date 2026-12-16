@@ -360,7 +360,7 @@ export default function Header() {
                                           setActiveGrand(null);
                                           setHoveredGrand(null);
                                         }}
-                                        className="text-gray-800 hover:text-[#367e47] text-[13px] lg:text-[14px] xl:text-[15px] font-semibold transition-colors block py-0.5 hover:translate-x-1 duration-200 transform"
+                                        className="text-gray-800 hover:text-[#367e47] text-[13px] lg:text-[14px] xl:text-[15px] font-semibold transition-colors duration-200 block py-0.5"
                                       >
                                         {isEnglish ? (sub.enName || sub.name) : sub.name}
                                       </a>
@@ -371,7 +371,7 @@ export default function Header() {
                                           setActiveGrand(null);
                                           setHoveredGrand(null);
                                         }}
-                                        className={`text-[13px] lg:text-[14px] xl:text-[15px] transition-colors block py-0.5 hover:translate-x-1 duration-200 transform ${
+                                        className={`text-[13px] lg:text-[14px] xl:text-[15px] transition-colors duration-200 block py-0.5 ${
                                           isSubActive
                                             ? 'text-[#367e47] font-bold'
                                             : 'text-gray-800 hover:text-[#367e47] font-semibold'
