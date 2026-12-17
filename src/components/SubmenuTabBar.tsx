@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useHiddenMenus } from '@/components/HiddenMenusProvider';
 
 interface SubMenu {
   name: string;
@@ -22,33 +23,18 @@ export default function SubmenuTabBar({ subMenus, currentPath }: SubmenuTabBarPr
   const [hoverCoords, setHoverCoords] = useState<{ left: number; top: number; width: number; opacity: number } | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef<HTMLAnchorElement>(null);
-  const [hiddenSlugs, setHiddenSlugs] = useState<string[]>(['business/finished/pharmacy', 'about/location']);
+  const { hiddenSlugs, isLoaded } = useHiddenMenus();
   const pathname = usePathname();
   const isEnglish = pathname ? pathname.startsWith('/en') : false;
   const basePath = isEnglish ? '/en' : '';
 
-  useEffect(() => {
-    fetch('/api/navigation/hidden', { cache: 'no-store' })
-      .then(res => {
-        if (!res.ok) return null;
-        const ct = res.headers.get('content-type');
-        if (ct && ct.includes('application/json')) return res.json();
-        return null;
-      })
-      .then(data => {
-        if (data && Array.isArray(data.hiddenKeys)) {
-          setHiddenSlugs(data.hiddenKeys);
-        }
-      })
-      .catch(err => console.error('Failed to load hidden menus:', err));
-  }, []);
-
   const filteredSubMenus = useMemo(() => {
+    if (!isLoaded) return [];
     return subMenus.filter(sub => {
       const relativeLink = sub.link.replace(/^\//, '');
       return !hiddenSlugs.includes(relativeLink);
     });
-  }, [subMenus, hiddenSlugs]);
+  }, [subMenus, hiddenSlugs, isLoaded]);
 
   // Update active coords
   const updateCoords = () => {
@@ -96,6 +82,10 @@ export default function SubmenuTabBar({ subMenus, currentPath }: SubmenuTabBarPr
   };
 
   const currentCoords = hoverCoords || coords;
+
+  if (!isLoaded) {
+    return <div className="w-full mt-3 pb-2 h-[30px]" aria-hidden="true" />;
+  }
 
   if (filteredSubMenus.length === 0) return null;
 

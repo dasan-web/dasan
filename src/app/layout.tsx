@@ -6,6 +6,8 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ScrollToTop from '@/components/ScrollToTop';
 import HtmlLangSync from '@/components/HtmlLangSync';
+import { HiddenMenusProvider } from '@/components/HiddenMenusProvider';
+import { getHiddenNavigationKeys } from '@/lib/hiddenMenus';
 import { getSiteUrl, getSiteUrlObject } from '@/lib/siteUrl';
 
 const notoSansKr = Noto_Sans_KR({
@@ -67,11 +69,13 @@ const organizationJsonLd = {
     'DDS 플랫폼 기술 기반의 글로벌 의약품 CDMO·완제의약품·원료의약품(API) 전문 제약기업',
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const { hiddenKeys, fromDb } = await getHiddenNavigationKeys();
+
   return (
     <html lang="ko" suppressHydrationWarning className={`${notoSansKr.variable} h-full`}>
       <body suppressHydrationWarning className="min-h-full flex flex-col font-sans bg-white antialiased">
@@ -83,11 +87,13 @@ export default function RootLayout({
         <Suspense fallback={null}>
           <ScrollToTop />
         </Suspense>
-        <Header />
-        <main className="flex-grow">
-          {children}
-        </main>
-        <Footer />
+        <HiddenMenusProvider initialHiddenKeys={hiddenKeys} initialLoaded={fromDb}>
+          <Header />
+          <main className="flex-grow">
+            {children}
+          </main>
+          <Footer />
+        </HiddenMenusProvider>
       </body>
     </html>
   );

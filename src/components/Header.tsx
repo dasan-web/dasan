@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { Menu, X, Globe, Search, ChevronDown, ChevronRight } from 'lucide-react';
 import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
 import { navigationData } from '@/lib/navigation';
+import { useHiddenMenus } from '@/components/HiddenMenusProvider';
 
 export default function Header() {
   const pathname = usePathname();
@@ -35,25 +36,7 @@ export default function Header() {
   const [navOffsets, setNavOffsets] = useState<number[]>([]);
   const [navWidth, setNavWidth] = useState<number>(0);
 
-  const [hiddenSlugs, setHiddenSlugs] = useState<string[]>(['business/finished/pharmacy', 'about/location']);
-
-  // Fetch hidden menus on mount (skip on management routes)
-  useEffect(() => {
-    if (isManagement) return;
-    fetch('/api/navigation/hidden', { cache: 'no-store' })
-      .then(res => {
-        if (!res.ok) return null;
-        const ct = res.headers.get('content-type');
-        if (ct && ct.includes('application/json')) return res.json();
-        return null;
-      })
-      .then(data => {
-        if (data && Array.isArray(data.hiddenKeys)) {
-          setHiddenSlugs(data.hiddenKeys);
-        }
-      })
-      .catch(err => console.error('Failed to load hidden menus:', err));
-  }, []);
+  const { hiddenSlugs } = useHiddenMenus();
 
   // Filter GNB menu dynamically based on DB hidden state
   const getFilteredNavigation = () => {
