@@ -37,6 +37,7 @@ export default function Header() {
   const [navWidth, setNavWidth] = useState<number>(0);
 
   const { hiddenSlugs } = useHiddenMenus();
+  const isEngHidden = hiddenSlugs.includes('header/eng');
 
   // Filter GNB menu dynamically based on DB hidden state
   const getFilteredNavigation = () => {
@@ -378,14 +379,16 @@ export default function Header() {
 
             {/* Language & Search utility */}
              <div 
-              className="hidden lg:flex items-center space-x-6 text-sm lg:text-[15px] font-semibold text-gray-500"
+              className="hidden lg:flex items-center justify-end space-x-6 text-sm lg:text-[15px] font-semibold text-gray-500 min-w-[80px]"
             >
               {/* KOR | ENG */}
-              <div className="flex items-center space-x-1.5 font-pretendard font-medium text-[#221d1e]">
-                <a href="#" onClick={handleKoreanClick} className={`cursor-pointer transition-colors ${!isEnglish ? 'text-brand-green font-bold' : 'hover:text-brand-green'}`}>KOR</a>
-                <span className="text-gray-300">|</span>
-                <a href="#" onClick={handleEnglishClick} className={`cursor-pointer transition-colors ${isEnglish ? 'text-brand-green font-bold' : 'hover:text-brand-green'}`}>ENG</a>
-              </div>
+              {!isEngHidden && (
+                <div className="flex items-center space-x-1.5 font-pretendard font-medium text-[#221d1e]">
+                  <a href="#" onClick={handleKoreanClick} className={`cursor-pointer transition-colors ${!isEnglish ? 'text-brand-green font-bold' : 'hover:text-brand-green'}`}>KOR</a>
+                  <span className="text-gray-300">|</span>
+                  <a href="#" onClick={handleEnglishClick} className={`cursor-pointer transition-colors ${isEnglish ? 'text-brand-green font-bold' : 'hover:text-brand-green'}`}>ENG</a>
+                </div>
+              )}
 
 
             </div>
@@ -568,18 +571,20 @@ export default function Header() {
           </div>
 
           {/* Footer Utilities */}
-          <div className="p-6 border-t border-gray-150 bg-gray-50">
-            <button
-              onClick={(e) => {
-                handleEnglishClick(e);
-                setIsMobileMenuOpen(false);
-              }}
-              className="flex items-center justify-center space-x-2 w-full py-2.5 rounded-lg border border-gray-200 text-gray-700 hover:border-brand-green hover:text-brand-green text-sm font-semibold transition-colors bg-white cursor-pointer"
-            >
-              <Globe size={16} />
-              <span>English / 영문 홈페이지</span>
-            </button>
-          </div>
+          {!isEngHidden && (
+            <div className="p-6 border-t border-gray-150 bg-gray-50">
+              <button
+                onClick={(e) => {
+                  handleEnglishClick(e);
+                  setIsMobileMenuOpen(false);
+                }}
+                className="flex items-center justify-center space-x-2 w-full py-2.5 rounded-lg border border-gray-200 text-gray-700 hover:border-brand-green hover:text-brand-green text-sm font-semibold transition-colors bg-white cursor-pointer"
+              >
+                <Globe size={16} />
+                <span>English / 영문 홈페이지</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
 

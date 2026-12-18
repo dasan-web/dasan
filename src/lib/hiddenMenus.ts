@@ -1,6 +1,6 @@
 import { query } from '@/lib/db';
 
-export const DEFAULT_HIDDEN_KEYS = ['business/finished/pharmacy', 'about/location'];
+export const DEFAULT_HIDDEN_KEYS = ['business/finished/pharmacy', 'about/location', 'header/eng'];
 
 export async function getHiddenNavigationKeys(): Promise<{ hiddenKeys: string[]; fromDb: boolean }> {
   try {

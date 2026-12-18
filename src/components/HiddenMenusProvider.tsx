@@ -8,7 +8,7 @@ interface HiddenMenusContextValue {
   isLoaded: boolean;
 }
 
-const DEFAULT_FALLBACK_SLUGS = ['business/finished/pharmacy', 'about/location'];
+const DEFAULT_FALLBACK_SLUGS = ['business/finished/pharmacy', 'about/location', 'header/eng'];
 
 const HiddenMenusContext = createContext<HiddenMenusContextValue>({
   hiddenSlugs: DEFAULT_FALLBACK_SLUGS,

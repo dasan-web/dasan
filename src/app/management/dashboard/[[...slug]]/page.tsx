@@ -218,6 +218,7 @@ export default function AdminDashboardPage() {
   const [staticContent, setStaticContent] = useState('');
   const [isHidden, setIsHidden] = useState(false);
   const [isMainProductsHidden, setIsMainProductsHidden] = useState(false);
+  const [isEngButtonHidden, setIsEngButtonHidden] = useState(true);
   const [savingStatic, setSavingStatic] = useState(false);
   const [activeIntroTab, setActiveIntroTab] = useState('about/intro');
   const [activeSeoTab, setActiveSeoTab] = useState('seo/main');
@@ -516,15 +517,18 @@ export default function AdminDashboardPage() {
       fetchBackupLogs();
     } else if (currentSubPath === 'main-settings') {
       fetchMainProductsSetting();
+      fetchEngButtonSetting();
     } else if (currentSubPath === '') {
       fetchInquiries();
       fetchProducts();
       fetchPipelines();
       fetchDashboardStats();
       fetchMainProductsSetting();
+      fetchEngButtonSetting();
     } else if (currentSubPath !== '') {
       if (currentSubPath === 'seo-settings') {
         fetchMainProductsSetting();
+        fetchEngButtonSetting();
       }
       // It's a static content page (e.g. about/intro, about/esg/ethics, etc.)
       const keyToLoad = currentSubPath === 'about/intro' 
@@ -1100,6 +1104,44 @@ export default function AdminDashboardPage() {
       console.error(e);
       alert('설정 변경 중 오류 발생');
       setIsMainProductsHidden(!hidden);
+    }
+  };
+
+  // Actions: Header ENG Button Visibility
+  const fetchEngButtonSetting = async () => {
+    try {
+      const res = await fetch('/api/management/contents?page_key=header/eng', { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        setIsEngButtonHidden(data.is_hidden === 1 || data.is_hidden === true);
+      } else if (res.status === 404) {
+        setIsEngButtonHidden(true);
+      }
+    } catch (err) {
+      console.error('Failed to fetch header/eng setting:', err);
+    }
+  };
+
+  const handleToggleEngButton = async (hidden: boolean) => {
+    setIsEngButtonHidden(hidden);
+    try {
+      const res = await fetch('/api/management/contents', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          page_key: 'header/eng',
+          content: '',
+          is_hidden: hidden ? 1 : 0,
+        }),
+      });
+      if (!res.ok) {
+        alert('설정 변경에 실패했습니다.');
+        setIsEngButtonHidden(!hidden);
+      }
+    } catch (e) {
+      console.error(e);
+      alert('설정 변경 중 오류 발생');
+      setIsEngButtonHidden(!hidden);
     }
   };
 
@@ -8927,23 +8969,44 @@ export default function AdminDashboardPage() {
                             </label>
                           </div>
                         ) : (
-                          <div className="pt-4 border-t border-white/10 flex items-center justify-between">
-                            <div className="space-y-0.5">
-                              <span className="text-[11px] font-bold text-gray-400 block">메인페이지 PRODUCT LIST 쇼케이스 섹션 노출 설정</span>
-                              <span className="text-[9px] text-gray-500 block">메인페이지에서 '기술과 혁신으로' 애니메이션 및 대표의약품 5종 쇼케이스(PRODUCT LIST)를 숨김 처리합니다.</span>
+                          <div className="pt-4 border-t border-white/10 space-y-4">
+                            <div className="flex items-center justify-between">
+                              <div className="space-y-0.5">
+                                <span className="text-[11px] font-bold text-gray-400 block">메인페이지 PRODUCT LIST 쇼케이스 섹션 노출 설정</span>
+                                <span className="text-[9px] text-gray-500 block">메인페이지에서 '기술과 혁신으로' 애니메이션 및 대표의약품 5종 쇼케이스(PRODUCT LIST)를 숨김 처리합니다.</span>
+                              </div>
+                              <label className="relative inline-flex items-center cursor-pointer select-none">
+                                <input
+                                  type="checkbox"
+                                  checked={isMainProductsHidden}
+                                  onChange={(e) => handleToggleMainProducts(e.target.checked)}
+                                  className="sr-only peer"
+                                />
+                                <div className="w-11 h-6 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-400 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-green"></div>
+                                <span className={`ml-3 text-[11px] font-extrabold ${isMainProductsHidden ? 'text-amber-400' : 'text-brand-green'}`}>
+                                  {isMainProductsHidden ? '숨김 처리됨' : '정상 노출'}
+                                </span>
+                              </label>
                             </div>
-                            <label className="relative inline-flex items-center cursor-pointer select-none">
-                              <input
-                                type="checkbox"
-                                checked={isMainProductsHidden}
-                                onChange={(e) => handleToggleMainProducts(e.target.checked)}
-                                className="sr-only peer"
-                              />
-                              <div className="w-11 h-6 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-400 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-green"></div>
-                              <span className={`ml-3 text-[11px] font-extrabold ${isMainProductsHidden ? 'text-amber-400' : 'text-brand-green'}`}>
-                                {isMainProductsHidden ? '숨김 처리됨' : '정상 노출'}
-                              </span>
-                            </label>
+
+                            <div className="pt-4 border-t border-white/10 flex items-center justify-between">
+                              <div className="space-y-0.5">
+                                <span className="text-[11px] font-bold text-gray-400 block">상단 헤더 ENG(영문) 버튼 숨기기/보이기</span>
+                                <span className="text-[9px] text-gray-500 block">상단 우측 KOR | ENG 언어 전환 버튼과 모바일 메뉴의 영문 홈페이지 버튼을 숨깁니다. 영문 버전 오픈 시 해제하면 KOR | ENG가 노출됩니다.</span>
+                              </div>
+                              <label className="relative inline-flex items-center cursor-pointer select-none">
+                                <input
+                                  type="checkbox"
+                                  checked={isEngButtonHidden}
+                                  onChange={(e) => handleToggleEngButton(e.target.checked)}
+                                  className="sr-only peer"
+                                />
+                                <div className="w-11 h-6 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-400 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-green"></div>
+                                <span className={`ml-3 text-[11px] font-extrabold ${isEngButtonHidden ? 'text-amber-400' : 'text-brand-green'}`}>
+                                  {isEngButtonHidden ? '숨김 처리됨' : '정상 노출'}
+                                </span>
+                              </label>
+                            </div>
                           </div>
                         )}
                       </div>
@@ -9358,6 +9421,58 @@ export default function AdminDashboardPage() {
                               isMainProductsHidden ? 'text-amber-400' : 'text-brand-green'
                             }`}>
                               {isMainProductsHidden ? '숨김 처리됨' : '정상 노출'}
+                            </span>
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Section 2: 상단 헤더 ENG(영문) 버튼 노출 */}
+                    <div className="bg-[#0d1527] border border-white/10 rounded-2xl p-6 hover:border-white/20 transition-all mt-4">
+                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                        <div className="flex items-start gap-4">
+                          <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 mt-0.5 border ${
+                            isEngButtonHidden 
+                              ? 'bg-amber-500/10 border-amber-500/20 text-amber-400' 
+                              : 'bg-brand-green/10 border-brand-green/20 text-brand-green'
+                          }`}>
+                            <Globe className="w-6 h-6" />
+                          </div>
+                          <div className="space-y-1.5">
+                            <div className="flex items-center gap-2.5 flex-wrap">
+                              <h4 className="text-sm font-bold text-white">
+                                상단 메뉴 ENG(영문) 버튼 노출
+                              </h4>
+                              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${
+                                isEngButtonHidden
+                                  ? 'bg-rose-500/15 text-rose-400 border-rose-500/30'
+                                  : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                              }`}>
+                                {isEngButtonHidden ? '현재 숨김 처리됨' : '현재 정상 노출 중'}
+                              </span>
+                            </div>
+                            <p className="text-xs text-gray-300 leading-relaxed">
+                              사용자 페이지 우측 상단의 <strong className="text-brand-green">KOR | ENG</strong> 언어 전환 버튼 및 모바일 메뉴의 영문 홈페이지 버튼 표시 여부를 제어합니다.
+                            </p>
+                            <p className="text-[11px] text-gray-500">
+                              * 영문 홈페이지 정식 오픈 전에는 숨김 상태를 유지하고, 오픈 시 토글을 해제하면 즉시 KOR | ENG 버튼이 노출됩니다.
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-end shrink-0 pt-3 md:pt-0 border-t md:border-t-0 border-white/5">
+                          <label className="relative inline-flex items-center cursor-pointer select-none">
+                            <input
+                              type="checkbox"
+                              checked={isEngButtonHidden}
+                              onChange={(e) => handleToggleEngButton(e.target.checked)}
+                              className="sr-only peer"
+                            />
+                            <div className="w-12 h-6 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-gray-400 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-green"></div>
+                            <span className={`ml-3 text-xs font-black min-w-[70px] ${
+                              isEngButtonHidden ? 'text-amber-400' : 'text-brand-green'
+                            }`}>
+                              {isEngButtonHidden ? '숨김 처리됨' : '정상 노출'}
                             </span>
                           </label>
                         </div>
