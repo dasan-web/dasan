@@ -39,20 +39,20 @@ function getCategories(item: string, isEn = false, mode: 'company' | 'rd' = 'com
   }
 
   if (isEn) {
-    if (/certified|iso|kgmp|bgmp|inno-biz|clean|license|approved|selected|project/.test(text)) cats.push('Certifications');
+    if (/certified|iso|kgmp|bgmp|gmp|inno-biz|clean|license|approved|selected|project|designated|passed/.test(text)) cats.push('Certifications');
     if (/award|commendation|tower|champion|success company|promising|sme administrator/.test(text)) cats.push('Awards');
-    if (/plant|center|logistics|completed|opened|relocated|expanded|eco-factory/.test(text)) cats.push('Infrastructure');
-    if (/r&d|research|synthetic|central r&d|corporate r&d/.test(text)) cats.push('R&D');
-    if (/global|export|china|shenyang|joint venture/.test(text)) cats.push('Global');
-    if (/established|changed|venture|workplace|youth-friendly|organization/.test(text)) cats.push('Organization');
+    if (/plant|center|logistics|completed|opened|relocated|expanded|eco-factory|eco-plant|investment/.test(text)) cats.push('Infrastructure');
+    if (/r&d|research|synthetic|central r&d|corporate r&d|demonstration|technology/.test(text)) cats.push('R&D');
+    if (/global|export|china|japan|pmda|shenyang|tianchang|joint venture|\bjv\b/.test(text)) cats.push('Global');
+    if (/established|changed|venture|workplace|youth-friendly|organization|vision|anniversary|talent|\bjv\b/.test(text)) cats.push('Organization');
     if (/revenue|sales|export tower|\$7m|\$3m|krw|billion/.test(text)) cats.push('Sales');
   } else {
-    if (/인증|iso|kgmp|bgmp|inno-biz|clean|허가|인가|선정|인증 획득/.test(text)) cats.push('인증');
+    if (/인증|iso|kgmp|bgmp|gmp|inno-biz|clean|허가|인가|선정|지정|적합 판정|인증 획득/.test(text)) cats.push('인증');
     if (/수상|표창|장관상|장관표창|수출탑|우수기업인상|유공|성공기업|청장상/.test(text)) cats.push('수상');
-    if (/공장|완공|준공|물류센터|생태공장|이전|개소|연구소/.test(text)) cats.push('인프라');
-    if (/연구소|r&d|합성연구소|중앙연구소|심양연구소|기업부설연구소/.test(text)) cats.push('R&D');
-    if (/글로벌|수출|중국|안휘|심양|합작법인/.test(text)) cats.push('글로벌');
-    if (/설립|사명 변경|합작법인|일자리|청년친화|조직/.test(text)) cats.push('조직');
+    if (/공장|완공|준공|물류센터|생태공장|이전|개소|연구소|투자협약/.test(text)) cats.push('인프라');
+    if (/연구소|r&d|합성연구소|중앙연구소|심양연구소|기업부설연구소|실증|기술도입/.test(text)) cats.push('R&D');
+    if (/글로벌|수출|중국|일본|pmda|안휘|심양|톈창|합작법인|합자법인/.test(text)) cats.push('글로벌');
+    if (/설립|창립|vision|비전|사명 변경|합작법인|합자법인|일자리|청년친화|인재육성|조직/.test(text)) cats.push('조직');
     if (/매출|억 원|수출탑|억/.test(text)) cats.push('매출');
   }
 

@@ -32,10 +32,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const smtpUser = process.env.SMTP_USER;
-    const smtpPass = process.env.SMTP_PASSWORD;
-    const smtpHost = process.env.SMTP_HOST || 'smtp.mailplug.co.kr';
-    const smtpPort = parseInt(process.env.SMTP_PORT || '465', 10);
+    const smtpUser = process.env.SMTP_USER?.trim();
+    const smtpPass = process.env.SMTP_PASSWORD?.trim();
+    const smtpHost = (process.env.SMTP_HOST || 'smtp.mailplug.co.kr').trim();
+    const smtpPort = parseInt((process.env.SMTP_PORT || '465').trim(), 10);
 
     if (!smtpUser || !smtpPass) {
       console.error('SMTP credentials are not configured in environment variables.');
@@ -63,9 +63,9 @@ export async function POST(request: Request) {
           user: smtpUser,
           pass: smtpPass,
         },
-        connectionTimeout: 5000,
-        greetingTimeout: 5000,
-        socketTimeout: 5000,
+        connectionTimeout: 15000,
+        greetingTimeout: 15000,
+        socketTimeout: 15000,
       });
 
       await transporter.sendMail({
@@ -88,7 +88,12 @@ export async function POST(request: Request) {
 
       return NextResponse.json({ success: true, message: '인증번호가 발송되었습니다.' });
     } catch (mailError: any) {
-      console.error('SMTP verification email send failed:', mailError?.message || mailError);
+      console.error('SMTP verification email send failed:', {
+        message: mailError?.message || String(mailError),
+        code: mailError?.code,
+        responseCode: mailError?.responseCode,
+        response: mailError?.response,
+      });
       // Never leak OTP code in HTTP response on SMTP failure
       return NextResponse.json(
         { error: '인증 메일 발송에 실패했습니다. 잠시 후 다시 시도해주세요.' },

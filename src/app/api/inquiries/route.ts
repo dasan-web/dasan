@@ -153,10 +153,10 @@ export async function POST(request: Request) {
 
     // Send email notification dynamically based on SMTP environment variables
     try {
-      const smtpUser = process.env.SMTP_USER;
-      const smtpPass = process.env.SMTP_PASSWORD;
-      const smtpHost = process.env.SMTP_HOST || 'smtp.mailplug.co.kr';
-      const smtpPort = parseInt(process.env.SMTP_PORT || '465', 10);
+      const smtpUser = process.env.SMTP_USER?.trim();
+      const smtpPass = process.env.SMTP_PASSWORD?.trim();
+      const smtpHost = (process.env.SMTP_HOST || 'smtp.mailplug.co.kr').trim();
+      const smtpPort = parseInt((process.env.SMTP_PORT || '465').trim(), 10);
 
       if (smtpUser && smtpPass) {
         const transporter = nodemailer.createTransport({

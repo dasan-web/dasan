@@ -690,9 +690,10 @@ export default async function AboutCatchAllPage({ params }: Params) {
             eraTitle: '2022 ~ Present',
             eraSubtitle: 'Leap Phase',
             events: [
-              { year: '2025', details: ['• Selected for Smart Eco-Plant Construction Project'] },
+              { year: '2026', details: ['• 30th Anniversary \'VISION 2030\' Proclamation', '• Selected for Advanced Medical Industry Leading Infrastructure Demonstration Support Project (MOHW)', '• Signed Investment Agreement with Suwon Special City', '• Passed Japan PMDA GMP Inspection', '• Participated in MOE ANCHOR Talent Nurturing Project (Dankook University)', '• Signed Technology Transfer Agreement with Tianchang JV in China'] },
+              { year: '2025', details: ['• Achieved 100B KRW Revenue', '• ESG Management System & ISO 14001 Environmental Management System Certified', '• Selected for Smart Eco-Plant Construction Project', '• Received Minister of SMEs and Startups Award (\'Truly Good SME\')', '• Designated as Excellent Corporate R&D Center (MSIT)'] },
               { year: '2024', details: ['• Selected for Global Hidden Champion 1000+ Project', '• Selected as Leading Supply Chain Stabilizer by MFDS', '• ISO 45001 Certified', '• Established Anhui Heyi-Dasan Pharma JV in China'] },
-              { year: '2023', details: ['• ISO 37001 Anti-Bribery Management System Certified'] },
+              { year: '2023', details: ['• ISO 37001 Anti-Bribery Management System Certified', '• Acquired Drug Marketing Authorization Holder (MAH) License in China'] },
               { year: '2022', details: ['• $7M Export Tower Award', '• Minister Award for Innovative SME', '• Minister Award for Drug Export', '• Youth-Friendly Hidden Champion (4 Yrs)'] }
             ]
           },
