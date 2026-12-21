@@ -71,7 +71,14 @@ export function parseGreetingData(raw: string | null | undefined): GreetingData 
     title = parts[0].trim().replace(/\s*\(CEO\s*Message\)/i, '');
   }
 
-  let remaining = parts.length > 1 ? parts.slice(1).join('|').trim() : parts[0].trim();
+  let remaining = '';
+  const maybeImg = parts.length >= 3 ? (parts[1] || '').trim() : '';
+  if (maybeImg && (maybeImg.startsWith('/') || /^https?:\/\//i.test(maybeImg))) {
+    imageUrl = maybeImg;
+    remaining = parts.slice(2).join('|').trim();
+  } else {
+    remaining = parts.length > 1 ? parts.slice(1).join('|').trim() : parts[0].trim();
+  }
 
   // Extract Slogan (from <h4>, <h3>, or first strong/bold header)
   const h4Match = remaining.match(/<h[1-4][^>]*>(?:<strong>)?([\s\S]*?)(?:<\/strong>)?<\/h[1-4]>/i);

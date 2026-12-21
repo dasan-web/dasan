@@ -16,6 +16,7 @@ import {
 } from '@/lib/secureLink';
 import { escapeHtml } from '@/lib/sanitize';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
+import { logAdminActivity, normalizeDisplayValue } from '@/lib/auditLog';
 
 async function verifyRecaptcha(token: string): Promise<{ ok: boolean; error?: string; status?: number }> {
   const secretKey = process.env.RECAPTCHA_SECRET_KEY?.trim();
@@ -358,7 +359,25 @@ export async function DELETE(request: Request) {
       );
     }
 
+    const beforeRows = await query<any[]>('SELECT name, subject FROM inquiries WHERE id = ?', [id]);
+    const deleted = beforeRows[0] || {};
+    const deletedLabel = deleted.subject || `ID:${id}`;
+
     await query('DELETE FROM inquiries WHERE id = ?', [id]);
+
+    if (auth.session) {
+      await logAdminActivity({
+        session: auth.session,
+        action: 'DELETE',
+        menuPath: '1:1 문의 / 접수 관리',
+        targetKey: `inquiries:${id}`,
+        targetLabel: String(deletedLabel),
+        summary: `1:1 문의 / 접수 관리 > 문의 삭제 (${normalizeDisplayValue(deletedLabel)}${deleted.name ? ` / 작성자: ${deleted.name}` : ''})`,
+        changes: [{ field: '삭제된 문의', before: normalizeDisplayValue(deletedLabel), after: '삭제됨' }],
+        request,
+      });
+    }
+
     return NextResponse.json({ message: '문의사항이 성공적으로 삭제되었습니다.' });
   } catch (err: any) {
     console.error('API Inquiry delete error:', err);

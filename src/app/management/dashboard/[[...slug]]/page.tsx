@@ -15,7 +15,7 @@ import {
   ChevronRight, ChevronDown, CheckCircle2, ListFilter, Search, Download, Globe, X,
   Heart, BookOpen, MessageSquare, LineChart,
   CheckCircle, ShieldCheck, Truck, Layers, RotateCcw,
-  Mail, Send, UploadCloud, Image as ImageIcon, Award, Building2, Users, Zap, Factory, MapPin, Sparkles, Eye, EyeOff
+  Mail, Send, UploadCloud, Image as ImageIcon, Award, Building2, Users, Zap, Factory, MapPin, Sparkles, Eye, EyeOff, KeyRound
 } from 'lucide-react';
 import DetailedFinancialTables from '@/components/DetailedFinancialTables';
 import TalentValuesInteractive from '@/components/TalentValuesInteractive';
@@ -31,6 +31,9 @@ import HistoryAccordion from '@/components/HistoryAccordion';
 import GlobalFacilitiesMap from '@/components/GlobalFacilitiesMap';
 import LocationMapSection from '@/components/LocationMapSection';
 import PhilosophyGraphic from '@/components/PhilosophyGraphic';
+import AdminActivityLogsView from '@/components/AdminActivityLogsView';
+import AdminPasswordChangeModal from '@/components/AdminPasswordChangeModal';
+import AdminBackupSettingsView from '@/components/AdminBackupSettingsView';
 import { parseBusinessApiData, serializeBusinessApiData, DEFAULT_BUSINESS_API_DATA, BusinessApiData } from '@/lib/businessApi';
 import { parseBusinessCdmoData, serializeBusinessCdmoData, DEFAULT_BUSINESS_CDMO_DATA, BusinessCdmoData } from '@/lib/businessCdmo';
 import { sanitizeHtml } from '@/lib/sanitize';
@@ -213,6 +216,11 @@ export default function AdminDashboardPage() {
   const [resendInquiry, setResendInquiry] = useState<any>(null);
   const [resendTargetEmail, setResendTargetEmail] = useState('');
   const [isResendingEmail, setIsResendingEmail] = useState(false);
+
+  // Password change modal states (90-day expiry prompt + manual change)
+  const [showPasswordModal, setShowPasswordModal] = useState(false);
+  const [passwordModalMode, setPasswordModalMode] = useState<'expired' | 'manual'>('manual');
+  const [passwordAgeDays, setPasswordAgeDays] = useState<number>(0);
 
   // Static content state
   const [staticContent, setStaticContent] = useState('');
@@ -426,6 +434,17 @@ export default function AdminDashboardPage() {
           cachedAuthChecked = true;
           setCurrentUser(data.user);
           setCheckingAuth(false);
+          if (data.passwordExpired) {
+            setPasswordAgeDays(Number(data.daysSincePasswordChange || 180));
+            let deferredUser = '';
+            try {
+              deferredUser = sessionStorage.getItem('dasan_pwd_notice_deferred') || '';
+            } catch {}
+            if (deferredUser !== data.user?.username) {
+              setPasswordModalMode('expired');
+              setShowPasswordModal(true);
+            }
+          }
         }
       })
       .catch(() => {
@@ -515,6 +534,8 @@ export default function AdminDashboardPage() {
       fetchPopups();
     } else if (currentSubPath === 'backup-settings') {
       fetchBackupLogs();
+    } else if (currentSubPath === 'activity-logs') {
+      // Handled inside AdminActivityLogsView
     } else if (currentSubPath === 'main-settings') {
       fetchMainProductsSetting();
       fetchEngButtonSetting();
@@ -1364,6 +1385,9 @@ export default function AdminDashboardPage() {
     cachedUser = null;
     cachedAuthChecked = false;
     cachedSidebarOpenKeys = null;
+    try {
+      sessionStorage.removeItem('dasan_pwd_notice_deferred');
+    } catch {}
     await fetch('/api/management/auth', { method: 'DELETE' });
     router.push('/management/login');
   };
@@ -1868,6 +1892,17 @@ export default function AdminDashboardPage() {
               {currentUser.name}님
             </span>
           )}
+          <button
+            type="button"
+            onClick={() => {
+              setPasswordModalMode('manual');
+              setShowPasswordModal(true);
+            }}
+            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-white/10 text-gray-400 hover:border-brand-green/30 hover:text-brand-green text-xs font-bold transition-all bg-white/5 cursor-pointer hover:bg-white/10"
+          >
+            <KeyRound size={14} />
+            <span>비밀번호 변경</span>
+          </button>
           <a
             href="/"
             target="_blank"
@@ -2092,6 +2127,17 @@ export default function AdminDashboardPage() {
                     </button>
 
                     <button
+                      onClick={() => navigateTo('activity-logs')}
+                      className={`w-full text-left py-2 rounded-r-xl text-[11px] font-black uppercase tracking-wider transition-all duration-300 cursor-pointer block border-l-[3px] ${
+                        currentSubPath === 'activity-logs'
+                          ? 'bg-gradient-to-r from-brand-green/15 via-brand-green/5 to-transparent text-brand-green border-brand-green font-extrabold pl-4 shadow-[inset_1px_0_10px_rgba(0,212,178,0.05)]'
+                          : 'text-gray-400 hover:text-white hover:bg-white/5 border-transparent pl-3.5'
+                      }`}
+                    >
+                      <span>활동 로그</span>
+                    </button>
+
+                    <button
                       onClick={() => navigateTo('backup-settings')}
                       className={`w-full text-left py-2 rounded-r-xl text-[11px] font-black uppercase tracking-wider transition-all duration-300 cursor-pointer block border-l-[3px] ${
                         currentSubPath === 'backup-settings'
@@ -2127,6 +2173,8 @@ export default function AdminDashboardPage() {
                   ? '팝업 관리'
                   : currentSubPath === 'admin-users'
                   ? '관리자 계정 관리'
+                  : currentSubPath === 'activity-logs'
+                  ? '활동 로그'
                   : currentSubPath === 'backup-settings'
                   ? '백업 설정 관리'
                   : currentSubPath === 'inquiries' || currentSubPath === 'contact/inquiry/check'
@@ -3026,6 +3074,7 @@ export default function AdminDashboardPage() {
                currentSubPath !== 'contact/inquiry/corruption' && 
                currentSubPath !== 'inquiries' && 
                currentSubPath !== 'admin-users' && 
+               currentSubPath !== 'activity-logs' && 
                currentSubPath !== 'popups' && 
                currentSubPath !== 'backup-settings' && 
                currentSubPath !== 'seo-settings' && 
@@ -3570,6 +3619,100 @@ export default function AdminDashboardPage() {
                           currentSubPath !== 'about/esg/anti-corruption' &&
                           currentSubPath !== 'about/esg/code-of-ethics' && (
                           <div className="space-y-4">
+                            {/* Case Greeting: 인사말 좌측 대표 사진 업로드 */}
+                            {currentSubPath === 'about/greeting' && (() => {
+                              const parts = (staticContent || '').split('|');
+                              const maybeImg = parts.length >= 3 ? (parts[1] || '').trim() : '';
+                              const hasImg = Boolean(maybeImg && (maybeImg.startsWith('/') || /^https?:\/\//i.test(maybeImg)));
+                              const currentPhoto = hasImg ? maybeImg : '/images/greeting_factory.jpg';
+                              return (
+                                <div className="bg-white/5 p-4 rounded-xl border border-white/10 space-y-3">
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className="text-[10px] font-bold text-brand-green uppercase flex items-center gap-1.5">
+                                      <ImageIcon size={14} />
+                                      <span>인사말 대표 사진 (좌측 5:6 세로형)</span>
+                                    </span>
+                                    <span className="text-[9px] text-gray-400">CEO 메시지 좌측에 노출됩니다</span>
+                                  </div>
+                                  <div className="flex flex-col sm:flex-row items-center gap-4">
+                                    <div className="w-24 sm:w-28 aspect-[5/6] rounded-lg overflow-hidden bg-white border border-white/15 relative shrink-0">
+                                      <img
+                                        src={currentPhoto}
+                                        alt="인사말 대표 사진 미리보기"
+                                        className="w-full h-full object-cover object-center"
+                                      />
+                                    </div>
+                                    <div className="flex-1 space-y-2 w-full text-center sm:text-left">
+                                      {currentUser?.role !== 'viewer' && (
+                                        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                                          <input
+                                            type="file"
+                                            accept="image/*"
+                                            id="greeting-photo-upload"
+                                            className="hidden"
+                                            disabled={uploadingHeroBanner}
+                                            onChange={async (e) => {
+                                              const file = e.target.files?.[0];
+                                              if (!file) return;
+                                              setUploadingHeroBanner(true);
+                                              try {
+                                                const formData = new FormData();
+                                                formData.append('file', file);
+                                                const res = await fetch('/api/upload', { method: 'POST', body: formData });
+                                                if (res.ok) {
+                                                  const data = await res.json();
+                                                  const curParts = (staticContent || '').split('|');
+                                                  const curTitle = curParts[0] || 'CEO 메시지';
+                                                  const curMaybeImg = curParts.length >= 3 ? (curParts[1] || '').trim() : '';
+                                                  const curHasImg = Boolean(curMaybeImg && (curMaybeImg.startsWith('/') || /^https?:\/\//i.test(curMaybeImg)));
+                                                  const curBody = curHasImg ? curParts.slice(2).join('|') : curParts.slice(1).join('|');
+                                                  setStaticContent(`${curTitle}|${data.url}|${curBody}`);
+                                                } else {
+                                                  const errData = await res.json().catch(() => ({}));
+                                                  alert(errData.error || '사진 업로드 실패');
+                                                }
+                                              } catch (err) {
+                                                console.error(err);
+                                                alert('업로드 중 오류 발생');
+                                              } finally {
+                                                setUploadingHeroBanner(false);
+                                                e.target.value = '';
+                                              }
+                                            }}
+                                          />
+                                          <label
+                                            htmlFor="greeting-photo-upload"
+                                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brand-green hover:bg-brand-green-dark text-white rounded-lg text-xs font-bold cursor-pointer transition-colors"
+                                          >
+                                            <UploadCloud size={13} />
+                                            <span>{uploadingHeroBanner ? '업로드 중...' : '사진 업로드 / 변경'}</span>
+                                          </label>
+                                          {hasImg && (
+                                            <button
+                                              type="button"
+                                              onClick={() => {
+                                                const curParts = (staticContent || '').split('|');
+                                                const curTitle = curParts[0] || 'CEO 메시지';
+                                                const curBody = curParts.slice(2).join('|');
+                                                setStaticContent(`${curTitle}|${curBody}`);
+                                              }}
+                                              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-white/10 hover:bg-white/15 text-gray-300 rounded-lg text-[11px] font-medium transition-colors cursor-pointer"
+                                            >
+                                              <RotateCcw size={12} />
+                                              <span>기본 사진으로 복원</span>
+                                            </button>
+                                          )}
+                                        </div>
+                                      )}
+                                      <p className="text-[10px] text-gray-400 leading-relaxed">
+                                        권장 규격: 5:6 세로 비율 (예: 900×1080px 이상 고해상도 JPG/PNG/WebP)<br />
+                                        업로드 후 우측 상단의 <strong className="text-gray-200">저장하기</strong>를 눌러야 실제 페이지에 반영됩니다.
+                                      </p>
+                                    </div>
+                                  </div>
+                                </div>
+                              );
+                            })()}
                             {/* Case ESG: Ethics (지속가능경영) 대표 히어로 배너 사진 업로드 */}
                             {currentSubPath === 'about/esg/ethics' && (() => {
                               const parts = (staticContent || '').split('|');
@@ -7789,7 +7932,7 @@ export default function AdminDashboardPage() {
                                         <img 
                                           src={data.imageUrl || '/images/greeting_factory.jpg'} 
                                           alt="다산제약 사옥 및 생산시설 전경" 
-                                          className="w-full h-full object-fill"
+                                          className="w-full h-full object-cover object-center"
                                         />
                                         <div
                                           aria-hidden="true"
@@ -9139,85 +9282,17 @@ export default function AdminDashboardPage() {
                 </div>
               )}
 
+              {/* Case Activity Logs: Admin Audit Logs (Super Admin Only) */}
+              {currentSubPath === 'activity-logs' && currentUser?.role === 'super_admin' && (
+                <AdminActivityLogsView />
+              )}
+
               {/* Case Backup: Backup Settings (Super Admin Only) */}
               {currentSubPath === 'backup-settings' && currentUser?.role === 'super_admin' && (
-                <div className="space-y-6">
-                  <div className="flex items-center justify-between pb-4 border-b border-white/10">
-                    <h3 className="text-sm font-extrabold text-white">
-                      데이터베이스 및 첨부파일 백업
-                    </h3>
-                  </div>
-                  <div className="bg-[#0a1120]/65 border border-white/10 rounded-2xl p-6 shadow-2xl backdrop-blur-md space-y-4">
-                    <p className="text-gray-300 text-sm leading-relaxed">
-                      현재 데이터베이스의 모든 데이터(게시글, 문의 내역, 통계 등)를 백업할 수 있습니다. 
-                      첨부파일을 포함한 <strong>전체 백업</strong>은 용량이 클 수 있으며, 데이터만 백업하는 <strong>DB 전용 백업</strong>은 매우 빠르고 가볍습니다.
-                    </p>
-                    <div className="flex flex-wrap items-center gap-3">
-                      <button
-                        onClick={() => {
-                          window.location.href = `/api/backup?type=full&t=${Date.now()}`;
-                        }}
-                        className="inline-flex items-center space-x-2 bg-brand-green hover:bg-brand-green-dark text-white font-bold px-5 py-3 rounded-xl text-sm transition-colors cursor-pointer shadow-md shadow-brand-green/20"
-                      >
-                        <Download size={16} />
-                        <span>전체 백업 (데이터 + 첨부파일 .zip)</span>
-                      </button>
-                      
-                      <button
-                        onClick={() => {
-                          window.location.href = `/api/backup?type=db_only&t=${Date.now()}`;
-                        }}
-                        className="inline-flex items-center space-x-2 bg-gray-700 hover:bg-gray-600 border border-gray-600 text-white font-bold px-5 py-3 rounded-xl text-sm transition-colors cursor-pointer shadow-sm"
-                      >
-                        <Download size={16} />
-                        <span>DB 파일만 백업 (데이터 .zip)</span>
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Backup Logs Table */}
-                  <div className="bg-[#0a1120]/65 border border-white/10 rounded-2xl p-6 shadow-2xl backdrop-blur-md space-y-4 mt-8">
-                    <h4 className="text-white font-bold text-sm">최근 백업 이력</h4>
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-left text-sm text-gray-300">
-                        <thead className="text-xs text-gray-400 bg-white/5 border-b border-white/10">
-                          <tr>
-                            <th className="px-4 py-3 font-semibold rounded-tl-lg">일시</th>
-                            <th className="px-4 py-3 font-semibold">관리자 (ID)</th>
-                            <th className="px-4 py-3 font-semibold">백업 종류</th>
-                            <th className="px-4 py-3 font-semibold rounded-tr-lg">IP 주소</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-white/5">
-                          {backupLogs.length > 0 ? (
-                            backupLogs.map((log: any, idx: number) => (
-                              <tr key={idx} className="hover:bg-white/5 transition-colors">
-                                <td className="px-4 py-3">{new Date(log.created_at).toLocaleString('ko-KR')}</td>
-                                <td className="px-4 py-3">{log.name} ({log.username})</td>
-                                <td className="px-4 py-3">
-                                  {log.type === 'full' ? (
-                                    <span className="px-2 py-1 bg-brand-green/20 text-brand-green rounded text-xs">전체 백업</span>
-                                  ) : (
-                                    <span className="px-2 py-1 bg-blue-500/20 text-blue-400 rounded text-xs">DB 전용 백업</span>
-                                  )}
-                                </td>
-                                <td className="px-4 py-3 text-gray-500 text-xs">
-                                  {log.ip_address === '::1' ? '127.0.0.1' : log.ip_address}
-                                </td>
-                              </tr>
-                            ))
-                          ) : (
-                            <tr>
-                              <td colSpan={4} className="px-4 py-8 text-center text-gray-500">
-                                백업 기록이 없습니다.
-                              </td>
-                            </tr>
-                          )}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                </div>
+                <AdminBackupSettingsView
+                  backupLogs={backupLogs}
+                  onRefreshLogs={fetchBackupLogs}
+                />
               )}
 
               {/* Case H: Popups Management */}
@@ -10994,6 +11069,30 @@ export default function AdminDashboardPage() {
           </div>
         </div>
       )}
+
+      {/* Password Change Modal (90-day Expiry Prompt & Manual Change) */}
+      <AdminPasswordChangeModal
+        open={showPasswordModal}
+        mode={passwordModalMode}
+        username={currentUser?.username}
+        userName={currentUser?.name}
+        daysSinceChange={passwordAgeDays}
+        onSuccess={() => {
+          setShowPasswordModal(false);
+          setPasswordAgeDays(0);
+          try {
+            sessionStorage.removeItem('dasan_pwd_notice_deferred');
+          } catch {}
+        }}
+        onClose={() => {
+          if (passwordModalMode === 'expired' && currentUser?.username) {
+            try {
+              sessionStorage.setItem('dasan_pwd_notice_deferred', currentUser.username);
+            } catch {}
+          }
+          setShowPasswordModal(false);
+        }}
+      />
     </div>
   );
 }

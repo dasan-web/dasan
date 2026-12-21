@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { query } from '@/lib/db';
 import { getValidAdminSession, requireAdminAuth } from '@/lib/auth';
+import { logAdminActivity, buildUpdateSummary } from '@/lib/auditLog';
+import { diffAdminContent, getMenuPathForPageKey } from '@/lib/auditDiff';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,8 +40,8 @@ export async function GET(request: Request) {
 
 export async function PUT(request: Request) {
   const auth = await requireAdminAuth(['super_admin', 'editor']);
-  if (auth.error) {
-    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  if (auth.error || !auth.session) {
+    return NextResponse.json({ error: auth.error || '인증이 필요합니다.' }, { status: auth.status || 401 });
   }
 
   try {
@@ -52,9 +54,18 @@ export async function PUT(request: Request) {
       );
     }
 
-    const contentVal = content !== undefined && content !== null ? content : '';
+    const contentVal = content !== undefined && content !== null ? String(content) : '';
     const hasIsHidden = typeof is_hidden !== 'undefined';
     const isHiddenVal = is_hidden === true || is_hidden === 1 || is_hidden === '1' ? 1 : 0;
+
+    // Fetch existing content before updating so we can compute exact field-level diffs
+    const existingRows = await query<any[]>(
+      'SELECT content, is_hidden FROM admin_contents WHERE page_key = ?',
+      [page_key]
+    );
+    const existed = existingRows.length > 0;
+    const beforeContent = existed ? String(existingRows[0].content || '') : '';
+    const beforeHidden = existed ? Number(existingRows[0].is_hidden || 0) : null;
 
     if (hasIsHidden) {
       await query(
@@ -71,6 +82,32 @@ export async function PUT(request: Request) {
         [page_key, page_key, contentVal, contentVal]
       );
     }
+
+    const menuPath = getMenuPathForPageKey(page_key);
+    const changes = diffAdminContent(
+      page_key,
+      beforeContent,
+      contentVal,
+      hasIsHidden ? (beforeHidden ?? 0) : null,
+      hasIsHidden ? isHiddenVal : null
+    );
+    const targetLabel = changes.length > 0 ? changes[0].field : menuPath;
+    const summary = existed
+      ? buildUpdateSummary(menuPath, changes)
+      : changes.length > 0
+      ? buildUpdateSummary(menuPath, changes)
+      : `${menuPath} 신규 등록`;
+
+    await logAdminActivity({
+      session: auth.session,
+      action: existed ? 'UPDATE' : 'CREATE',
+      menuPath,
+      targetKey: page_key,
+      targetLabel,
+      summary,
+      changes,
+      request,
+    });
 
     return NextResponse.json({ message: '콘텐츠가 성공적으로 수정되었습니다.' });
   } catch (err: any) {

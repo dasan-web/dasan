@@ -150,7 +150,9 @@ CREATE TABLE IF NOT EXISTS admin_users (
     password VARCHAR(255) NOT NULL,
     name VARCHAR(50) NOT NULL,
     role VARCHAR(30) NOT NULL DEFAULT 'editor', -- 'super_admin', 'editor', 'connect_editor', 'viewer'
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    last_login_at TIMESTAMP NULL DEFAULT NULL,
+    password_changed_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Insert Default Admin Users (Password: ektks1234!)
@@ -160,3 +162,24 @@ INSERT INTO admin_users (username, password, name, role) VALUES
 ('editor2', 'c522284b97b08d4447a41aba564bd86546dfd3427c625370c80344f733610eb3', '뉴스룸관리자', 'connect_editor'),
 ('viewer1', 'c522284b97b08d4447a41aba564bd86546dfd3427c625370c80344f733610eb3', '조회권한자', 'viewer')
 ON DUPLICATE KEY UPDATE name = VALUES(name), role = VALUES(role);
+
+-- Admin Activity Audit Logs Table
+CREATE TABLE IF NOT EXISTS admin_activity_logs (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(60) NOT NULL,
+    name VARCHAR(80) NOT NULL,
+    role VARCHAR(30) NOT NULL,
+    action VARCHAR(20) NOT NULL,
+    menu_path VARCHAR(200) NOT NULL,
+    target_key VARCHAR(150) DEFAULT NULL,
+    target_label VARCHAR(200) DEFAULT NULL,
+    summary TEXT NOT NULL,
+    changes_json LONGTEXT DEFAULT NULL,
+    ip_address VARCHAR(64) DEFAULT NULL,
+    event_time_ms BIGINT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_audit_event_time (event_time_ms),
+    INDEX idx_audit_username (username),
+    INDEX idx_audit_role (role),
+    INDEX idx_audit_action (action)
+);

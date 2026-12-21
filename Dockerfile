@@ -20,6 +20,10 @@ WORKDIR /app
 
 # Set environment to production
 ENV NODE_ENV=production
+ENV BACKUP_DIR=/app/backups
+ENV BACKUP_SOURCE_DIR=/host_dasan
+ENV BACKUP_HOST_PATH=/home/dspharm/DASAN_Backups
+RUN mkdir -p /app/backups
 
 # Copy built files from the builder stage (do NOT bake .env.local or admin scripts into image)
 COPY --from=builder /app/package.json ./

@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { query } from '@/lib/db';
 import { decryptSession, hashPassword } from '@/lib/auth';
+import { logAdminActivity, buildUpdateSummary, getRoleLabel, type FieldChange } from '@/lib/auditLog';
+import { ensurePasswordChangedAtColumn } from '@/lib/passwordPolicy';
 
 // Helper to check if the requester is a super_admin
 async function checkSuperAdmin() {
@@ -54,11 +56,30 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: '이미 존재하는 로그인 ID입니다.' }, { status: 409 });
     }
 
+    await ensurePasswordChangedAtColumn();
+
     const passwordHash = hashPassword(password);
-    await query(
-      'INSERT INTO admin_users (username, password, name, role) VALUES (?, ?, ?, ?)',
+    const result = await query<any>(
+      'INSERT INTO admin_users (username, password, name, role, password_changed_at) VALUES (?, ?, ?, ?, NOW())',
       [username, passwordHash, name, role]
     );
+
+    if (auth.session) {
+      await logAdminActivity({
+        session: auth.session,
+        action: 'CREATE',
+        menuPath: '관리자 계정 관리',
+        targetKey: `admin_users:${result?.insertId || username}`,
+        targetLabel: `${name} (${username})`,
+        summary: `관리자 계정 관리 > 신규 관리자 등록 (${name} / ID: ${username} / 권한: ${getRoleLabel(role)})`,
+        changes: [
+          { field: '이름', before: '', after: String(name) },
+          { field: '로그인 ID', before: '', after: String(username) },
+          { field: '권한 등급', before: '', after: getRoleLabel(role) },
+        ],
+        request,
+      });
+    }
 
     return NextResponse.json({ message: '관리자 계정이 성공적으로 등록되었습니다.' });
   } catch (err: any) {
@@ -82,7 +103,7 @@ export async function DELETE(request: Request) {
     }
 
     // Prevent deleting the primary admin account or the current user
-    const targetUser = await query('SELECT username FROM admin_users WHERE id = ?', [id]);
+    const targetUser = await query('SELECT username, name, role FROM admin_users WHERE id = ?', [id]);
     if (targetUser.length === 0) {
       return NextResponse.json({ error: '존재하지 않는 계정입니다.' }, { status: 404 });
     }
@@ -96,6 +117,23 @@ export async function DELETE(request: Request) {
     }
 
     await query('DELETE FROM admin_users WHERE id = ?', [id]);
+
+    if (auth.session) {
+      const deleted = targetUser[0];
+      await logAdminActivity({
+        session: auth.session,
+        action: 'DELETE',
+        menuPath: '관리자 계정 관리',
+        targetKey: `admin_users:${id}`,
+        targetLabel: `${deleted.name} (${deleted.username})`,
+        summary: `관리자 계정 관리 > 계정 삭제 (${deleted.name} / ID: ${deleted.username} / 권한: ${getRoleLabel(deleted.role)})`,
+        changes: [
+          { field: '삭제된 계정', before: `${deleted.name} (${deleted.username}, ${getRoleLabel(deleted.role)})`, after: '삭제됨' },
+        ],
+        request,
+      });
+    }
+
     return NextResponse.json({ message: '계정이 성공적으로 삭제되었습니다.' });
   } catch (err: any) {
     console.error('API admin-users DELETE error:', err);
@@ -123,15 +161,19 @@ export async function PUT(request: Request) {
     }
 
     // Prevent changing the role of primary 'admin' user from super_admin
-    const targetUser = await query('SELECT username FROM admin_users WHERE id = ?', [id]);
+    const targetUser = await query('SELECT username, name, role FROM admin_users WHERE id = ?', [id]);
     if (targetUser.length > 0 && targetUser[0].username === 'admin' && role !== 'super_admin') {
       return NextResponse.json({ error: '기본 최고관리자(admin)의 등급은 수정할 수 없습니다.' }, { status: 400 });
     }
 
-    if (password && password.trim() !== '') {
+    const beforeUser = targetUser[0] || {};
+    const passwordChanged = Boolean(password && password.trim() !== '');
+
+    if (passwordChanged) {
+      await ensurePasswordChangedAtColumn();
       const passwordHash = hashPassword(password);
       await query(
-        'UPDATE admin_users SET username = ?, password = ?, name = ?, role = ? WHERE id = ?',
+        'UPDATE admin_users SET username = ?, password = ?, name = ?, role = ?, password_changed_at = NOW() WHERE id = ?',
         [username, passwordHash, name, role, id]
       );
     } else {
@@ -139,6 +181,37 @@ export async function PUT(request: Request) {
         'UPDATE admin_users SET username = ?, name = ?, role = ? WHERE id = ?',
         [username, name, role, id]
       );
+    }
+
+    if (auth.session) {
+      const changes: FieldChange[] = [];
+      if (String(beforeUser.name || '') !== String(name)) {
+        changes.push({ field: '이름', before: String(beforeUser.name || ''), after: String(name) });
+      }
+      if (String(beforeUser.username || '') !== String(username)) {
+        changes.push({ field: '로그인 ID', before: String(beforeUser.username || ''), after: String(username) });
+      }
+      if (String(beforeUser.role || '') !== String(role)) {
+        changes.push({
+          field: '권한 등급',
+          before: getRoleLabel(beforeUser.role),
+          after: getRoleLabel(role),
+        });
+      }
+      if (passwordChanged) {
+        changes.push({ field: '비밀번호', before: '********', after: '******** (변경됨)' });
+      }
+
+      await logAdminActivity({
+        session: auth.session,
+        action: 'UPDATE',
+        menuPath: '관리자 계정 관리',
+        targetKey: `admin_users:${id}`,
+        targetLabel: `${name} (${username})`,
+        summary: buildUpdateSummary('관리자 계정 관리', changes, `${name}(${username})`),
+        changes,
+        request,
+      });
     }
 
     return NextResponse.json({ message: '관리자 정보가 수정되었습니다.' });

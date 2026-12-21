@@ -9,6 +9,12 @@ import {
   isSecureRequest,
 } from '@/lib/auth';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
+import { logAdminActivity, getRoleLabel } from '@/lib/auditLog';
+import {
+  ensurePasswordChangedAtColumn,
+  getPasswordAgeInfo,
+  PASSWORD_EXPIRY_DAYS,
+} from '@/lib/passwordPolicy';
 
 export async function POST(request: Request) {
   try {
@@ -32,7 +38,14 @@ export async function POST(request: Request) {
       );
     }
 
-    const users = await query('SELECT * FROM admin_users WHERE username = ?', [cleanUsername]);
+    await ensurePasswordChangedAtColumn();
+
+    const users = await query(
+      `SELECT *, TIMESTAMPDIFF(DAY, COALESCE(password_changed_at, created_at), NOW()) AS password_age_days
+       FROM admin_users
+       WHERE username = ?`,
+      [cleanUsername]
+    );
     if (users.length === 0) {
       return NextResponse.json(
         { error: '아이디 또는 비밀번호가 잘못되었습니다.' },
@@ -93,7 +106,23 @@ export async function POST(request: Request) {
       );
     }
 
-    const response = NextResponse.json({ success: true, message: '로그인 성공' });
+    const rawAgeDays =
+      typeof user.password_age_days === 'number'
+        ? Math.max(0, user.password_age_days)
+        : getPasswordAgeInfo(user.password_changed_at, user.created_at).daysSincePasswordChange;
+    const passwordExpired = rawAgeDays >= PASSWORD_EXPIRY_DAYS;
+
+    const response = NextResponse.json({
+      success: true,
+      message: '로그인 성공',
+      passwordExpired,
+      daysSincePasswordChange: rawAgeDays,
+      user: {
+        username: user.username,
+        name: user.name,
+        role: user.role,
+      },
+    });
 
     const secureCookie = isSecureRequest(request);
     response.cookies.set('dasan-admin-session', token, {
@@ -102,6 +131,16 @@ export async function POST(request: Request) {
       secure: secureCookie,
       maxAge: 60 * 60 * 2,
       sameSite: 'strict',
+    });
+
+    await logAdminActivity({
+      session: { username: user.username, name: user.name, role: user.role },
+      action: 'LOGIN',
+      menuPath: '관리자 인증 > 로그인',
+      targetKey: `admin_users:${user.username}`,
+      targetLabel: `${user.name} (${user.username})`,
+      summary: `${user.name}(${user.username}, ${getRoleLabel(user.role)}) 계정이 관리자 페이지에 로그인`,
+      request,
     });
 
     return response;
@@ -115,6 +154,23 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  try {
+    const session = await getValidAdminSession();
+    if (session) {
+      await logAdminActivity({
+        session,
+        action: 'LOGOUT',
+        menuPath: '관리자 인증 > 로그아웃',
+        targetKey: `admin_users:${session.username}`,
+        targetLabel: `${session.name} (${session.username})`,
+        summary: `${session.name}(${session.username}, ${getRoleLabel(session.role)}) 계정이 관리자 페이지에서 로그아웃`,
+        request,
+      });
+    }
+  } catch (err) {
+    console.error('Failed to log logout event:', err);
+  }
+
   const response = NextResponse.json({ success: true, message: '로그아웃 성공' });
   response.cookies.set('dasan-admin-session', '', {
     path: '/',
@@ -133,8 +189,35 @@ export async function GET() {
       return NextResponse.json({ authenticated: false });
     }
 
+    let passwordExpired = false;
+    let daysSincePasswordChange = 0;
+
+    try {
+      await ensurePasswordChangedAtColumn();
+      const rows = await query<any[]>(
+        `SELECT created_at, password_changed_at,
+                TIMESTAMPDIFF(DAY, COALESCE(password_changed_at, created_at), NOW()) AS password_age_days
+         FROM admin_users
+         WHERE username = ?
+         LIMIT 1`,
+        [payload.username]
+      );
+      if (rows && rows.length > 0) {
+        const row = rows[0];
+        daysSincePasswordChange =
+          typeof row.password_age_days === 'number'
+            ? Math.max(0, row.password_age_days)
+            : getPasswordAgeInfo(row.password_changed_at, row.created_at).daysSincePasswordChange;
+        passwordExpired = daysSincePasswordChange >= PASSWORD_EXPIRY_DAYS;
+      }
+    } catch (ageErr) {
+      console.error('Failed to check password age:', ageErr);
+    }
+
     return NextResponse.json({
       authenticated: true,
+      passwordExpired,
+      daysSincePasswordChange,
       user: {
         username: payload.username,
         name: payload.name,

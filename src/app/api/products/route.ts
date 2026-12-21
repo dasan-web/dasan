@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { query } from '@/lib/db';
 import { getValidAdminSession } from '@/lib/auth';
+import { logAdminActivity, buildUpdateSummary, normalizeDisplayValue } from '@/lib/auditLog';
+import { diffRecordFields } from '@/lib/auditDiff';
 
 export const dynamic = 'force-dynamic';
 
@@ -119,6 +121,22 @@ export async function POST(request: Request) {
       auth.session.name || auth.session.username || 'System'
     ]);
 
+    await logAdminActivity({
+      session: auth.session,
+      action: 'CREATE',
+      menuPath: 'Product > 완제의약품 > 제품검색',
+      targetKey: `products:${result.insertId}`,
+      targetLabel: String(name),
+      summary: `Product > 완제의약품 > 제품검색 > 신규 제품 등록 (${normalizeDisplayValue(name)} / ${normalizeDisplayValue(type)})`,
+      changes: [
+        { field: '제품명', before: '', after: normalizeDisplayValue(name) },
+        { field: '구분', before: '', after: normalizeDisplayValue(type) },
+        { field: '효능', before: '', after: normalizeDisplayValue(efficacy) },
+        ...(englishName ? [{ field: '영문명', before: '', after: normalizeDisplayValue(englishName) }] : []),
+      ],
+      request,
+    });
+
     return NextResponse.json({
       message: '제품이 성공적으로 등록되었습니다.',
       id: result.insertId,
@@ -152,6 +170,9 @@ export async function PUT(request: Request) {
         { status: 400 }
       );
     }
+
+    const beforeRows = await query<any[]>('SELECT * FROM products WHERE id = ?', [id]);
+    const beforeProduct = beforeRows[0] || {};
 
     const updateSql = `
       UPDATE products
@@ -188,6 +209,67 @@ export async function PUT(request: Request) {
       id
     ]);
 
+    const changes = diffRecordFields(
+      {
+        name: '제품명',
+        english_name: '영문명',
+        type: '구분',
+        efficacy: '약효군',
+        consonant: '초성',
+        category: '분류',
+        ingredient: '주성분',
+        content: '함량',
+        reference_drug: '대조약',
+        efficacy_detail: '효능·효과',
+        appearance: '성상',
+        ingredient_detail: '성분 상세',
+        usage_capacity: '용법·용량',
+        storage_method: '저장방법',
+        packaging_unit: '포장단위',
+        insurance_code: '보험코드',
+        insurance_price: '보험약가',
+        precautions: '사용상 주의사항',
+        drug_info_url: '의약품안전나라 링크',
+        file_name: '첨부파일명',
+        file_url: '제품 이미지/파일',
+      },
+      beforeProduct,
+      {
+        name,
+        english_name: englishName || '',
+        type,
+        efficacy,
+        consonant,
+        category: category || null,
+        ingredient: ingredient || null,
+        content: content || null,
+        reference_drug: reference_drug || null,
+        efficacy_detail: efficacy_detail || null,
+        appearance: appearance || null,
+        ingredient_detail: ingredient_detail || null,
+        usage_capacity: usage_capacity || null,
+        storage_method: storage_method || null,
+        packaging_unit: packaging_unit || null,
+        insurance_code: insurance_code || null,
+        insurance_price: insurance_price !== undefined ? insurance_price : null,
+        precautions: precautions || null,
+        drug_info_url: drug_info_url || null,
+        file_name: file_name || null,
+        file_url: file_url || null,
+      }
+    );
+
+    await logAdminActivity({
+      session: auth.session,
+      action: 'UPDATE',
+      menuPath: 'Product > 완제의약품 > 제품검색',
+      targetKey: `products:${id}`,
+      targetLabel: String(name),
+      summary: buildUpdateSummary('Product > 완제의약품 > 제품검색', changes, normalizeDisplayValue(name, 60)),
+      changes,
+      request,
+    });
+
     return NextResponse.json({ message: '제품 정보가 성공적으로 수정되었습니다.' });
   } catch (err: any) {
     console.error('API Product update error:', err);
@@ -215,7 +297,24 @@ export async function DELETE(request: Request) {
       );
     }
 
+    const beforeRows = await query<any[]>('SELECT name, type FROM products WHERE id = ?', [id]);
+    const deletedName = beforeRows[0]?.name || `ID:${id}`;
+
     await query('DELETE FROM products WHERE id = ?', [id]);
+
+    if (auth.session) {
+      await logAdminActivity({
+        session: auth.session,
+        action: 'DELETE',
+        menuPath: 'Product > 완제의약품 > 제품검색',
+        targetKey: `products:${id}`,
+        targetLabel: String(deletedName),
+        summary: `Product > 완제의약품 > 제품검색 > 제품 삭제 (${normalizeDisplayValue(deletedName)})`,
+        changes: [{ field: '삭제된 제품', before: normalizeDisplayValue(deletedName), after: '삭제됨' }],
+        request,
+      });
+    }
+
     return NextResponse.json({ message: '제품이 성공적으로 삭제되었습니다.' });
   } catch (err: any) {
     console.error('API Product delete error:', err);

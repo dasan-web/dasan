@@ -481,7 +481,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                   <img 
                     src={greetingData.imageUrl || '/images/greeting_factory.jpg'} 
                     alt="다산제약 사옥 및 생산시설 전경" 
-                    className="w-full h-full object-fill"
+                    className="w-full h-full object-cover object-center"
                   />
                   <div
                     aria-hidden="true"

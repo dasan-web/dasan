@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { query } from '@/lib/db';
 import { requireAdminAuth } from '@/lib/auth';
+import { logAdminActivity, buildUpdateSummary, normalizeDisplayValue } from '@/lib/auditLog';
+import { diffRecordFields, getMenuPathForNewsCategory } from '@/lib/auditDiff';
 
 export async function GET(request: Request) {
   try {
@@ -66,6 +68,22 @@ export async function POST(request: Request) {
       file_name || null,
     ]);
 
+    const menuPath = getMenuPathForNewsCategory(category);
+    await logAdminActivity({
+      session: auth.session,
+      action: 'CREATE',
+      menuPath,
+      targetKey: `news:${result.insertId}`,
+      targetLabel: String(title),
+      summary: `${menuPath} > 신규 게시글 등록 (${normalizeDisplayValue(title)})`,
+      changes: [
+        { field: '제목', before: '', after: normalizeDisplayValue(title) },
+        ...(sub_category ? [{ field: '구분', before: '', after: normalizeDisplayValue(sub_category) }] : []),
+        ...(file_name ? [{ field: '첨부파일', before: '', after: normalizeDisplayValue(file_name) }] : []),
+      ],
+      request,
+    });
+
     return NextResponse.json({
       message: '뉴스/공시글이 성공적으로 등록되었습니다.',
       id: result.insertId,
@@ -95,6 +113,9 @@ export async function PUT(request: Request) {
       );
     }
 
+    const existingRows = await query<any[]>('SELECT * FROM news WHERE id = ?', [id]);
+    const beforeNews = existingRows[0] || null;
+
     if (auth.session.role === 'connect_editor') {
       // Verify BOTH requested category AND existing DB row category to prevent cross-category overwrite
       if (category !== 'press' && category !== 'media') {
@@ -103,11 +124,10 @@ export async function PUT(request: Request) {
           { status: 403 }
         );
       }
-      const existing = await query<any[]>('SELECT category FROM news WHERE id = ?', [id]);
-      if (!existing || existing.length === 0) {
+      if (!beforeNews) {
         return NextResponse.json({ error: '수정할 글을 찾을 수 없습니다.' }, { status: 404 });
       }
-      if (existing[0].category !== 'press' && existing[0].category !== 'media') {
+      if (beforeNews.category !== 'press' && beforeNews.category !== 'media') {
         return NextResponse.json(
           { error: '뉴스룸(보도자료/홍보자료실) 글만 수정할 수 있는 권한입니다.' },
           { status: 403 }
@@ -130,6 +150,36 @@ export async function PUT(request: Request) {
       file_name || null,
       id,
     ]);
+
+    const menuPath = getMenuPathForNewsCategory(category);
+    const changes = diffRecordFields(
+      {
+        title: '제목',
+        sub_category: '세부 구분',
+        content: '본문',
+        file_name: '첨부파일명',
+        file_url: '첨부파일 경로',
+      },
+      beforeNews || {},
+      {
+        title,
+        sub_category: sub_category || '신제품',
+        content: content || '',
+        file_name: file_name || null,
+        file_url: file_url || null,
+      }
+    );
+
+    await logAdminActivity({
+      session: auth.session,
+      action: 'UPDATE',
+      menuPath,
+      targetKey: `news:${id}`,
+      targetLabel: String(title),
+      summary: buildUpdateSummary(menuPath, changes, normalizeDisplayValue(title, 60)),
+      changes,
+      request,
+    });
 
     return NextResponse.json({ message: '글이 성공적으로 수정되었습니다.' });
   } catch (err: any) {
@@ -158,7 +208,26 @@ export async function DELETE(request: Request) {
       );
     }
 
+    const beforeRows = await query<any[]>('SELECT category, title FROM news WHERE id = ?', [id]);
+    const deletedRow = beforeRows[0] || {};
+    const deletedTitle = deletedRow.title || `ID:${id}`;
+    const menuPath = getMenuPathForNewsCategory(deletedRow.category || '');
+
     await query('DELETE FROM news WHERE id = ?', [id]);
+
+    if (auth.session) {
+      await logAdminActivity({
+        session: auth.session,
+        action: 'DELETE',
+        menuPath,
+        targetKey: `news:${id}`,
+        targetLabel: String(deletedTitle),
+        summary: `${menuPath} > 게시글 삭제 (${normalizeDisplayValue(deletedTitle)})`,
+        changes: [{ field: '삭제된 게시글', before: normalizeDisplayValue(deletedTitle), after: '삭제됨' }],
+        request,
+      });
+    }
+
     return NextResponse.json({ message: '글이 성공적으로 삭제되었습니다.' });
   } catch (err: any) {
     console.error('API News delete error:', err);

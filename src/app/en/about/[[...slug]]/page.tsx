@@ -25,6 +25,7 @@ import ScrollEthicsImage from '@/components/ScrollEthicsImage';
 import ScrollGreetingImage from '@/components/ScrollGreetingImage';
 import { query } from '@/lib/db';
 import { sanitizeHtml, escapeHtml } from '@/lib/sanitize';
+import { parseGreetingData } from '@/lib/greeting';
 import { buildSeoMetadata, findNavTitle } from '@/lib/seo';
 import type { Metadata } from 'next';
 
@@ -68,6 +69,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
   const pageKey = `en/about/${slug.join('/')}`;
 
   let dbContent: string | null = null;
+  let greetingImageUrl = '/images/greeting_factory.jpg';
   let competenciesContent: string | null = null;
   let visionContent: string | null = null;
   let valuesContent: string | null = null;
@@ -75,6 +77,18 @@ export default async function AboutCatchAllPage({ params }: Params) {
   let cultureContent: string | null = null;
 
   try {
+    if (currentPath === '/about/greeting') {
+      const greetingRows = await query<any[]>(
+        'SELECT content FROM admin_contents WHERE page_key = ?',
+        ['about/greeting']
+      );
+      if (greetingRows && greetingRows.length > 0 && greetingRows[0].content) {
+        const parsedGreeting = parseGreetingData(greetingRows[0].content);
+        if (parsedGreeting.imageUrl) {
+          greetingImageUrl = parsedGreeting.imageUrl;
+        }
+      }
+    }
     const results: any[] = []; // Disabled DB query for English page to use hardcoded translations
     const introRow = results.find((r: any) => r.page_key === pageKey);
     if (introRow) dbContent = introRow.content;
@@ -453,9 +467,9 @@ export default async function AboutCatchAllPage({ params }: Params) {
               <div className="w-full max-w-[455px] mx-auto lg:mx-0 lg:w-[380px] xl:w-[420px] 2xl:w-[455px] shrink-0">
                 <div className="relative aspect-[5/6] w-full bg-white overflow-hidden">
                   <img 
-                    src="/images/greeting_factory.jpg" 
+                    src={greetingImageUrl} 
                     alt="Dasan Pharmaceutical Manufacturing Facility" 
-                    className="w-full h-full object-fill"
+                    className="w-full h-full object-cover object-center"
                   />
                   <div
                     aria-hidden="true"

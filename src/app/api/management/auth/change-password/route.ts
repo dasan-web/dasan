@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { query } from '@/lib/db';
 import { getValidAdminSession, hashPassword, verifyPassword } from '@/lib/auth';
+import { logAdminActivity } from '@/lib/auditLog';
+import { ensurePasswordChangedAtColumn } from '@/lib/passwordPolicy';
 
 export async function POST(request: Request) {
   try {
@@ -28,6 +30,15 @@ export async function POST(request: Request) {
       );
     }
 
+    if (currentPassword === newPassword) {
+      return NextResponse.json(
+        { error: '현재 비밀번호와 다른 새 비밀번호를 입력해 주세요.' },
+        { status: 400 }
+      );
+    }
+
+    await ensurePasswordChangedAtColumn();
+
     const userRows = await query('SELECT * FROM admin_users WHERE username = ?', [session.username]);
     if (userRows.length === 0) {
       return NextResponse.json({ error: '사용자를 찾을 수 없습니다.' }, { status: 404 });
@@ -40,7 +51,21 @@ export async function POST(request: Request) {
     }
 
     const newHashed = hashPassword(newPassword);
-    await query('UPDATE admin_users SET password = ? WHERE id = ?', [newHashed, user.id]);
+    await query('UPDATE admin_users SET password = ?, password_changed_at = NOW() WHERE id = ?', [
+      newHashed,
+      user.id,
+    ]);
+
+    await logAdminActivity({
+      session,
+      action: 'UPDATE',
+      menuPath: '관리자 계정 > 비밀번호 변경',
+      targetKey: `admin_users:${session.username}`,
+      targetLabel: `${session.name} (${session.username})`,
+      summary: `관리자 계정 > 비밀번호 변경 (${session.name} 계정 비밀번호 변경)`,
+      changes: [{ field: '비밀번호', before: '********', after: '******** (변경됨)' }],
+      request,
+    });
 
     return NextResponse.json({ message: '비밀번호가 성공적으로 변경되었습니다.' });
   } catch (err: any) {

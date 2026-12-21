@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getValidAdminSession } from '@/lib/auth';
 import { query } from '@/lib/db';
+import { logAdminActivity } from '@/lib/auditLog';
 import fs from 'fs';
 import path from 'path';
 import { PassThrough } from 'stream';
@@ -47,9 +48,19 @@ export async function GET(request: Request) {
       console.error('Failed to log backup attempt', logErr);
     }
 
+    await logAdminActivity({
+      session: payload,
+      action: 'BACKUP',
+      menuPath: '백업 설정',
+      targetKey: `backup:${type}`,
+      targetLabel: type === 'full' ? '전체 백업' : 'DB 전용 백업',
+      summary: `백업 설정 > ${type === 'full' ? '전체 백업(데이터 + 첨부파일)' : 'DB 전용 백업'} 다운로드`,
+      ipAddress: ip,
+    });
+
     // 2. Fetch Data from all tables (allowlisted identifiers only)
     const tables = [
-      'admin_contents', 'admin_users', 'daily_visitors',
+      'admin_activity_logs', 'admin_contents', 'admin_users', 'daily_visitors',
       'inquiries', 'news', 'pipeline', 'products', 'visitor_logs',
     ] as const;
 

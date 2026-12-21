@@ -3,12 +3,22 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Lock, User, KeyRound, ShieldAlert } from 'lucide-react';
+import AdminPasswordChangeModal from '@/components/AdminPasswordChangeModal';
+import {
+  AntigravitySnowCanvas,
+  MiniSantaAndRudolph,
+} from '@/components/WinterSnowScene';
 
 export default function AdminLoginPage() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [passwordNotice, setPasswordNotice] = useState<{
+    username: string;
+    name: string;
+    daysSinceChange: number;
+  } | null>(null);
   const router = useRouter();
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -26,7 +36,19 @@ export default function AdminLoginPage() {
       const data = await res.json();
 
       if (res.ok) {
-        window.location.replace('/management/dashboard');
+        try {
+          sessionStorage.removeItem('dasan_pwd_notice_deferred');
+        } catch {}
+
+        if (data.passwordExpired) {
+          setPasswordNotice({
+            username: data.user?.username || username.trim(),
+            name: data.user?.name || username.trim(),
+            daysSinceChange: Number(data.daysSincePasswordChange || 180),
+          });
+        } else {
+          window.location.replace('/management/dashboard');
+        }
       } else {
         setError(data.error || '로그인에 실패했습니다.');
       }
@@ -43,18 +65,36 @@ export default function AdminLoginPage() {
       {/* Background radial gradient highlights for dark futuristic aesthetic */}
       <div className="absolute top-[-20%] left-[-10%] w-[60%] h-[60%] rounded-full bg-brand-green/10 blur-[120px] pointer-events-none" />
       <div className="absolute bottom-[-20%] right-[-10%] w-[60%] h-[60%] rounded-full bg-brand-cyan/15 blur-[120px] pointer-events-none" />
-      
+
       {/* Dynamic Background Pattern */}
       <div className="absolute inset-0 bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:24px_24px] -z-10 opacity-30" />
 
+      {/* Full-screen Antigravity Snowfall + Accumulating Snow Drift */}
+      <AntigravitySnowCanvas
+        flakeCount={90}
+        maxDriftHeight={20}
+        initialDriftBase={8}
+        className="absolute inset-0 w-full h-full pointer-events-none z-[1]"
+      />
+
       {/* Glassmorphic Login Container */}
-      <div className="w-full max-w-md bg-[#0a1120]/80 backdrop-blur-xl border border-white/10 rounded-3xl p-8 md:p-10 space-y-8 shadow-2xl relative z-10 transition-all duration-300 hover:border-white/15">
-        
+      <div className="w-full max-w-md bg-[#0a1120]/80 backdrop-blur-xl border border-white/10 rounded-3xl p-8 md:p-10 pb-12 md:pb-14 space-y-8 shadow-2xl relative z-10 overflow-hidden transition-all duration-300 hover:border-white/15">
+        {/* Card-level Antigravity Snowfall & Bottom Snow Accumulation */}
+        <AntigravitySnowCanvas
+          flakeCount={34}
+          maxDriftHeight={14}
+          initialDriftBase={6}
+          className="absolute inset-0 w-full h-full pointer-events-none z-[1]"
+        />
+
+        {/* Mini Santa & Rudolph Accent resting on the snowbank */}
+        <MiniSantaAndRudolph />
+
         {/* Top Glow bar */}
-        <div className="absolute top-0 left-10 right-10 h-[2px] bg-gradient-to-r from-transparent via-brand-green to-brand-cyan/50" />
+        <div className="absolute top-0 left-10 right-10 h-[2px] bg-gradient-to-r from-transparent via-brand-green to-brand-cyan/50 z-[2]" />
 
         {/* Header */}
-        <div className="text-center space-y-3">
+        <div className="text-center space-y-3 relative z-[2]">
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-green/20 to-brand-cyan/20 border border-brand-green/30 text-brand-green shadow-lg shadow-brand-green/5 animate-pulse">
             <KeyRound size={26} />
           </div>
@@ -70,14 +110,14 @@ export default function AdminLoginPage() {
 
         {/* Error Message */}
         {error && (
-          <div className="bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-bold py-3 px-4 rounded-xl flex items-center justify-center space-x-2 animate-fade-in-up">
+          <div className="relative z-[2] bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-bold py-3 px-4 rounded-xl flex items-center justify-center space-x-2 animate-fade-in-up">
             <ShieldAlert size={14} className="shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
         {/* Form */}
-        <form onSubmit={handleLogin} className="space-y-5">
+        <form onSubmit={handleLogin} className="space-y-5 relative z-[2]">
           <div className="space-y-1.5">
             <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block pl-1">
               Administrator ID
@@ -121,7 +161,7 @@ export default function AdminLoginPage() {
           </button>
         </form>
 
-        <div className="text-center">
+        <div className="text-center relative z-[2]">
           <a
             href="/"
             className="text-[10px] font-bold text-gray-450 hover:text-brand-green transition-colors uppercase tracking-wider underline underline-offset-4"
@@ -130,6 +170,29 @@ export default function AdminLoginPage() {
           </a>
         </div>
       </div>
+
+      {/* 90-Day Password Change Prompt Modal */}
+      <AdminPasswordChangeModal
+        open={Boolean(passwordNotice)}
+        mode="expired"
+        username={passwordNotice?.username}
+        userName={passwordNotice?.name}
+        daysSinceChange={passwordNotice?.daysSinceChange}
+        onSuccess={() => {
+          try {
+            sessionStorage.removeItem('dasan_pwd_notice_deferred');
+          } catch {}
+          window.location.replace('/management/dashboard');
+        }}
+        onClose={() => {
+          try {
+            if (passwordNotice?.username) {
+              sessionStorage.setItem('dasan_pwd_notice_deferred', passwordNotice.username);
+            }
+          } catch {}
+          window.location.replace('/management/dashboard');
+        }}
+      />
     </div>
   );
 }

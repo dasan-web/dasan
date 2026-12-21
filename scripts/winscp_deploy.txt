@@ -3,6 +3,6 @@ option confirm off
 # Pass credentials via WinSCP /parameter or environment variables (never hardcode passwords)
 open sftp://%DEPLOY_SFTP_USER%:%DEPLOY_SFTP_PASS%@%DEPLOY_SFTP_HOST%/
 synchronize remote -delete -filemask="|node_modules\; .git\; .next\dev\; .next\cache\; db\backups\; *.sql; temp_home\; *.xlsx; *.lock; *.docx" "c:\Share\DASAN" "/home/dspharm/DASAN"
-call cd /home/dspharm/DASAN && docker build -t dasan-homepage . && docker stop dasan-app ; docker rm dasan-app ; docker run -d --name dasan-app --restart unless-stopped --env-file /home/dspharm/DASAN/.env.local -p 3000:3000 dasan-homepage
+call cd /home/dspharm/DASAN && mkdir -p /home/dspharm/DASAN_Backups && docker build -t dasan-homepage . && docker stop dasan-app ; docker rm dasan-app ; docker run -d --name dasan-app --restart unless-stopped --env-file /home/dspharm/DASAN/.env.local -v /home/dspharm/DASAN:/host_dasan:ro -v /home/dspharm/DASAN_Backups:/app/backups -p 3000:3000 dasan-homepage
 close
 exit
