@@ -1,6 +1,7 @@
 import { query } from '@/lib/db';
 
 export const PASSWORD_EXPIRY_DAYS = 180;
+export const INACTIVE_LOCK_DAYS = 90;
 const DAY_MS = 1000 * 60 * 60 * 24;
 
 const globalForPwdCol = globalThis as unknown as { __pwdChangedAtReady?: Promise<void> };

@@ -3,7 +3,10 @@ import { cookies } from 'next/headers';
 import { query } from '@/lib/db';
 import { decryptSession, hashPassword } from '@/lib/auth';
 import { logAdminActivity, buildUpdateSummary, getRoleLabel, type FieldChange } from '@/lib/auditLog';
-import { ensurePasswordChangedAtColumn } from '@/lib/passwordPolicy';
+import { ensurePasswordChangedAtColumn, INACTIVE_LOCK_DAYS } from '@/lib/passwordPolicy';
+import { clearLoginRateLimitForUsername } from '@/lib/rateLimit';
+
+export const dynamic = 'force-dynamic';
 
 // Helper to check if the requester is a super_admin
 async function checkSuperAdmin() {
@@ -29,8 +32,33 @@ export async function GET() {
   }
 
   try {
-    const users = await query('SELECT id, username, name, role, created_at FROM admin_users ORDER BY id ASC');
-    return NextResponse.json(users);
+    const users = await query<any[]>(
+      `SELECT id, username, name, role, created_at, last_login_at,
+              TIMESTAMPDIFF(DAY, COALESCE(last_login_at, created_at), NOW()) AS inactive_days
+       FROM admin_users
+       ORDER BY id ASC`
+    );
+
+    const enriched = users.map((user) => {
+      const inactiveDays =
+        typeof user.inactive_days === 'number'
+          ? Math.max(0, user.inactive_days)
+          : Math.max(
+              0,
+              Math.floor(
+                (Date.now() - new Date(user.last_login_at || user.created_at).getTime()) /
+                  (1000 * 60 * 60 * 24)
+              )
+            );
+      const isLocked = user.role !== 'super_admin' && inactiveDays >= INACTIVE_LOCK_DAYS;
+      return {
+        ...user,
+        inactive_days: inactiveDays,
+        is_locked: isLocked,
+      };
+    });
+
+    return NextResponse.json(enriched, { headers: { 'Cache-Control': 'no-store' } });
   } catch (err: any) {
     console.error('API admin-users GET error:', err);
     return NextResponse.json({ error: '관리자 목록을 불러오지 못했습니다.' }, { status: 500 });
@@ -218,6 +246,76 @@ export async function PUT(request: Request) {
   } catch (err: any) {
     console.error('API admin-users PUT error:', err);
     return NextResponse.json({ error: '계정 수정 중 오류가 발생했습니다.' }, { status: 500 });
+  }
+}
+
+export async function PATCH(request: Request) {
+  const auth = await checkSuperAdmin();
+  if (auth.error) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+
+  try {
+    const body = await request.json();
+    const id = body?.id;
+    const action = body?.action || 'unlock';
+
+    if (!id) {
+      return NextResponse.json({ error: '대상 계정 ID가 누락되었습니다.' }, { status: 400 });
+    }
+
+    if (action !== 'unlock') {
+      return NextResponse.json({ error: '지원하지 않는 작업입니다.' }, { status: 400 });
+    }
+
+    const rows = await query<any[]>(
+      `SELECT id, username, name, role, last_login_at, created_at,
+              TIMESTAMPDIFF(DAY, COALESCE(last_login_at, created_at), NOW()) AS inactive_days
+       FROM admin_users
+       WHERE id = ?
+       LIMIT 1`,
+      [id]
+    );
+
+    if (!rows || rows.length === 0) {
+      return NextResponse.json({ error: '존재하지 않는 계정입니다.' }, { status: 404 });
+    }
+
+    const target = rows[0];
+    const inactiveDays =
+      typeof target.inactive_days === 'number' ? Math.max(0, target.inactive_days) : 0;
+
+    // Reset last_login_at to NOW() so the 90-day inactivity lock is cleared immediately
+    await query('UPDATE admin_users SET last_login_at = NOW() WHERE id = ?', [id]);
+    // Also clear any temporary login brute-force rate limit for this username
+    clearLoginRateLimitForUsername(target.username);
+
+    if (auth.session) {
+      const beforeStatus =
+        target.role !== 'super_admin' && inactiveDays >= INACTIVE_LOCK_DAYS
+          ? `잠김 (${inactiveDays}일 미접속)`
+          : '정상';
+      const changes: FieldChange[] = [
+        { field: '계정 잠금 상태', before: beforeStatus, after: '정상 (잠금 해제)' },
+      ];
+      await logAdminActivity({
+        session: auth.session,
+        action: 'UPDATE',
+        menuPath: '관리자 계정 관리',
+        targetKey: `admin_users:${id}`,
+        targetLabel: `${target.name} (${target.username})`,
+        summary: `관리자 계정 관리 > 계정 잠금 해제 (${target.name} / ID: ${target.username})`,
+        changes,
+        request,
+      });
+    }
+
+    return NextResponse.json({
+      message: `${target.name}(${target.username}) 계정의 잠금이 해제되었습니다. 이제 정상 로그인할 수 있습니다.`,
+    });
+  } catch (err: any) {
+    console.error('API admin-users PATCH error:', err);
+    return NextResponse.json({ error: '계정 잠금 해제 중 오류가 발생했습니다.' }, { status: 500 });
   }
 }
 

@@ -63,3 +63,19 @@ export function checkRateLimit(
     retryAfterSec: 0,
   };
 }
+
+/**
+ * Clear all in-memory login rate-limit buckets for a specific admin username
+ * (used when a super admin unlocks an account).
+ */
+export function clearLoginRateLimitForUsername(username: string): number {
+  const suffix = `:${username.trim().toLowerCase()}`;
+  let cleared = 0;
+  for (const key of Array.from(buckets.keys())) {
+    if (key.startsWith('admin:login:') && key.endsWith(suffix)) {
+      buckets.delete(key);
+      cleared++;
+    }
+  }
+  return cleared;
+}

@@ -14,6 +14,7 @@ import {
   ensurePasswordChangedAtColumn,
   getPasswordAgeInfo,
   PASSWORD_EXPIRY_DAYS,
+  INACTIVE_LOCK_DAYS,
 } from '@/lib/passwordPolicy';
 
 export async function POST(request: Request) {
@@ -41,7 +42,9 @@ export async function POST(request: Request) {
     await ensurePasswordChangedAtColumn();
 
     const users = await query(
-      `SELECT *, TIMESTAMPDIFF(DAY, COALESCE(password_changed_at, created_at), NOW()) AS password_age_days
+      `SELECT *,
+              TIMESTAMPDIFF(DAY, COALESCE(password_changed_at, created_at), NOW()) AS password_age_days,
+              TIMESTAMPDIFF(DAY, COALESCE(last_login_at, created_at), NOW()) AS inactive_days
        FROM admin_users
        WHERE username = ?`,
       [cleanUsername]
@@ -64,13 +67,17 @@ export async function POST(request: Request) {
 
     // 90-day inactive lock check (excluding super_admin)
     if (user.role !== 'super_admin') {
-      const now = new Date();
-      const lastLogin = new Date(user.last_login_at || user.created_at);
-      const diffDays = Math.floor((now.getTime() - lastLogin.getTime()) / (1000 * 60 * 60 * 24));
+      const diffDays =
+        typeof user.inactive_days === 'number'
+          ? user.inactive_days
+          : Math.floor(
+              (Date.now() - new Date(user.last_login_at || user.created_at).getTime()) /
+                (1000 * 60 * 60 * 24)
+            );
 
-      if (diffDays >= 90) {
+      if (diffDays >= INACTIVE_LOCK_DAYS) {
         return NextResponse.json(
-          { error: '90일 장기 미접속으로 인해 계정이 잠겼습니다. 최고관리자에게 문의하세요.' },
+          { error: `${INACTIVE_LOCK_DAYS}일 장기 미접속으로 인해 계정이 잠겼습니다. 최고관리자에게 문의하세요.` },
           { status: 403 }
         );
       }

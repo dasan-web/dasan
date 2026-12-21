@@ -15,7 +15,7 @@ import {
   ChevronRight, ChevronDown, CheckCircle2, ListFilter, Search, Download, Globe, X,
   Heart, BookOpen, MessageSquare, LineChart,
   CheckCircle, ShieldCheck, Truck, Layers, RotateCcw,
-  Mail, Send, UploadCloud, Image as ImageIcon, Award, Building2, Users, Zap, Factory, MapPin, Sparkles, Eye, EyeOff, KeyRound
+  Mail, Send, UploadCloud, Image as ImageIcon, Award, Building2, Users, Zap, Factory, MapPin, Sparkles, Eye, EyeOff, KeyRound, Lock, Unlock
 } from 'lucide-react';
 import DetailedFinancialTables from '@/components/DetailedFinancialTables';
 import TalentValuesInteractive from '@/components/TalentValuesInteractive';
@@ -196,6 +196,9 @@ export default function AdminDashboardPage() {
   const [newAdminRole, setNewAdminRole] = useState('editor');
   const [creatingAdmin, setCreatingAdmin] = useState(false);
   const [adminError, setAdminError] = useState('');
+  const [unlockingAdminId, setUnlockingAdminId] = useState<number | null>(null);
+  const [editingAdminLocked, setEditingAdminLocked] = useState(false);
+  const [editingAdminInactiveDays, setEditingAdminInactiveDays] = useState(0);
 
   // Dynamic lists
   const [pipelines, setPipelines] = useState<any[]>([]);
@@ -952,7 +955,7 @@ export default function AdminDashboardPage() {
   const fetchAdminUsers = async () => {
     setLoadingData(true);
     try {
-      const res = await fetch('/api/management/admin-users');
+      const res = await fetch('/api/management/admin-users', { cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
         setAdminUsers(Array.isArray(data) ? data : []);
@@ -1037,7 +1040,37 @@ export default function AdminDashboardPage() {
     setNewAdminUsername(user.username);
     setNewAdminPassword(''); // Leave empty unless changing
     setNewAdminRole(user.role);
+    setEditingAdminLocked(Boolean(user.is_locked));
+    setEditingAdminInactiveDays(Number(user.inactive_days || 0));
     setShowAdminModal(true);
+  };
+
+  const handleUnlockAdminUser = async (user: any) => {
+    if (!confirm(`${user.name} (${user.username}) 계정의 잠금을 해제하시겠습니까?\n해제 즉시 정상 로그인할 수 있습니다.`)) return;
+    setUnlockingAdminId(user.id);
+    try {
+      const res = await fetch('/api/management/admin-users', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: user.id, action: 'unlock' }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        alert(data.message || '계정 잠금이 해제되었습니다.');
+        if (editingAdminId === user.id) {
+          setEditingAdminLocked(false);
+          setEditingAdminInactiveDays(0);
+        }
+        fetchAdminUsers();
+      } else {
+        alert(data.error || '계정 잠금 해제에 실패했습니다.');
+      }
+    } catch (err) {
+      console.error(err);
+      alert('서버 통신 오류가 발생했습니다.');
+    } finally {
+      setUnlockingAdminId(null);
+    }
   };
 
   const handleDeleteAdminUser = async (id: number) => {
@@ -9192,15 +9225,25 @@ export default function AdminDashboardPage() {
               {/* Case G: Admin Users Management (Super Admin Only) */}
               {currentSubPath === 'admin-users' && currentUser?.role === 'super_admin' && (
                 <div className="space-y-6">
-                  <div className="flex items-center justify-between pb-4 border-b border-white/10">
-                    <h3 className="text-sm font-extrabold text-white">
-                      등록된 관리자 계정 목록
-                    </h3>
+                  <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10">
+                    <div className="flex items-center gap-2.5">
+                      <h3 className="text-sm font-extrabold text-white">
+                        등록된 관리자 계정 목록
+                      </h3>
+                      {adminUsers.filter((u) => u.is_locked).length > 0 && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                          <Lock size={11} />
+                          <span>잠김 계정 {adminUsers.filter((u) => u.is_locked).length}건</span>
+                        </span>
+                      )}
+                    </div>
                     <button
                       onClick={() => {
                         setAdminError('');
                         setAdminModalMode('create');
                         setEditingAdminId(null);
+                        setEditingAdminLocked(false);
+                        setEditingAdminInactiveDays(0);
                         setNewAdminName('');
                         setNewAdminUsername('');
                         setNewAdminPassword('');
@@ -9219,20 +9262,22 @@ export default function AdminDashboardPage() {
                       <table className="w-full text-left text-xs md:text-sm">
                         <thead className="bg-white/[0.03] border-b border-white/10 text-gray-400 font-bold uppercase tracking-wider">
                           <tr>
-                            <th className="px-5 py-4 w-[25%]">이름</th>
-                            <th className="px-5 py-4 w-[25%]">로그인 ID</th>
-                            <th className="px-5 py-4 w-[25%]">권한 등급</th>
-                            <th className="px-5 py-4 w-[15%]">생성일</th>
-                            <th className="px-5 py-4 w-[10%] text-right">삭제</th>
+                            <th className="px-5 py-4 w-[14%]">이름</th>
+                            <th className="px-5 py-4 w-[16%]">로그인 ID</th>
+                            <th className="px-5 py-4 w-[13%]">권한 등급</th>
+                            <th className="px-5 py-4 w-[18%]">계정 상태</th>
+                            <th className="px-5 py-4 w-[13%]">최근 접속일</th>
+                            <th className="px-5 py-4 w-[11%]">생성일</th>
+                            <th className="px-5 py-4 w-[15%] text-right">관리</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-white/5 text-gray-300 font-medium">
                           {adminUsers.length > 0 ? (
                             adminUsers.map(user => (
                               <tr key={user.id} className="hover:bg-white/[0.04] border-b border-white/5 last:border-0 transition-colors cursor-pointer">
-                                <td className="px-5 py-4 font-bold text-white" onClick={() => openEditAdminModal(user)}>{user.name}</td>
-                                <td className="px-5 py-4 font-mono text-gray-450" onClick={() => openEditAdminModal(user)}>{user.username}</td>
-                                <td className="px-5 py-4" onClick={() => openEditAdminModal(user)}>
+                                <td className="px-5 py-4 font-bold text-white whitespace-nowrap" onClick={() => openEditAdminModal(user)}>{user.name}</td>
+                                <td className="px-5 py-4 font-mono text-gray-450 whitespace-nowrap" onClick={() => openEditAdminModal(user)}>{user.username}</td>
+                                <td className="px-5 py-4 whitespace-nowrap" onClick={() => openEditAdminModal(user)}>
                                   <span className={`px-2.5 py-0.5 rounded text-[10px] font-black uppercase border ${
                                     user.role === 'super_admin'
                                       ? 'bg-rose-500/10 text-rose-450 border-rose-500/20'
@@ -9251,26 +9296,66 @@ export default function AdminDashboardPage() {
                                       : '조회권한자'}
                                   </span>
                                 </td>
-                                <td className="px-5 py-4 text-xs text-gray-500" onClick={() => openEditAdminModal(user)}>
+                                <td className="px-5 py-4 whitespace-nowrap" onClick={() => openEditAdminModal(user)}>
+                                  {user.is_locked ? (
+                                    <span
+                                      className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30"
+                                      title="90일 이상 장기 미접속으로 계정이 잠겼습니다."
+                                    >
+                                      <Lock size={11} />
+                                      <span>잠김 ({user.inactive_days}일 미접속)</span>
+                                    </span>
+                                  ) : (
+                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded text-[11px] font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
+                                      정상
+                                    </span>
+                                  )}
+                                </td>
+                                <td className="px-5 py-4 text-xs text-gray-400 whitespace-nowrap" onClick={() => openEditAdminModal(user)}>
+                                  {user.last_login_at ? new Date(user.last_login_at).toLocaleDateString() : '접속 이력 없음'}
+                                </td>
+                                <td className="px-5 py-4 text-xs text-gray-500 whitespace-nowrap" onClick={() => openEditAdminModal(user)}>
                                   {new Date(user.created_at).toLocaleDateString()}
                                 </td>
-                                <td className="px-5 py-4 text-right">
-                                  {user.username !== 'admin' && user.username !== currentUser?.username ? (
-                                    <button
-                                      onClick={() => handleDeleteAdminUser(user.id)}
-                                      className="text-gray-500 hover:text-red-450 p-1 transition-colors cursor-pointer"
-                                    >
-                                      <Trash2 size={14} />
-                                    </button>
-                                  ) : (
-                                    <span className="text-[10px] text-gray-600 font-semibold px-1">삭제불가</span>
-                                  )}
+                                <td className="px-5 py-4 text-right whitespace-nowrap">
+                                  <div className="inline-flex items-center justify-end gap-2">
+                                    {user.is_locked && (
+                                      <button
+                                        type="button"
+                                        disabled={unlockingAdminId === user.id}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          handleUnlockAdminUser(user);
+                                        }}
+                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-amber-500/35 text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50"
+                                        title="장기 미접속 계정 잠금 해제"
+                                      >
+                                        <Unlock size={12} />
+                                        <span>{unlockingAdminId === user.id ? '해제 중...' : '잠금 해제'}</span>
+                                      </button>
+                                    )}
+                                    {user.username !== 'admin' && user.username !== currentUser?.username ? (
+                                      <button
+                                        type="button"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          handleDeleteAdminUser(user.id);
+                                        }}
+                                        className="text-gray-500 hover:text-red-450 p-1 transition-colors cursor-pointer"
+                                        title="계정 삭제"
+                                      >
+                                        <Trash2 size={14} />
+                                      </button>
+                                    ) : (
+                                      <span className="text-[10px] text-gray-600 font-semibold px-1">삭제불가</span>
+                                    )}
+                                  </div>
                                 </td>
                               </tr>
                             ))
                           ) : (
                             <tr>
-                              <td colSpan={5} className="text-center py-12 text-gray-500 text-xs">
+                              <td colSpan={7} className="text-center py-12 text-gray-500 text-xs">
                                 등록된 관리자 계정이 없습니다.
                               </td>
                             </tr>
@@ -10803,6 +10888,35 @@ export default function AdminDashboardPage() {
             {adminError && (
               <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-3 text-xs text-red-400 font-semibold">
                 ⚠️ {adminError}
+              </div>
+            )}
+
+            {adminModalMode === 'edit' && editingAdminLocked && editingAdminId !== null && (
+              <div className="bg-rose-500/10 border border-rose-500/30 rounded-xl p-3.5 flex items-center justify-between gap-3">
+                <div className="flex items-start gap-2 text-xs text-rose-200">
+                  <Lock size={14} className="text-rose-400 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-bold text-rose-300">90일 장기 미접속으로 잠긴 계정입니다.</p>
+                    <p className="text-[11px] text-rose-200/80 mt-0.5">
+                      최근 {editingAdminInactiveDays}일간 접속 이력이 없어 로그인이 차단되었습니다.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={unlockingAdminId === editingAdminId}
+                  onClick={() =>
+                    handleUnlockAdminUser({
+                      id: editingAdminId,
+                      name: newAdminName,
+                      username: newAdminUsername,
+                    })
+                  }
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold shrink-0 transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  <Unlock size={12} />
+                  <span>{unlockingAdminId === editingAdminId ? '해제 중...' : '잠금 해제'}</span>
+                </button>
               </div>
             )}
 
