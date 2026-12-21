@@ -1,8 +1,10 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect, useLayoutEffect } from 'react';
 import { ChevronDown, Maximize } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion, useScroll, useSpring } from 'framer-motion';
+
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 interface TimelineEvent {
   year: string;
@@ -114,6 +116,185 @@ function filterTimeline(
   });
 
   return filteredEras;
+}
+
+interface CompanyTimelineSectionProps {
+  filteredTimeline: TimelineEra[];
+  openEras: boolean[];
+  toggleEra: (index: number) => void;
+  selectedCategory: string;
+  animKey: number;
+  isEn: boolean;
+}
+
+function CompanyTimelineSection({
+  filteredTimeline,
+  openEras,
+  toggleEra,
+  selectedCategory,
+  animKey,
+  isEn,
+}: CompanyTimelineSectionProps) {
+  const timelineRef = useRef<HTMLDivElement>(null);
+  const [uniformRowHeight, setUniformRowHeight] = useState<number | null>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: timelineRef,
+    offset: ['start 85%', 'end 85%'],
+  });
+  const lineScaleY = useSpring(scrollYProgress, {
+    stiffness: 100,
+    damping: 24,
+    restDelta: 0.001,
+  });
+
+  useIsomorphicLayoutEffect(() => {
+    if (isEn) {
+      setUniformRowHeight(null);
+      return;
+    }
+
+    const container = timelineRef.current;
+    if (!container) return;
+
+    let cancelled = false;
+    const measure = () => {
+      if (cancelled) return;
+      const nodes = container.querySelectorAll<HTMLElement>('[data-timeline-row-inner="true"]');
+      let maxHeight = 0;
+      nodes.forEach((node) => {
+        const h = Math.ceil(node.offsetHeight);
+        if (h > maxHeight) maxHeight = h;
+      });
+      setUniformRowHeight((prev) => (maxHeight > 0 && prev !== maxHeight ? maxHeight : prev));
+    };
+
+    measure();
+
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      document.fonts.ready.then(measure);
+    }
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(measure);
+      observer.observe(container);
+      return () => {
+        cancelled = true;
+        observer.disconnect();
+      };
+    }
+
+    window.addEventListener('resize', measure);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('resize', measure);
+    };
+  }, [isEn, filteredTimeline]);
+
+  return (
+    <div ref={timelineRef} className="relative max-w-4xl mx-auto">
+      {/* Vertical Line (scroll-linked progressive draw) */}
+      {filteredTimeline.length > 0 && (
+        <motion.div
+          key={`line-${selectedCategory}-${animKey}`}
+          style={{ scaleY: lineScaleY }}
+          className="absolute left-[30px] md:left-[120px] top-4 bottom-0 w-0.5 bg-gradient-to-b from-gray-200 via-gray-200 to-transparent origin-top"
+        />
+      )}
+
+      {filteredTimeline.length === 0 ? (
+        <div className="text-center py-16 text-gray-400">
+          {isEn ? 'No timeline events found for this category.' : '해당 카테고리의 연혁 항목이 없습니다.'}
+        </div>
+      ) : (
+        filteredTimeline.map((era, reversedIndex) => {
+          const isOpen = openEras[reversedIndex] !== false;
+
+          return (
+            <div key={`${selectedCategory}-${animKey}-${reversedIndex}`} className="mb-12 md:mb-14 last:mb-0 relative group">
+              {/* Era Header */}
+              <motion.div
+                initial={{ opacity: 0, y: 28 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2, margin: '0px 0px -50px 0px' }}
+                transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+                className="flex items-center mb-5 md:mb-6 cursor-pointer outline-none"
+                onClick={() => toggleEra(reversedIndex)}
+              >
+                {/* Circle on line */}
+                <div className="absolute left-[30px] md:left-[120px] w-5 h-5 rounded-full bg-brand-green border-[4px] border-white shadow-sm -translate-x-[9px] z-10 group-hover:scale-125 transition-transform duration-300"></div>
+
+                <div
+                  className="ml-[60px] md:ml-[160px] bg-brand-green/5 border border-brand-green/20 px-5 py-2.5 rounded-2xl flex items-center flex-wrap hover:opacity-90 transition-opacity"
+                >
+                  <h4 className="text-lg md:text-xl font-black text-brand-green select-none flex items-center">
+                    {era.eraTitle}
+                    <ChevronDown
+                      className={`w-5 h-5 text-brand-green transition-transform duration-500 ease-in-out ml-3 ${isOpen ? '' : '-rotate-90'}`}
+                    />
+                  </h4>
+                </div>
+              </motion.div>
+
+              {/* Era Events (Smooth Accordion) */}
+              <div
+                className={`grid transition-all duration-500 ease-in-out ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
+              >
+                <div className="overflow-hidden">
+                  <div className="grid grid-cols-1 auto-rows-[1fr] gap-y-4 md:gap-y-5 pt-1 pb-2">
+                    {era.events.map((event, eventIndex) => (
+                      <motion.div
+                        key={`${selectedCategory}-${animKey}-${event.year}-${eventIndex}`}
+                        initial={{ opacity: 0, y: 28 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.2, margin: '0px 0px -50px 0px' }}
+                        transition={{ duration: 0.75, delay: 0.04, ease: [0.16, 1, 0.3, 1] }}
+                        className={uniformRowHeight === null && !isEn ? 'h-full md:min-h-[60px]' : 'h-full'}
+                        style={uniformRowHeight !== null ? { minHeight: `${uniformRowHeight}px` } : undefined}
+                      >
+                        <div
+                          data-timeline-row-inner="true"
+                          className="relative flex flex-col md:flex-row items-start group/event hover:-translate-y-0.5 transition-transform duration-300"
+                        >
+                          {/* Year */}
+                          <div className="ml-[60px] md:ml-0 md:absolute md:left-0 md:w-[96px] md:text-right pt-0.5 md:pt-0.5">
+                            <span
+                              className={`${
+                                event.year.length > 4 ? 'text-lg md:text-[19px]' : 'text-xl md:text-2xl'
+                              } font-extrabold text-gray-400 group-hover/event:text-brand-blue transition-colors duration-300 tracking-tight whitespace-nowrap`}
+                            >
+                              {event.year}
+                            </span>
+                          </div>
+
+                          {/* Dot on line */}
+                          <div className="absolute left-[30px] md:left-[120px] top-[9px] md:top-[11px] w-3 h-3 rounded-full bg-gray-300 border-[2px] border-white -translate-x-[5px] z-10 group-hover/event:bg-brand-blue group-hover/event:scale-[1.5] transition-all duration-300 shadow-sm"></div>
+
+                          {/* Details */}
+                          <div className="ml-[60px] md:ml-[160px] pl-5 flex-1 transition-all duration-300 mt-1 md:mt-0 pt-0.5 md:pt-0.5 pb-2">
+                            <ul className="space-y-2">
+                              {event.details.map((detail, dIndex) => {
+                                const cleanDetail = detail.replace(/^•\s*/, '');
+                                return (
+                                  <li key={dIndex} className="text-gray-600 leading-relaxed text-[15px] flex items-start break-keep">
+                                    <span className="font-medium">{cleanDetail}</span>
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          </div>
+                        </div>
+                      </motion.div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })
+      )}
+    </div>
+  );
 }
 
 export default function HistoryAccordion({ timelineData, isEn = false, mode = 'company' }: HistoryAccordionProps) {
@@ -386,9 +567,6 @@ export default function HistoryAccordion({ timelineData, isEn = false, mode = 'c
     );
   }
 
-  // Pre-calculate top-to-bottom sequential index for staggered cascade animation
-  let sequenceCounter = 0;
-
   return (
     <div className="relative w-full max-w-5xl mx-auto z-10">
       {/* Category Filter Buttons (그림 1 '전체보기' 버튼 디자인 100% 반영: 둥근 알약, border-gray-300, 폰트, hover & active) */}
@@ -413,107 +591,14 @@ export default function HistoryAccordion({ timelineData, isEn = false, mode = 'c
       </div>
 
       {/* Timeline Section */}
-      <div className="relative max-w-4xl mx-auto">
-        {/* Vertical Line */}
-        <motion.div
-          key={`line-${selectedCategory}-${animKey}`}
-          initial={{ scaleY: 0, opacity: 0 }}
-          animate={{ scaleY: 1, opacity: 1 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="absolute left-[30px] md:left-[120px] top-4 bottom-0 w-0.5 bg-gradient-to-b from-gray-200 via-gray-200 to-transparent origin-top"
-        />
-
-        {filteredTimeline.length === 0 ? (
-          <div className="text-center py-16 text-gray-400">
-            {isEn ? 'No timeline events found for this category.' : '해당 카테고리의 연혁 항목이 없습니다.'}
-          </div>
-        ) : (
-          filteredTimeline.map((era, reversedIndex) => {
-            const isOpen = openEras[reversedIndex] !== false;
-            const eraDelay = sequenceCounter++ * 0.06;
-
-            return (
-              <div key={`${selectedCategory}-${animKey}-${reversedIndex}`} className="mb-12 md:mb-14 last:mb-0 relative group">
-                {/* Era Header */}
-                <motion.div 
-                  initial={{ opacity: 0, y: -20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: eraDelay, ease: [0.22, 1, 0.36, 1] }}
-                  className="flex items-center mb-5 md:mb-6 cursor-pointer outline-none hover:opacity-90 transition-opacity"
-                  onClick={() => toggleEra(reversedIndex)}
-                >
-                  {/* Circle on line */}
-                  <div className="absolute left-[30px] md:left-[120px] w-5 h-5 rounded-full bg-brand-green border-[4px] border-white shadow-sm -translate-x-[9.5px] z-10 group-hover:scale-125 transition-transform duration-300"></div>
-                  
-                  <div 
-                    className="ml-[60px] md:ml-[160px] bg-brand-green/5 border border-brand-green/20 px-5 py-2.5 rounded-2xl flex items-center flex-wrap"
-                  >
-                    <h4 className="text-lg md:text-xl font-black text-brand-green select-none flex items-center">
-                      {era.eraTitle}
-                      <ChevronDown 
-                        className={`w-5 h-5 text-brand-green transition-transform duration-500 ease-in-out ml-3 ${isOpen ? '' : '-rotate-90'}`} 
-                      />
-                    </h4>
-                  </div>
-                </motion.div>
-
-                {/* Era Events (Smooth Accordion) */}
-                <div 
-                  className={`grid transition-all duration-500 ease-in-out ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
-                >
-                  <div className="overflow-hidden">
-                    <div className="space-y-4 md:space-y-5 pt-1 pb-2">
-                      {era.events.map((event, eventIndex) => {
-                        const eventDelay = sequenceCounter++ * 0.06;
-                        return (
-                        <motion.div 
-                          key={`${selectedCategory}-${animKey}-${event.year}-${eventIndex}`}
-                          initial={{ opacity: 0, y: -20 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.5, delay: eventDelay, ease: [0.22, 1, 0.36, 1] }}
-                        >
-                          <div className="relative flex flex-col md:flex-row items-start group/event hover:-translate-y-0.5 transition-transform duration-300">
-                          
-                            {/* Year */}
-                            <div className="ml-[60px] md:ml-0 md:absolute md:left-0 md:w-[96px] md:text-right pt-0.5 md:pt-0.5">
-                              <span
-                                className={`${
-                                  event.year.length > 4 ? 'text-lg md:text-[19px]' : 'text-xl md:text-2xl'
-                                } font-extrabold text-gray-400 group-hover/event:text-brand-blue transition-colors duration-300 tracking-tight whitespace-nowrap`}
-                              >
-                                {event.year}
-                              </span>
-                            </div>
-
-                            {/* Dot on line */}
-                            <div className="absolute left-[30px] md:left-[120px] top-[9px] md:top-[11px] w-3 h-3 rounded-full bg-gray-300 border-[2px] border-white -translate-x-[5px] z-10 group-hover/event:bg-brand-blue group-hover/event:scale-[1.5] transition-all duration-300 shadow-sm"></div>
-
-                            {/* Details */}
-                            <div className="ml-[60px] md:ml-[160px] pl-5 flex-1 transition-all duration-300 mt-1 md:mt-0 pt-0.5 md:pt-0.5 pb-2">
-                              <ul className="space-y-2">
-                                {event.details.map((detail, dIndex) => {
-                                  const cleanDetail = detail.replace(/^•\s*/, '');
-                                  return (
-                                    <li key={dIndex} className="text-gray-600 leading-relaxed text-[15px] flex items-start break-keep">
-                                      <span className="font-medium">{cleanDetail}</span>
-                                    </li>
-                                  );
-                                })}
-                              </ul>
-                            </div>
-                          </div>
-                        </motion.div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-
-              </div>
-            );
-          })
-        )}
-      </div>
+      <CompanyTimelineSection
+        filteredTimeline={filteredTimeline}
+        openEras={openEras}
+        toggleEra={toggleEra}
+        selectedCategory={selectedCategory}
+        animKey={animKey}
+        isEn={isEn}
+      />
     </div>
   );
 }
