@@ -598,16 +598,16 @@ export default async function AboutCatchAllPage({ params }: Params) {
 
         return (
           <div className="space-y-10 animate-fade-in-up">
-            {/* Business Area Hero Visual (Dark left -> gradual brighten center -> crisp right original photo) */}
+            {/* Business Area Hero Visual (Exact same 96px side padding, 500px height & 32px radius as Overview banner) */}
             <div
               style={{
                 width: '100vw',
                 marginLeft: 'calc(50% - 50vw)',
               }}
-              className="px-4 sm:px-6 lg:px-10 mb-12 md:mb-16"
+              className="px-[24px] md:px-[64px] lg:px-[96px] mb-12 md:mb-16"
             >
               <div
-                className="relative w-full aspect-[21/9] min-h-[360px] max-h-[580px] rounded-[24px] sm:rounded-[32px] overflow-hidden shadow-lg"
+                className="relative w-full h-[320px] sm:h-[380px] md:h-[440px] lg:h-[500px] rounded-[32px] overflow-hidden border border-gray-200 shadow-2xl"
                 style={{
                   background:
                     'linear-gradient(90deg, #111b28 0%, #162130 22%, #243040 34%, #45505e 44%, #747d88 52%, #a2a9b0 59%, #c0c4c8 66%)',
@@ -636,10 +636,10 @@ export default async function AboutCatchAllPage({ params }: Params) {
                 {/* Mobile Readability Scrim */}
                 <div className="absolute inset-0 md:hidden bg-gradient-to-r from-[#111b28]/95 via-[#111b28]/75 to-[#111b28]/35 pointer-events-none" />
 
-                {/* Top-Left Text Overlay (Regular Weight) */}
-                <div className="absolute inset-0 z-10 flex items-start justify-start px-7 sm:px-12 md:px-14 lg:px-20 pt-6 sm:pt-8 md:pt-10 lg:pt-12 xl:pt-14 pb-8">
+                {/* Left-Center Text Overlay (Vertically Centered, Regular Weight) */}
+                <div className="absolute inset-0 z-10 flex items-center justify-start px-7 sm:px-12 md:px-14 lg:px-16 py-8">
                   <div className="max-w-full md:max-w-[58%] text-left animate-fade-in-up">
-                    <h2 className="text-lg sm:text-xl md:text-2xl lg:text-[28px] xl:text-[34px] font-pretendard font-normal text-white leading-snug tracking-tight break-keep drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)] space-y-2 sm:space-y-2.5 md:space-y-3">
+                    <h2 className="text-lg sm:text-xl md:text-2xl lg:text-[26px] xl:text-[32px] font-pretendard font-normal text-white leading-snug tracking-tight break-keep drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)] space-y-2 sm:space-y-2.5 md:space-y-3">
                       <span className="block">Dasan Pharmaceutical</span>
                       <span className="block">has secured high value-added business growth</span>
                       <span className="block">

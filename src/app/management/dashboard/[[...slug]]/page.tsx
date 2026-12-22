@@ -8084,7 +8084,7 @@ export default function AdminDashboardPage() {
                                     >
                                       <img src={heroImg} alt="Business Hero" className="w-full h-full object-cover object-[35%_32%]" />
                                     </div>
-                                    <div className="absolute inset-0 z-10 flex items-start justify-start px-5 sm:px-7 pt-3.5 sm:pt-5 pb-4">
+                                    <div className="absolute inset-0 z-10 flex items-center justify-start px-5 sm:px-7 py-4">
                                       <div className="max-w-full text-left">
                                         <h2 className="text-xs sm:text-sm md:text-[15px] lg:text-base font-pretendard font-normal text-white leading-snug tracking-tight break-keep drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)] space-y-1 sm:space-y-1.5">
                                           {introLines.map((line, lIdx) => {

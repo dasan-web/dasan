@@ -634,16 +634,16 @@ export default async function AboutCatchAllPage({ params }: Params) {
 
         return (
           <div className="space-y-10 animate-fade-in-up">
-            {/* 사업영역 대표 비주얼 (좌측 다크 → 중앙 점진적 밝아짐 → 우측 원본 사진 자연 블렌딩) */}
+            {/* 사업영역 대표 비주얼 (기업개요 배너와 동일한 좌우 여백 96px · 높이 500px · 라운딩 32px 적용) */}
             <div
               style={{
                 width: '100vw',
                 marginLeft: 'calc(50% - 50vw)',
               }}
-              className="px-4 sm:px-6 lg:px-10 mb-12 md:mb-16"
+              className="px-[24px] md:px-[64px] lg:px-[96px] mb-12 md:mb-16"
             >
               <div
-                className="relative w-full aspect-[21/9] min-h-[360px] max-h-[580px] rounded-[24px] sm:rounded-[32px] overflow-hidden shadow-lg"
+                className="relative w-full h-[320px] sm:h-[380px] md:h-[440px] lg:h-[500px] rounded-[32px] overflow-hidden border border-gray-200 shadow-2xl"
                 style={{
                   background:
                     'linear-gradient(90deg, #111b28 0%, #162130 22%, #243040 34%, #45505e 44%, #747d88 52%, #a2a9b0 59%, #c0c4c8 66%)',
@@ -672,10 +672,10 @@ export default async function AboutCatchAllPage({ params }: Params) {
                 {/* 모바일 가독성 스크림 */}
                 <div className="absolute inset-0 md:hidden bg-gradient-to-r from-[#111b28]/95 via-[#111b28]/75 to-[#111b28]/35 pointer-events-none" />
 
-                {/* 좌측 상단 텍스트 영역 (굵기 제거 + 한 줄 유지) */}
-                <div className="absolute inset-0 z-10 flex items-start justify-start px-7 sm:px-12 md:px-14 lg:px-20 pt-6 sm:pt-8 md:pt-10 lg:pt-12 xl:pt-14 pb-8">
+                {/* 좌측 중앙 텍스트 영역 (수직 중앙 정렬, 굵기 제거 + 한 줄 유지) */}
+                <div className="absolute inset-0 z-10 flex items-center justify-start px-7 sm:px-12 md:px-14 lg:px-16 py-8">
                   <div className="max-w-full text-left animate-fade-in-up">
-                    <h2 className="text-lg sm:text-xl md:text-2xl lg:text-[30px] xl:text-[36px] 2xl:text-[40px] font-pretendard font-normal text-white leading-snug tracking-tight break-keep drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)] space-y-2 sm:space-y-3 md:space-y-3.5">
+                    <h2 className="text-lg sm:text-xl md:text-2xl lg:text-[28px] xl:text-[34px] 2xl:text-[38px] font-pretendard font-normal text-white leading-snug tracking-tight break-keep drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)] space-y-2 sm:space-y-3 md:space-y-3.5">
                       {introLines.map((line, lIdx) => {
                         if (line.includes('Key Value Chain')) {
                           const [before, after] = line.split('Key Value Chain');
