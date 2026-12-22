@@ -137,16 +137,122 @@ function CompanyTimelineSection({
 }: CompanyTimelineSectionProps) {
   const timelineRef = useRef<HTMLDivElement>(null);
   const [uniformRowHeight, setUniformRowHeight] = useState<number | null>(null);
+  const itemRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const revealedRef = useRef<Set<string>>(new Set());
+  const prevResetKeyRef = useRef<string>(`${selectedCategory}-${animKey}`);
+  const [revealedMap, setRevealedMap] = useState<Record<string, boolean>>({});
+
+  const orderedIds = useMemo(() => {
+    const ids: string[] = [];
+    const prefix = `${selectedCategory}-${animKey}`;
+    filteredTimeline.forEach((era, reversedIndex) => {
+      ids.push(`${prefix}:era-${reversedIndex}`);
+      if (openEras[reversedIndex] !== false) {
+        era.events.forEach((_, eventIndex) => {
+          ids.push(`${prefix}:event-${reversedIndex}-${eventIndex}`);
+        });
+      }
+    });
+    return ids;
+  }, [filteredTimeline, openEras, selectedCategory, animKey]);
 
   const { scrollYProgress } = useScroll({
     target: timelineRef,
-    offset: ['start 85%', 'end 85%'],
+    offset: ['start 80%', 'end 80%'],
   });
   const lineScaleY = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 24,
+    stiffness: 45,
+    damping: 20,
+    mass: 1.1,
     restDelta: 0.001,
   });
+
+  useEffect(() => {
+    const resetKey = `${selectedCategory}-${animKey}`;
+    if (prevResetKeyRef.current !== resetKey) {
+      prevResetKeyRef.current = resetKey;
+      revealedRef.current = new Set();
+      setRevealedMap({});
+    }
+
+    let timerId: number | null = null;
+    let rafId: number | null = null;
+    let disposed = false;
+
+    const STEP_MS = 200;
+
+    const pump = () => {
+      if (disposed) return;
+
+      const viewportH = window.innerHeight || 900;
+      const triggerY = viewportH * 0.86;
+      const atBottom =
+        window.scrollY + viewportH >= document.documentElement.scrollHeight - 40;
+
+      const batchSkip: string[] = [];
+      let nextCandidate: string | null = null;
+
+      for (const id of orderedIds) {
+        if (revealedRef.current.has(id)) continue;
+        const el = itemRefs.current.get(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.bottom < 0) {
+          batchSkip.push(id);
+          continue;
+        }
+        if (atBottom || rect.top <= triggerY) {
+          nextCandidate = id;
+        }
+        break;
+      }
+
+      if (batchSkip.length > 0 || nextCandidate) {
+        const toAdd = [...batchSkip];
+        if (nextCandidate) toAdd.push(nextCandidate);
+        toAdd.forEach((id) => revealedRef.current.add(id));
+        setRevealedMap((prev) => {
+          const next = { ...prev };
+          toAdd.forEach((id) => {
+            next[id] = true;
+          });
+          return next;
+        });
+
+        if (nextCandidate && timerId === null) {
+          timerId = window.setTimeout(() => {
+            timerId = null;
+            pump();
+          }, STEP_MS);
+        }
+      }
+    };
+
+    const scheduleCheck = () => {
+      if (disposed || timerId !== null) return;
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        pump();
+      });
+    };
+
+    rafId = window.requestAnimationFrame(() => {
+      rafId = null;
+      pump();
+    });
+
+    window.addEventListener('scroll', scheduleCheck, { passive: true });
+    window.addEventListener('resize', scheduleCheck, { passive: true });
+
+    return () => {
+      disposed = true;
+      if (timerId !== null) window.clearTimeout(timerId);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleCheck);
+      window.removeEventListener('resize', scheduleCheck);
+    };
+  }, [orderedIds, selectedCategory, animKey]);
 
   useIsomorphicLayoutEffect(() => {
     if (isEn) {
@@ -209,15 +315,23 @@ function CompanyTimelineSection({
       ) : (
         filteredTimeline.map((era, reversedIndex) => {
           const isOpen = openEras[reversedIndex] !== false;
+          const eraId = `${selectedCategory}-${animKey}:era-${reversedIndex}`;
+          const isEraRevealed = !!revealedMap[eraId];
 
           return (
             <div key={`${selectedCategory}-${animKey}-${reversedIndex}`} className="mb-12 md:mb-14 last:mb-0 relative group">
               {/* Era Header */}
               <motion.div
-                initial={{ opacity: 0, y: 28 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2, margin: '0px 0px -50px 0px' }}
-                transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+                ref={(el) => {
+                  if (el) {
+                    itemRefs.current.set(eraId, el);
+                  } else {
+                    itemRefs.current.delete(eraId);
+                  }
+                }}
+                initial={{ opacity: 0, y: 32 }}
+                animate={isEraRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 32 }}
+                transition={{ duration: 1.05, ease: [0.22, 0.61, 0.36, 1] }}
                 className="flex items-center mb-5 md:mb-6 cursor-pointer outline-none"
                 onClick={() => toggleEra(reversedIndex)}
               >
@@ -230,7 +344,7 @@ function CompanyTimelineSection({
                   <h4 className="text-lg md:text-xl font-black text-brand-green select-none flex items-center">
                     {era.eraTitle}
                     <ChevronDown
-                      className={`w-5 h-5 text-brand-green transition-transform duration-500 ease-in-out ml-3 ${isOpen ? '' : '-rotate-90'}`}
+                      className={`w-5 h-5 text-brand-green transition-transform duration-700 ease-out ml-3 ${isOpen ? '' : '-rotate-90'}`}
                     />
                   </h4>
                 </div>
@@ -238,17 +352,27 @@ function CompanyTimelineSection({
 
               {/* Era Events (Smooth Accordion) */}
               <div
-                className={`grid transition-all duration-500 ease-in-out ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
+                className={`grid transition-all duration-700 ease-out ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
               >
                 <div className="overflow-hidden">
-                  <div className="grid grid-cols-1 auto-rows-[1fr] gap-y-4 md:gap-y-5 pt-1 pb-2">
-                    {era.events.map((event, eventIndex) => (
+                  <div className="grid grid-cols-1 auto-rows-[1fr] gap-y-4 md:gap-y-5 pt-1 pb-4">
+                    {era.events.map((event, eventIndex) => {
+                      const eventId = `${selectedCategory}-${animKey}:event-${reversedIndex}-${eventIndex}`;
+                      const isEventRevealed = !!revealedMap[eventId];
+
+                      return (
                       <motion.div
                         key={`${selectedCategory}-${animKey}-${event.year}-${eventIndex}`}
-                        initial={{ opacity: 0, y: 28 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, amount: 0.2, margin: '0px 0px -50px 0px' }}
-                        transition={{ duration: 0.75, delay: 0.04, ease: [0.16, 1, 0.3, 1] }}
+                        ref={(el) => {
+                          if (el) {
+                            itemRefs.current.set(eventId, el);
+                          } else {
+                            itemRefs.current.delete(eventId);
+                          }
+                        }}
+                        initial={{ opacity: 0, y: 32 }}
+                        animate={isEventRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 32 }}
+                        transition={{ duration: 1.05, ease: [0.22, 0.61, 0.36, 1] }}
                         className={uniformRowHeight === null && !isEn ? 'h-full md:min-h-[60px]' : 'h-full'}
                         style={uniformRowHeight !== null ? { minHeight: `${uniformRowHeight}px` } : undefined}
                       >
@@ -285,7 +409,8 @@ function CompanyTimelineSection({
                           </div>
                         </div>
                       </motion.div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               </div>
@@ -293,6 +418,322 @@ function CompanyTimelineSection({
           );
         })
       )}
+    </div>
+  );
+}
+
+interface RdTimelineCardsProps {
+  filteredTimeline: TimelineEra[];
+  openRdEras: Set<string>;
+  toggleRdEra: (eraTitle: string) => void;
+  selectedCategory: string;
+  animKey: number;
+  isEn: boolean;
+  isAllSelected: boolean;
+}
+
+function RdTimelineCards({
+  filteredTimeline,
+  openRdEras,
+  toggleRdEra,
+  selectedCategory,
+  animKey,
+  isEn,
+  isAllSelected,
+}: RdTimelineCardsProps) {
+  const itemRefs = useRef<Map<string, HTMLElement>>(new Map());
+  const revealedRef = useRef<Set<string>>(new Set());
+  const prevResetKeyRef = useRef<string>(`${selectedCategory}-${animKey}`);
+  const [revealedMap, setRevealedMap] = useState<Record<string, boolean>>({});
+
+  const cardsData = useMemo(() => {
+    return filteredTimeline.map((era) => {
+      const flatItems = era.events.flatMap((event) =>
+        event.details.map((raw) => {
+          const clean = raw.replace(/^•\s*/, '').trim();
+          const dateMatch = clean.match(/^(\d{4}(?:\.\d{2})?)\s+([\s\S]+)$/);
+          return {
+            raw: clean,
+            dateLabel: dateMatch ? dateMatch[1] : event.year || '',
+            text: dateMatch ? dateMatch[2] : clean,
+          };
+        })
+      );
+
+      const totalCount = flatItems.length;
+      let breakdownText = '';
+      if (isAllSelected && totalCount > 0) {
+        const order = isEn
+          ? ['Approval', 'Patent', 'Bioequivalence']
+          : ['품목허가', '특허', '생물학적 동등성'];
+        const counts: Record<string, number> = {};
+        flatItems.forEach((item) => {
+          const cats = getCategories(item.raw, isEn, 'rd');
+          cats.forEach((c) => {
+            counts[c] = (counts[c] || 0) + 1;
+          });
+        });
+        const parts = order
+          .filter((key) => (counts[key] || 0) > 0)
+          .map((key) => `${key} ${counts[key]}`);
+        breakdownText = parts.join(' · ');
+      }
+
+      return { era, flatItems, totalCount, breakdownText };
+    });
+  }, [filteredTimeline, isAllSelected, isEn]);
+
+  const orderedIds = useMemo(() => {
+    const ids: string[] = [];
+    const prefix = `${selectedCategory}-${animKey}`;
+    cardsData.forEach((card, eraIndex) => {
+      ids.push(`${prefix}:card-${eraIndex}`);
+      if (openRdEras.has(card.era.eraTitle)) {
+        card.flatItems.forEach((_, idx) => {
+          ids.push(`${prefix}:item-${eraIndex}-${idx}`);
+        });
+      }
+    });
+    return ids;
+  }, [cardsData, openRdEras, selectedCategory, animKey]);
+
+  useEffect(() => {
+    const resetKey = `${selectedCategory}-${animKey}`;
+    if (prevResetKeyRef.current !== resetKey) {
+      prevResetKeyRef.current = resetKey;
+      revealedRef.current = new Set();
+      setRevealedMap({});
+    } else {
+      const activeSet = new Set(orderedIds);
+      let pruned = false;
+      revealedRef.current.forEach((id) => {
+        if (!activeSet.has(id)) {
+          revealedRef.current.delete(id);
+          pruned = true;
+        }
+      });
+      if (pruned) {
+        setRevealedMap((prev) => {
+          const next: Record<string, boolean> = {};
+          Object.keys(prev).forEach((k) => {
+            if (activeSet.has(k)) next[k] = prev[k];
+          });
+          return next;
+        });
+      }
+    }
+
+    let timerId: number | null = null;
+    let rafId: number | null = null;
+    let disposed = false;
+
+    const STEP_MS = 120;
+
+    const pump = () => {
+      if (disposed) return;
+
+      const viewportH = window.innerHeight || 900;
+      const triggerY = viewportH * 0.88;
+      const atBottom =
+        window.scrollY + viewportH >= document.documentElement.scrollHeight - 40;
+
+      const batchSkip: string[] = [];
+      let nextCandidate: string | null = null;
+
+      for (const id of orderedIds) {
+        if (revealedRef.current.has(id)) continue;
+        const el = itemRefs.current.get(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.bottom < 0) {
+          batchSkip.push(id);
+          continue;
+        }
+        if (atBottom || rect.top <= triggerY) {
+          nextCandidate = id;
+        }
+        break;
+      }
+
+      if (batchSkip.length > 0 || nextCandidate) {
+        const toAdd = [...batchSkip];
+        if (nextCandidate) toAdd.push(nextCandidate);
+        toAdd.forEach((id) => revealedRef.current.add(id));
+        setRevealedMap((prev) => {
+          const next = { ...prev };
+          toAdd.forEach((id) => {
+            next[id] = true;
+          });
+          return next;
+        });
+
+        if (nextCandidate && timerId === null) {
+          timerId = window.setTimeout(() => {
+            timerId = null;
+            pump();
+          }, STEP_MS);
+        }
+      }
+    };
+
+    const scheduleCheck = () => {
+      if (disposed || timerId !== null) return;
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        pump();
+      });
+    };
+
+    rafId = window.requestAnimationFrame(() => {
+      rafId = null;
+      pump();
+    });
+
+    window.addEventListener('scroll', scheduleCheck, { passive: true });
+    window.addEventListener('resize', scheduleCheck, { passive: true });
+
+    return () => {
+      disposed = true;
+      if (timerId !== null) window.clearTimeout(timerId);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleCheck);
+      window.removeEventListener('resize', scheduleCheck);
+    };
+  }, [orderedIds, selectedCategory, animKey]);
+
+  if (cardsData.length === 0) {
+    return (
+      <div className="text-center py-16 text-gray-400 rounded-2xl border border-gray-200 bg-gray-50/50">
+        {isEn ? 'No timeline events found for this category.' : '해당 카테고리의 연혁 항목이 없습니다.'}
+      </div>
+    );
+  }
+
+  const prefix = `${selectedCategory}-${animKey}`;
+
+  return (
+    <div className="space-y-3.5 md:space-y-4 subpixel-antialiased">
+      {cardsData.map(({ era, flatItems, totalCount, breakdownText }, eraIndex) => {
+        const isOpen = openRdEras.has(era.eraTitle);
+        const cardId = `${prefix}:card-${eraIndex}`;
+        const isCardRevealed = !!revealedMap[cardId];
+
+        return (
+          <motion.div
+            key={`${selectedCategory}-${animKey}-${era.eraTitle}`}
+            ref={(el) => {
+              if (el) {
+                itemRefs.current.set(cardId, el);
+              } else {
+                itemRefs.current.delete(cardId);
+              }
+            }}
+            initial={{ opacity: 0, y: 32 }}
+            animate={isCardRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 32 }}
+            transition={{ duration: 0.95, ease: [0.22, 0.61, 0.36, 1] }}
+            className="rounded-xl sm:rounded-2xl border border-gray-300/90 bg-white overflow-hidden shadow-2xs transition-colors duration-200"
+          >
+            {/* Card Header Bar */}
+            <button
+              type="button"
+              onClick={() => toggleRdEra(era.eraTitle)}
+              aria-expanded={isOpen}
+              className={`relative w-full flex items-center justify-between gap-4 px-5 sm:px-6 py-4 sm:py-4.5 text-left transition-colors duration-200 cursor-pointer select-none ${
+                isOpen
+                  ? 'bg-[#f3f5f4] border-b border-gray-200/90'
+                  : 'bg-[#f3f5f4] hover:bg-[#ecefed]'
+              }`}
+            >
+              {isOpen && (
+                <span
+                  aria-hidden="true"
+                  className="absolute left-0 top-0 bottom-0 w-[5px] bg-brand-green"
+                />
+              )}
+
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 pl-1">
+                <h4 className="text-[19px] sm:text-[21px] font-black text-black tracking-tight">
+                  {era.eraTitle}
+                </h4>
+                <span className="text-[15px] sm:text-base font-bold text-black">
+                  {isEn ? `${totalCount} items` : `총 ${totalCount}건`}
+                </span>
+                {breakdownText && (
+                  <span className="text-[13px] sm:text-[14.5px] font-semibold text-gray-700">
+                    ({breakdownText})
+                  </span>
+                )}
+              </div>
+
+              <ChevronDown
+                className={`w-5 h-5 shrink-0 transition-transform duration-500 ease-out ${
+                  isOpen ? 'text-brand-green rotate-180' : 'text-black'
+                }`}
+              />
+            </button>
+
+            {/* Card Body: 2-Column Responsive Grid */}
+            <div
+              className={`grid transition-all duration-700 ease-out ${
+                isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+              }`}
+            >
+              <div className="overflow-hidden">
+                <div className="bg-white px-6 sm:px-8 py-6 sm:py-7">
+                  <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-8 lg:gap-x-12 gap-y-4 sm:gap-y-5">
+                    {flatItems.map((entry, idx) => {
+                      const itemId = `${prefix}:item-${eraIndex}-${idx}`;
+                      const isItemRevealed = isOpen && !!revealedMap[itemId];
+
+                      return (
+                        <motion.li
+                          key={`${selectedCategory}-${animKey}-${era.eraTitle}-${idx}`}
+                          ref={(el) => {
+                            if (el) {
+                              itemRefs.current.set(itemId, el);
+                            } else {
+                              itemRefs.current.delete(itemId);
+                            }
+                          }}
+                          initial={{ opacity: 0, y: 20 }}
+                          animate={
+                            isItemRevealed
+                              ? { opacity: 1, y: 0 }
+                              : { opacity: 0, y: 20 }
+                          }
+                          transition={{ duration: 0.85, ease: [0.22, 0.61, 0.36, 1] }}
+                          className="flex items-start gap-2.5 text-[15px] sm:text-[16px] leading-[1.65] tracking-[-0.01em] break-keep"
+                        >
+                          <span className="mt-[10px] w-1.5 h-1.5 rounded-full bg-brand-green shrink-0" />
+                          {entry.dateLabel && (
+                            <span className="font-extrabold text-black tabular-nums whitespace-nowrap shrink-0 min-w-[66px]">
+                              {entry.dateLabel}
+                            </span>
+                          )}
+                          <span className="font-semibold text-black flex-1">
+                            {entry.text
+                              .split(/(\(등록번호[^)]+\))/g)
+                              .map((part, pIdx) =>
+                                /^\(등록번호[^)]+\)$/.test(part) ? (
+                                  <span key={pIdx} className="inline-block whitespace-nowrap">
+                                    {part}
+                                  </span>
+                                ) : (
+                                  <React.Fragment key={pIdx}>{part}</React.Fragment>
+                                )
+                              )}
+                          </span>
+                        </motion.li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        );
+      })}
     </div>
   );
 }
@@ -346,9 +787,9 @@ export default function HistoryAccordion({ timelineData, isEn = false, mode = 'c
   // Keep eras open by default for company timeline
   const [openEras, setOpenEras] = useState<boolean[]>(timelineData.map(() => true));
 
-  // For RD mode: default to first era expanded and others collapsed (matching card accordion design)
+  // For RD mode: expand all eras by default
   const [openRdEras, setOpenRdEras] = useState<Set<string>>(
-    () => new Set(timelineData.length > 0 ? [timelineData[0].eraTitle] : [])
+    () => new Set(timelineData.map((era) => era.eraTitle))
   );
 
   const toggleEra = (index: number) => {
@@ -375,12 +816,8 @@ export default function HistoryAccordion({ timelineData, isEn = false, mode = 'c
     setSelectedCategory(catId);
     setAnimKey(prev => prev + 1);
     if (mode === 'rd') {
-      if (catId === '전체' || catId === 'All') {
-        setOpenRdEras(new Set(timelineData.length > 0 ? [timelineData[0].eraTitle] : []));
-      } else {
-        const nextFiltered = filterTimeline(timelineData, catId, isEn, 'rd');
-        setOpenRdEras(new Set(nextFiltered.map(e => e.eraTitle)));
-      }
+      const nextFiltered = filterTimeline(timelineData, catId, isEn, 'rd');
+      setOpenRdEras(new Set(nextFiltered.map((e) => e.eraTitle)));
       return;
     }
     // Expand all eras on category change
@@ -416,7 +853,7 @@ export default function HistoryAccordion({ timelineData, isEn = false, mode = 'c
                   className={`rounded-full px-5 sm:px-6 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold transition-all duration-300 cursor-pointer select-none active:scale-95 border ${
                     isActive
                       ? 'bg-brand-green text-white border-brand-green font-bold'
-                      : 'bg-white text-gray-900 border-gray-300 hover:bg-brand-green hover:text-white hover:border-brand-green'
+                      : 'bg-white text-gray-900 border-gray-300 hover:bg-gray-50 hover:border-gray-300'
                   }`}
                 >
                   {cat.label}
@@ -435,134 +872,16 @@ export default function HistoryAccordion({ timelineData, isEn = false, mode = 'c
           </button>
         </div>
 
-        {/* Era Accordion Cards */}
-        {filteredTimeline.length === 0 ? (
-          <div className="text-center py-16 text-gray-400 rounded-2xl border border-gray-200 bg-gray-50/50">
-            {isEn ? 'No timeline events found for this category.' : '해당 카테고리의 연혁 항목이 없습니다.'}
-          </div>
-        ) : (
-          <div className="space-y-3.5 md:space-y-4 subpixel-antialiased">
-            {filteredTimeline.map((era) => {
-              const isOpen = openRdEras.has(era.eraTitle);
-              const flatItems = era.events.flatMap((event) =>
-                event.details.map((raw) => {
-                  const clean = raw.replace(/^•\s*/, '').trim();
-                  const dateMatch = clean.match(/^(\d{4}(?:\.\d{2})?)\s+([\s\S]+)$/);
-                  return {
-                    raw: clean,
-                    dateLabel: dateMatch ? dateMatch[1] : event.year || '',
-                    text: dateMatch ? dateMatch[2] : clean,
-                  };
-                })
-              );
-
-              const totalCount = flatItems.length;
-              let breakdownText = '';
-              if (isAllSelected && totalCount > 0) {
-                const order = isEn
-                  ? ['Approval', 'Patent', 'Bioequivalence']
-                  : ['품목허가', '특허', '생물학적 동등성'];
-                const counts: Record<string, number> = {};
-                flatItems.forEach((item) => {
-                  const cats = getCategories(item.raw, isEn, 'rd');
-                  cats.forEach((c) => {
-                    counts[c] = (counts[c] || 0) + 1;
-                  });
-                });
-                const parts = order
-                  .filter((key) => (counts[key] || 0) > 0)
-                  .map((key) => `${key} ${counts[key]}`);
-                breakdownText = parts.join(' · ');
-              }
-
-              return (
-                <div
-                  key={`${selectedCategory}-${era.eraTitle}`}
-                  className="rounded-xl sm:rounded-2xl border border-gray-300/90 bg-white overflow-hidden shadow-2xs transition-colors duration-200"
-                >
-                  {/* Card Header Bar */}
-                  <button
-                    type="button"
-                    onClick={() => toggleRdEra(era.eraTitle)}
-                    aria-expanded={isOpen}
-                    className={`relative w-full flex items-center justify-between gap-4 px-5 sm:px-6 py-4 sm:py-4.5 text-left transition-colors duration-200 cursor-pointer select-none ${
-                      isOpen
-                        ? 'bg-[#f3f5f4] border-b border-gray-200/90'
-                        : 'bg-[#f3f5f4] hover:bg-[#ecefed]'
-                    }`}
-                  >
-                    {isOpen && (
-                      <span
-                        aria-hidden="true"
-                        className="absolute left-0 top-0 bottom-0 w-[5px] bg-brand-green"
-                      />
-                    )}
-
-                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 pl-1">
-                      <h4 className="text-[19px] sm:text-[21px] font-black text-black tracking-tight">
-                        {era.eraTitle}
-                      </h4>
-                      <span className="text-[15px] sm:text-base font-bold text-black">
-                        {isEn ? `${totalCount} items` : `총 ${totalCount}건`}
-                      </span>
-                      {breakdownText && (
-                        <span className="text-[13px] sm:text-[14.5px] font-semibold text-gray-700">
-                          ({breakdownText})
-                        </span>
-                      )}
-                    </div>
-
-                    <ChevronDown
-                      className={`w-5 h-5 shrink-0 transition-transform duration-300 ease-in-out ${
-                        isOpen ? 'text-brand-green rotate-180' : 'text-black'
-                      }`}
-                    />
-                  </button>
-
-                  {/* Card Body: 2-Column Responsive Grid */}
-                  <div
-                    className={`grid transition-all duration-300 ease-in-out ${
-                      isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
-                    }`}
-                  >
-                    <div className="overflow-hidden">
-                      <div className="bg-white px-6 sm:px-8 py-6 sm:py-7">
-                        <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-8 lg:gap-x-12 gap-y-4 sm:gap-y-5">
-                          {flatItems.map((entry, idx) => (
-                            <li
-                              key={`${era.eraTitle}-${idx}`}
-                              className="flex items-start gap-2.5 text-[15px] sm:text-[16px] leading-[1.65] tracking-[-0.01em] break-keep"
-                            >
-                              <span className="mt-[10px] w-1.5 h-1.5 rounded-full bg-brand-green shrink-0" />
-                              {entry.dateLabel && (
-                                <span className="font-extrabold text-black tabular-nums whitespace-nowrap shrink-0 min-w-[66px]">
-                                  {entry.dateLabel}
-                                </span>
-                              )}
-                              <span className="font-semibold text-black flex-1">
-                                {entry.text
-                                  .split(/(\(등록번호[^)]+\))/g)
-                                  .map((part, pIdx) =>
-                                    /^\(등록번호[^)]+\)$/.test(part) ? (
-                                      <span key={pIdx} className="inline-block whitespace-nowrap">
-                                        {part}
-                                      </span>
-                                    ) : (
-                                      <React.Fragment key={pIdx}>{part}</React.Fragment>
-                                    )
-                                  )}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
+        {/* Era Accordion Cards (Sequential Smooth Reveal) */}
+        <RdTimelineCards
+          filteredTimeline={filteredTimeline}
+          openRdEras={openRdEras}
+          toggleRdEra={toggleRdEra}
+          selectedCategory={selectedCategory}
+          animKey={animKey}
+          isEn={isEn}
+          isAllSelected={isAllSelected}
+        />
       </div>
     );
   }
@@ -580,8 +899,8 @@ export default function HistoryAccordion({ timelineData, isEn = false, mode = 'c
               onClick={() => handleCategorySelect(cat.id)}
               className={`rounded-full px-5 sm:px-6 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold transition-all duration-300 cursor-pointer select-none active:scale-95 border ${
                 isActive
-                  ? 'bg-brand-green text-white border-brand-green shadow-green-glow font-bold'
-                  : 'bg-white text-gray-900 border-gray-300 hover:bg-brand-green hover:text-white hover:border-brand-green hover:shadow-green-glow'
+                  ? 'bg-brand-green text-white border-brand-green font-bold'
+                  : 'bg-white text-gray-900 border-gray-300 hover:bg-gray-50 hover:border-gray-300'
               }`}
             >
               {cat.label}

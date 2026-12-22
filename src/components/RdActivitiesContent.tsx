@@ -60,14 +60,14 @@ export default function RdActivitiesContent({ dbContent }: RdActivitiesContentPr
 
           <div className="relative z-10 space-y-4 sm:space-y-5 w-full">
             {Array.isArray(data.platformBullets) && data.platformBullets.some((b) => b.trim()) && (
-              <ul className="space-y-2.5 pt-2 text-sm sm:text-base md:text-[16.5px] text-slate-700 leading-relaxed break-keep">
+              <ul className="space-y-3 pt-2 text-base sm:text-lg md:text-[20px] text-slate-700 leading-relaxed break-keep">
                 {data.platformBullets.map((bullet, idx) => {
                   const trimmed = bullet.trim();
                   if (!trimmed) return null;
                   const segments = trimmed.split(/(\*\*[^*]+\*\*)/g);
                   return (
-                    <li key={idx} className="flex items-start gap-2.5">
-                      <span className="mt-2.5 w-1.5 h-1.5 rounded-full bg-slate-900 shrink-0" />
+                    <li key={idx} className="flex items-start gap-3">
+                      <span className="mt-[10px] sm:mt-[11px] md:mt-[12px] w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-slate-900 shrink-0" />
                       <span>
                         {segments.map((seg, sIdx) =>
                           seg.startsWith('**') && seg.endsWith('**') ? (
@@ -93,12 +93,12 @@ export default function RdActivitiesContent({ dbContent }: RdActivitiesContentPr
       {/* ========================================================================= */}
       <section
         id="rd-history"
-        className="space-y-5 bg-white pt-4 md:pt-5 pb-6 md:pb-12 px-0 relative overflow-hidden"
+        className="space-y-5 bg-white pt-12 md:pt-16 pb-6 md:pb-12 px-0 relative overflow-hidden"
       >
         {/* Header (좌측 끝단 정렬) */}
         <div className="text-left mb-5 relative z-10 w-full">
           <h3
-            className="text-xl md:text-2xl font-pretendard font-black text-gray-900 tracking-tight animate-fade-in-up"
+            className="text-2xl md:text-3xl lg:text-[34px] font-pretendard font-black text-gray-900 tracking-tight leading-tight animate-fade-in-up"
             style={{ animationDelay: '200ms' }}
           >
             {data.historyTitle || '연구 활동 연혁'}
