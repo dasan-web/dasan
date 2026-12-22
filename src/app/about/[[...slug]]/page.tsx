@@ -634,44 +634,63 @@ export default async function AboutCatchAllPage({ params }: Params) {
 
         return (
           <div className="space-y-10 animate-fade-in-up">
-            {/* 사업영역 대표 비주얼 (21:9 와이드 화면 - 상단 좌측 텍스트 오버레이) */}
-            <div 
+            {/* 사업영역 대표 비주얼 (좌측 다크 → 중앙 점진적 밝아짐 → 우측 원본 사진 자연 블렌딩) */}
+            <div
               style={{
                 width: '100vw',
                 marginLeft: 'calc(50% - 50vw)',
               }}
-              className="relative w-screen aspect-[21/9] min-h-[380px] max-h-[680px] overflow-hidden bg-slate-900 shadow-md mb-12 md:mb-16"
+              className="px-4 sm:px-6 lg:px-10 mb-12 md:mb-16"
             >
-              <Image 
-                src={bizData.heroImage} 
-                alt="다산제약 사업영역 비주얼" 
-                fill
-                priority
-                unoptimized={true}
-                className="object-cover object-center"
-              />
+              <div
+                className="relative w-full aspect-[21/9] min-h-[360px] max-h-[580px] rounded-[24px] sm:rounded-[32px] overflow-hidden shadow-lg"
+                style={{
+                  background:
+                    'linear-gradient(90deg, #111b28 0%, #162130 22%, #243040 34%, #45505e 44%, #747d88 52%, #a2a9b0 59%, #c0c4c8 66%)',
+                }}
+              >
+                {/* 우측 원본 사진 영역 (좌측 경계가 중앙 배경과 서서히 어우러지도록 마스크 블렌딩) */}
+                <div
+                  className="absolute inset-y-0 right-0 w-full md:w-[58%] lg:w-[54%]"
+                  style={{
+                    WebkitMaskImage:
+                      'linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.08) 6%, rgba(0, 0, 0, 0.32) 14%, rgba(0, 0, 0, 0.68) 23%, rgba(0, 0, 0, 0.92) 31%, #000000 38%, #000000 100%)',
+                    maskImage:
+                      'linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.08) 6%, rgba(0, 0, 0, 0.32) 14%, rgba(0, 0, 0, 0.68) 23%, rgba(0, 0, 0, 0.92) 31%, #000000 38%, #000000 100%)',
+                  }}
+                >
+                  <Image 
+                    src={bizData.heroImage} 
+                    alt="다산제약 사업영역 비주얼" 
+                    fill
+                    priority
+                    unoptimized={true}
+                    className="object-cover object-[35%_32%]"
+                  />
+                </div>
 
-              {/* 좌측 텍스트 가독성을 위한 은은한 소프트 그라데이션 */}
-              <div className="absolute inset-0 bg-gradient-to-r from-white/80 via-white/40 to-transparent pointer-events-none" />
+                {/* 모바일 가독성 스크림 */}
+                <div className="absolute inset-0 md:hidden bg-gradient-to-r from-[#111b28]/95 via-[#111b28]/75 to-[#111b28]/35 pointer-events-none" />
 
-              {/* 파란색 표시부분 (상단 좌측 텍스트 영역) */}
-              <div className="absolute inset-0 flex items-start justify-start p-6 sm:p-10 md:p-14 lg:p-16">
-                <div className="max-w-2xl lg:max-w-3xl xl:max-w-4xl text-left animate-fade-in-up">
-                  <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[40px] xl:text-[45px] font-pretendard font-extrabold text-gray-900 leading-snug tracking-tight break-keep drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)] space-y-3 sm:space-y-4 md:space-y-5 lg:space-y-6">
-                    {introLines.map((line, lIdx) => {
-                      if (line.includes('Key Value Chain')) {
-                        const [before, after] = line.split('Key Value Chain');
+                {/* 좌측 상단 텍스트 영역 (굵기 제거 + 한 줄 유지) */}
+                <div className="absolute inset-0 z-10 flex items-start justify-start px-7 sm:px-12 md:px-14 lg:px-20 pt-6 sm:pt-8 md:pt-10 lg:pt-12 xl:pt-14 pb-8">
+                  <div className="max-w-full text-left animate-fade-in-up">
+                    <h2 className="text-lg sm:text-xl md:text-2xl lg:text-[30px] xl:text-[36px] 2xl:text-[40px] font-pretendard font-normal text-white leading-snug tracking-tight break-keep drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)] space-y-2 sm:space-y-3 md:space-y-3.5">
+                      {introLines.map((line, lIdx) => {
+                        if (line.includes('Key Value Chain')) {
+                          const [before, after] = line.split('Key Value Chain');
+                          return (
+                            <span key={lIdx} className="block md:whitespace-nowrap">
+                              {before}<span className="text-[#47cc73] font-normal">Key Value Chain</span>{after}
+                            </span>
+                          );
+                        }
                         return (
-                          <span key={lIdx} className="block">
-                            {before}<span className="text-[#2f7847] font-black">Key Value Chain</span>{after}
-                          </span>
+                          <span key={lIdx} className="block md:whitespace-nowrap">{line}</span>
                         );
-                      }
-                      return (
-                        <span key={lIdx} className="block">{line}</span>
-                      );
-                    })}
-                  </h2>
+                      })}
+                    </h2>
+                  </div>
                 </div>
               </div>
             </div>

@@ -8065,24 +8065,39 @@ export default function AdminDashboardPage() {
 
                               return (
                                 <div className="space-y-6">
-                                  {/* Top Hero Banner Mockup (21:9 와이드 화면 - 상단 좌측 텍스트 오버레이) */}
-                                  <div className="relative aspect-[21/9] rounded-xl overflow-hidden shadow-sm bg-slate-900">
-                                    <img src={heroImg} alt="Business Hero" className="w-full h-full object-cover object-center" />
-                                    <div className="absolute inset-0 bg-gradient-to-r from-white/80 via-white/40 to-transparent pointer-events-none" />
-                                    <div className="absolute inset-0 flex items-start justify-start p-4 sm:p-6">
-                                      <div className="max-w-xl text-left">
-                                        <h2 className="text-sm sm:text-base md:text-lg lg:text-xl font-pretendard font-extrabold text-gray-900 leading-snug tracking-tight break-keep drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)] space-y-1.5 sm:space-y-2">
+                                  {/* Top Hero Banner Mockup (좌측 다크 → 중앙 점진적 밝아짐 → 우측 원본 사진 자연 블렌딩) */}
+                                  <div
+                                    className="relative aspect-[21/9] rounded-2xl overflow-hidden shadow-md"
+                                    style={{
+                                      background:
+                                        'linear-gradient(90deg, #111b28 0%, #162130 22%, #243040 34%, #45505e 44%, #747d88 52%, #a2a9b0 59%, #c0c4c8 66%)',
+                                    }}
+                                  >
+                                    <div
+                                      className="absolute inset-y-0 right-0 w-[56%]"
+                                      style={{
+                                        WebkitMaskImage:
+                                          'linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.08) 6%, rgba(0, 0, 0, 0.32) 14%, rgba(0, 0, 0, 0.68) 23%, rgba(0, 0, 0, 0.92) 31%, #000000 38%, #000000 100%)',
+                                        maskImage:
+                                          'linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.08) 6%, rgba(0, 0, 0, 0.32) 14%, rgba(0, 0, 0, 0.68) 23%, rgba(0, 0, 0, 0.92) 31%, #000000 38%, #000000 100%)',
+                                      }}
+                                    >
+                                      <img src={heroImg} alt="Business Hero" className="w-full h-full object-cover object-[35%_32%]" />
+                                    </div>
+                                    <div className="absolute inset-0 z-10 flex items-start justify-start px-5 sm:px-7 pt-3.5 sm:pt-5 pb-4">
+                                      <div className="max-w-full text-left">
+                                        <h2 className="text-xs sm:text-sm md:text-[15px] lg:text-base font-pretendard font-normal text-white leading-snug tracking-tight break-keep drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)] space-y-1 sm:space-y-1.5">
                                           {introLines.map((line, lIdx) => {
                                             if (line.includes('Key Value Chain')) {
                                               const [before, after] = line.split('Key Value Chain');
                                               return (
-                                                <span key={lIdx} className="block">
-                                                  {before}<span className="text-[#2f7847] font-black">Key Value Chain</span>{after}
+                                                <span key={lIdx} className="block sm:whitespace-nowrap">
+                                                  {before}<span className="text-[#47cc73] font-normal">Key Value Chain</span>{after}
                                                 </span>
                                               );
                                             }
                                             return (
-                                              <span key={lIdx} className="block">{line}</span>
+                                              <span key={lIdx} className="block sm:whitespace-nowrap">{line}</span>
                                             );
                                           })}
                                         </h2>

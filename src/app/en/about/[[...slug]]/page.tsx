@@ -598,37 +598,56 @@ export default async function AboutCatchAllPage({ params }: Params) {
 
         return (
           <div className="space-y-10 animate-fade-in-up">
-            {/* Business Area Hero Visual (21:9 wide screen - Top-left text overlay) */}
-            <div 
+            {/* Business Area Hero Visual (Dark left -> gradual brighten center -> crisp right original photo) */}
+            <div
               style={{
                 width: '100vw',
                 marginLeft: 'calc(50% - 50vw)',
               }}
-              className="relative w-screen aspect-[21/9] min-h-[380px] max-h-[680px] overflow-hidden bg-slate-900 shadow-md mb-12 md:mb-16"
+              className="px-4 sm:px-6 lg:px-10 mb-12 md:mb-16"
             >
-              <Image 
-                src="/images/business_hero.jpg" 
-                alt="Dasan Pharmaceutical Business Area Visual" 
-                fill
-                priority
-                unoptimized={true}
-                className="object-cover object-center"
-              />
+              <div
+                className="relative w-full aspect-[21/9] min-h-[360px] max-h-[580px] rounded-[24px] sm:rounded-[32px] overflow-hidden shadow-lg"
+                style={{
+                  background:
+                    'linear-gradient(90deg, #111b28 0%, #162130 22%, #243040 34%, #45505e 44%, #747d88 52%, #a2a9b0 59%, #c0c4c8 66%)',
+                }}
+              >
+                {/* Right-aligned Original Photo with Smooth Eased Left Fade Mask */}
+                <div
+                  className="absolute inset-y-0 right-0 w-full md:w-[58%] lg:w-[54%]"
+                  style={{
+                    WebkitMaskImage:
+                      'linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.08) 6%, rgba(0, 0, 0, 0.32) 14%, rgba(0, 0, 0, 0.68) 23%, rgba(0, 0, 0, 0.92) 31%, #000000 38%, #000000 100%)',
+                    maskImage:
+                      'linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.08) 6%, rgba(0, 0, 0, 0.32) 14%, rgba(0, 0, 0, 0.68) 23%, rgba(0, 0, 0, 0.92) 31%, #000000 38%, #000000 100%)',
+                  }}
+                >
+                  <Image 
+                    src="/images/business_hero.jpg" 
+                    alt="Dasan Pharmaceutical Business Area Visual" 
+                    fill
+                    priority
+                    unoptimized={true}
+                    className="object-cover object-[35%_32%]"
+                  />
+                </div>
 
-              {/* Soft Gradient Overlay for Left-side Typography Readability */}
-              <div className="absolute inset-0 bg-gradient-to-r from-white/80 via-white/40 to-transparent pointer-events-none" />
+                {/* Mobile Readability Scrim */}
+                <div className="absolute inset-0 md:hidden bg-gradient-to-r from-[#111b28]/95 via-[#111b28]/75 to-[#111b28]/35 pointer-events-none" />
 
-              {/* Blue Box Area (Top-Left Text Overlay) */}
-              <div className="absolute inset-0 flex items-start justify-start p-6 sm:p-10 md:p-14 lg:p-16">
-                <div className="max-w-2xl lg:max-w-3xl xl:max-w-4xl text-left animate-fade-in-up">
-                  <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[38px] xl:text-[42px] font-pretendard font-extrabold text-gray-900 leading-snug tracking-tight break-keep drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)] space-y-2 sm:space-y-3 md:space-y-4">
-                    <span className="block">Dasan Pharmaceutical</span>
-                    <span className="block">has secured high value-added business growth</span>
-                    <span className="block">
-                      by establishing a <span className="text-[#2f7847] font-black">Key Value Chain</span> infrastructure
-                    </span>
-                    <span className="block">for the entire pharmaceutical lifecycle from R&D to sales.</span>
-                  </h2>
+                {/* Top-Left Text Overlay (Regular Weight) */}
+                <div className="absolute inset-0 z-10 flex items-start justify-start px-7 sm:px-12 md:px-14 lg:px-20 pt-6 sm:pt-8 md:pt-10 lg:pt-12 xl:pt-14 pb-8">
+                  <div className="max-w-full md:max-w-[58%] text-left animate-fade-in-up">
+                    <h2 className="text-lg sm:text-xl md:text-2xl lg:text-[28px] xl:text-[34px] font-pretendard font-normal text-white leading-snug tracking-tight break-keep drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)] space-y-2 sm:space-y-2.5 md:space-y-3">
+                      <span className="block">Dasan Pharmaceutical</span>
+                      <span className="block">has secured high value-added business growth</span>
+                      <span className="block">
+                        by establishing a <span className="text-[#47cc73] font-normal">Key Value Chain</span> infrastructure
+                      </span>
+                      <span className="block">for the entire pharmaceutical lifecycle from R&D to sales.</span>
+                    </h2>
+                  </div>
                 </div>
               </div>
             </div>
