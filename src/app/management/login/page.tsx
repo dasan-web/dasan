@@ -7,6 +7,7 @@ import AdminPasswordChangeModal from '@/components/AdminPasswordChangeModal';
 import {
   AntigravitySnowCanvas,
   MiniSantaAndRudolph,
+  BottomSnowSleigh,
 } from '@/components/WinterSnowScene';
 
 export default function AdminLoginPage() {
@@ -77,8 +78,11 @@ export default function AdminLoginPage() {
         className="absolute inset-0 w-full h-full pointer-events-none z-[1]"
       />
 
+      {/* Rudolph pulling gift-laden Santa Sleigh gliding along the full-screen bottom snowbank */}
+      <BottomSnowSleigh />
+
       {/* Glassmorphic Login Container */}
-      <div className="w-full max-w-md bg-[#0a1120]/80 backdrop-blur-xl border border-white/10 rounded-3xl p-8 md:p-10 pb-12 md:pb-14 space-y-8 shadow-2xl relative z-10 overflow-hidden transition-all duration-300 hover:border-white/15">
+      <div className="w-full max-w-md bg-[#0a1120]/80 backdrop-blur-xl border border-white/10 rounded-3xl p-8 md:p-10 pb-16 md:pb-[72px] shadow-2xl relative z-10 overflow-hidden transition-all duration-300 hover:border-white/15">
         {/* Card-level Antigravity Snowfall & Bottom Snow Accumulation */}
         <AntigravitySnowCanvas
           flakeCount={34}
@@ -87,14 +91,13 @@ export default function AdminLoginPage() {
           className="absolute inset-0 w-full h-full pointer-events-none z-[1]"
         />
 
-        {/* Mini Santa & Rudolph Accent resting on the snowbank */}
-        <MiniSantaAndRudolph />
-
         {/* Top Glow bar */}
         <div className="absolute top-0 left-10 right-10 h-[2px] bg-gradient-to-r from-transparent via-brand-green to-brand-cyan/50 z-[2]" />
 
+        {/* Login Content */}
+        <div className="space-y-7 relative z-[2]">
         {/* Header */}
-        <div className="text-center space-y-3 relative z-[2]">
+        <div className="text-center space-y-3">
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-green/20 to-brand-cyan/20 border border-brand-green/30 text-brand-green shadow-lg shadow-brand-green/5 animate-pulse">
             <KeyRound size={26} />
           </div>
@@ -161,7 +164,7 @@ export default function AdminLoginPage() {
           </button>
         </form>
 
-        <div className="text-center relative z-[2]">
+        <div className="text-center">
           <a
             href="/"
             className="text-[10px] font-bold text-gray-450 hover:text-brand-green transition-colors uppercase tracking-wider underline underline-offset-4"
@@ -169,6 +172,10 @@ export default function AdminLoginPage() {
             ← 메인 웹사이트로 돌아가기
           </a>
         </div>
+        </div>
+
+        {/* Mini Santa, Snowman & Rudolph resting directly on the bottom snowbank */}
+        <MiniSantaAndRudolph />
       </div>
 
       {/* 90-Day Password Change Prompt Modal */}
