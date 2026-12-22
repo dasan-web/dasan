@@ -66,17 +66,17 @@ export function getHostSourcePathLabel(): string {
 export function getBackupDir(): string {
   const envDir = process.env.BACKUP_DIR?.trim();
   const dir = envDir || DEFAULT_LINUX_BACKUP_HOST_PATH;
-  if (isLinuxServerRuntime() && !fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
+  if (isLinuxServerRuntime() && !fs.existsSync(/*turbopackIgnore: true*/ dir)) {
+    fs.mkdirSync(/*turbopackIgnore: true*/ dir, { recursive: true });
   }
   return dir;
 }
 
 export function getBackupSourceDir(): string {
   const envSrc = process.env.BACKUP_SOURCE_DIR?.trim();
-  if (envSrc && fs.existsSync(envSrc)) return envSrc;
-  if (fs.existsSync('/host_dasan')) return '/host_dasan';
-  if (fs.existsSync(DEFAULT_LINUX_SOURCE_HOST_PATH)) return DEFAULT_LINUX_SOURCE_HOST_PATH;
+  if (envSrc && fs.existsSync(/*turbopackIgnore: true*/ envSrc)) return envSrc;
+  if (fs.existsSync(/*turbopackIgnore: true*/ '/host_dasan')) return '/host_dasan';
+  if (fs.existsSync(/*turbopackIgnore: true*/ DEFAULT_LINUX_SOURCE_HOST_PATH)) return DEFAULT_LINUX_SOURCE_HOST_PATH;
   return process.cwd();
 }
 
@@ -213,14 +213,14 @@ export async function ensureBackupLogsSchema(): Promise<void> {
 export function appendBackupFileLog(entry: string): void {
   if (!isLinuxServerRuntime()) return;
   try {
-    const logPath = path.join(getBackupDir(), BACKUP_LOG_FILENAME);
+    const logPath = path.join(/*turbopackIgnore: true*/ getBackupDir(), BACKUP_LOG_FILENAME);
     const line = `[${formatKoreanDateTime(Date.now())}] ${entry}\n`;
-    fs.appendFileSync(logPath, line, 'utf8');
+    fs.appendFileSync(/*turbopackIgnore: true*/ logPath, line, 'utf8');
 
-    const stat = fs.statSync(logPath);
+    const stat = fs.statSync(/*turbopackIgnore: true*/ logPath);
     if (stat.size > 1024 * 1024) {
-      const allLines = fs.readFileSync(logPath, 'utf8').split('\n').filter(Boolean);
-      fs.writeFileSync(logPath, allLines.slice(-1000).join('\n') + '\n', 'utf8');
+      const allLines = fs.readFileSync(/*turbopackIgnore: true*/ logPath, 'utf8').split('\n').filter(Boolean);
+      fs.writeFileSync(/*turbopackIgnore: true*/ logPath, allLines.slice(-1000).join('\n') + '\n', 'utf8');
     }
   } catch (err) {
     console.error('[AutoBackup] Failed writing backup.log:', err);
@@ -230,9 +230,9 @@ export function appendBackupFileLog(entry: string): void {
 export function readBackupFileLog(maxLines = 80): string[] {
   if (!isLinuxServerRuntime()) return [];
   try {
-    const logPath = path.join(getBackupDir(), BACKUP_LOG_FILENAME);
-    if (!fs.existsSync(logPath)) return [];
-    const lines = fs.readFileSync(logPath, 'utf8').split(/\r?\n/).filter(Boolean);
+    const logPath = path.join(/*turbopackIgnore: true*/ getBackupDir(), BACKUP_LOG_FILENAME);
+    if (!fs.existsSync(/*turbopackIgnore: true*/ logPath)) return [];
+    const lines = fs.readFileSync(/*turbopackIgnore: true*/ logPath, 'utf8').split(/\r?\n/).filter(Boolean);
     return lines.slice(-maxLines).reverse();
   } catch (err) {
     console.error('[AutoBackup] Failed reading backup.log:', err);
@@ -505,13 +505,13 @@ function appendDasanFolderToArchive(
   backupDirAbs: string
 ): number {
   let fileCount = 0;
-  const resolvedRoot = path.resolve(sourceRoot);
-  const resolvedBackupDir = path.resolve(backupDirAbs);
+  const resolvedRoot = path.resolve(/*turbopackIgnore: true*/ sourceRoot);
+  const resolvedBackupDir = path.resolve(/*turbopackIgnore: true*/ backupDirAbs);
 
   const walk = (currentDir: string, relPrefix: string) => {
     let entries: fs.Dirent[];
     try {
-      entries = fs.readdirSync(currentDir, { withFileTypes: true });
+      entries = fs.readdirSync(/*turbopackIgnore: true*/ currentDir, { withFileTypes: true });
     } catch {
       return;
     }
@@ -522,8 +522,8 @@ function appendDasanFolderToArchive(
       const relPath = relPrefix ? `${relPrefix}/${entry.name}` : entry.name;
       if (relPath === 'db/backups') continue;
 
-      const fullPath = path.join(currentDir, entry.name);
-      const resolvedFull = path.resolve(fullPath);
+      const fullPath = path.join(/*turbopackIgnore: true*/ currentDir, entry.name);
+      const resolvedFull = path.resolve(/*turbopackIgnore: true*/ fullPath);
 
       // Never recurse into the backup destination directory itself
       if (
@@ -556,17 +556,17 @@ export function cleanupExpiredBackups(retentionDays: number): string[] {
   const deleted: string[] = [];
 
   try {
-    const files = fs.readdirSync(backupDir);
+    const files = fs.readdirSync(/*turbopackIgnore: true*/ backupDir);
     for (const file of files) {
       if (!file.endsWith('.zip') && !file.endsWith('.sql')) continue;
       if (!isValidBackupFileName(file)) continue;
       if (!file.startsWith('auto_backup_') && !file.startsWith('server_backup_') && !file.startsWith('backup_')) {
         continue;
       }
-      const fullPath = path.join(backupDir, file);
-      const stat = fs.statSync(fullPath);
+      const fullPath = path.join(/*turbopackIgnore: true*/ backupDir, file);
+      const stat = fs.statSync(/*turbopackIgnore: true*/ fullPath);
       if (stat.isFile() && stat.mtimeMs < cutoffMs) {
-        fs.unlinkSync(fullPath);
+        fs.unlinkSync(/*turbopackIgnore: true*/ fullPath);
         deleted.push(file);
       }
     }
@@ -581,15 +581,15 @@ export function listServerBackupFiles(): ServerBackupFileInfo[] {
   if (!isLinuxServerRuntime()) return [];
   const backupDir = getBackupDir();
   try {
-    if (!fs.existsSync(backupDir)) return [];
-    const files = fs.readdirSync(backupDir);
+    if (!fs.existsSync(/*turbopackIgnore: true*/ backupDir)) return [];
+    const files = fs.readdirSync(/*turbopackIgnore: true*/ backupDir);
     const items: ServerBackupFileInfo[] = [];
 
     for (const file of files) {
       if (!file.endsWith('.zip') && !file.endsWith('.sql')) continue;
       if (!isValidBackupFileName(file)) continue;
-      const fullPath = path.join(backupDir, file);
-      const stat = fs.statSync(fullPath);
+      const fullPath = path.join(/*turbopackIgnore: true*/ backupDir, file);
+      const stat = fs.statSync(/*turbopackIgnore: true*/ fullPath);
       if (!stat.isFile()) continue;
 
       const kind: 'auto' | 'manual' | 'sql' = file.startsWith('auto_backup_')
@@ -668,7 +668,7 @@ export async function runServerBackup(
 
     const prefix = options.trigger === 'auto' ? 'auto_backup' : 'server_backup';
     fileName = `${prefix}_DASAN_${kst.timestamp}.zip`;
-    filePath = path.join(backupDir, fileName);
+    filePath = path.join(/*turbopackIgnore: true*/ backupDir, fileName);
 
     const { sqlDump, jsonDump, tableCount } = await generateDatabaseDump();
 
@@ -677,7 +677,7 @@ export async function runServerBackup(
     let folderFileCount = 0;
 
     await new Promise<void>((resolve, reject) => {
-      const output = fs.createWriteStream(filePath);
+      const output = fs.createWriteStream(/*turbopackIgnore: true*/ filePath);
       const archive = new ZipArchive({ zlib: { level: 6 } });
 
       output.on('close', () => resolve());
@@ -688,14 +688,14 @@ export async function runServerBackup(
       archive.append(sqlDump, { name: `database/database_backup_${kst.timestamp}.sql` });
       archive.append(jsonDump, { name: 'database/database_backup.json' });
 
-      if (includeFullFolder && fs.existsSync(sourceDir)) {
+      if (includeFullFolder && fs.existsSync(/*turbopackIgnore: true*/ sourceDir)) {
         folderFileCount = appendDasanFolderToArchive(archive, sourceDir, backupDir);
       }
 
       archive.finalize();
     });
 
-    const stat = fs.statSync(filePath);
+    const stat = fs.statSync(/*turbopackIgnore: true*/ filePath);
     const deletedExpired = cleanupExpiredBackups(retentionDays);
     const formattedTime = formatKoreanDateTime(stat.mtimeMs);
 
@@ -766,9 +766,9 @@ export async function runServerBackup(
     const errMsg = err?.message || String(err || '알 수 없는 오류');
     console.error('[AutoBackup] Backup failed:', err);
 
-    if (filePath && fs.existsSync(filePath)) {
+    if (filePath && fs.existsSync(/*turbopackIgnore: true*/ filePath)) {
       try {
-        fs.unlinkSync(filePath);
+        fs.unlinkSync(/*turbopackIgnore: true*/ filePath);
       } catch {}
     }
 
@@ -823,8 +823,8 @@ function hasTodayAutoBackup(ymd: string): boolean {
   if (!isLinuxServerRuntime()) return true;
   try {
     const backupDir = getBackupDir();
-    if (!fs.existsSync(backupDir)) return false;
-    const files = fs.readdirSync(backupDir);
+    if (!fs.existsSync(/*turbopackIgnore: true*/ backupDir)) return false;
+    const files = fs.readdirSync(/*turbopackIgnore: true*/ backupDir);
     return files.some((f) => f.startsWith('auto_backup_') && f.includes(`_${ymd}_`) && f.endsWith('.zip'));
   } catch {
     return false;

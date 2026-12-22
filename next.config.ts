@@ -8,6 +8,14 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: process.env.NEXT_SKIP_TYPECHECK === '1',
   },
+  outputFileTracingExcludes: {
+    '/*': [
+      './public/**/*',
+      './db/backups/**/*',
+      './scripts/**/*',
+      './temp_home/**/*',
+    ],
+  },
   experimental: {
     optimizePackageImports: ['lucide-react', 'framer-motion', '@react-three/drei', 'three'],
     turbopackFileSystemCacheForBuild: true,

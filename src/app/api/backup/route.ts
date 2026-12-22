@@ -92,8 +92,8 @@ export async function GET(request: Request) {
     archive.append(dbJsonString, { name: 'database_backup.json' });
 
     if (type !== 'db_only') {
-      const uploadsPath = path.join(process.cwd(), 'public', 'uploads');
-      if (fs.existsSync(uploadsPath)) {
+      const uploadsPath = path.join(/*turbopackIgnore: true*/ process.cwd(), 'public', 'uploads');
+      if (fs.existsSync(/*turbopackIgnore: true*/ uploadsPath)) {
         archive.directory(uploadsPath, 'uploads');
       }
     }

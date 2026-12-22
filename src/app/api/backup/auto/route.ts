@@ -42,13 +42,13 @@ export async function GET(request: Request) {
         return NextResponse.json({ error: '유효하지 않은 파일명입니다.' }, { status: 400 });
       }
       const backupDir = getBackupDir();
-      const targetPath = path.join(backupDir, downloadFile);
-      if (!fs.existsSync(targetPath)) {
+      const targetPath = path.join(/*turbopackIgnore: true*/ backupDir, downloadFile);
+      if (!fs.existsSync(/*turbopackIgnore: true*/ targetPath)) {
         return NextResponse.json({ error: '파일을 찾을 수 없습니다.' }, { status: 404 });
       }
 
-      const stat = fs.statSync(targetPath);
-      const nodeStream = fs.createReadStream(targetPath);
+      const stat = fs.statSync(/*turbopackIgnore: true*/ targetPath);
+      const nodeStream = fs.createReadStream(/*turbopackIgnore: true*/ targetPath);
       const webStream = Readable.toWeb(nodeStream) as ReadableStream;
       const contentType = downloadFile.endsWith('.zip')
         ? 'application/zip'
@@ -193,12 +193,12 @@ export async function DELETE(request: Request) {
     }
 
     const backupDir = getBackupDir();
-    const targetPath = path.join(backupDir, fileName);
-    if (!fs.existsSync(targetPath)) {
+    const targetPath = path.join(/*turbopackIgnore: true*/ backupDir, fileName);
+    if (!fs.existsSync(/*turbopackIgnore: true*/ targetPath)) {
       return NextResponse.json({ error: '삭제할 백업 파일이 존재하지 않습니다.' }, { status: 404 });
     }
 
-    fs.unlinkSync(targetPath);
+    fs.unlinkSync(/*turbopackIgnore: true*/ targetPath);
 
     return NextResponse.json({
       message: '백업 파일이 삭제되었습니다.',
