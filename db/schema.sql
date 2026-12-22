@@ -155,13 +155,8 @@ CREATE TABLE IF NOT EXISTS admin_users (
     password_changed_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- Insert Default Admin Users (Password: ektks1234!)
-INSERT INTO admin_users (username, password, name, role) VALUES
-('admin', 'c522284b97b08d4447a41aba564bd86546dfd3427c625370c80344f733610eb3', '최고관리자', 'super_admin'),
-('editor1', 'c522284b97b08d4447a41aba564bd86546dfd3427c625370c80344f733610eb3', '콘텐츠관리자', 'editor'),
-('editor2', 'c522284b97b08d4447a41aba564bd86546dfd3427c625370c80344f733610eb3', '뉴스룸관리자', 'connect_editor'),
-('viewer1', 'c522284b97b08d4447a41aba564bd86546dfd3427c625370c80344f733610eb3', '조회권한자', 'viewer')
-ON DUPLICATE KEY UPDATE name = VALUES(name), role = VALUES(role);
+-- NOTE: Do NOT commit default passwords or static password hashes into schema.sql.
+-- Provision initial admin accounts securely via environment variables and salted scrypt hashes.
 
 -- Admin Activity Audit Logs Table
 CREATE TABLE IF NOT EXISTS admin_activity_logs (

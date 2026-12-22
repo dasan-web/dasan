@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
+import { sanitizeUrl } from '@/lib/sanitize';
 
 const getOptimizedImageUrl = (url?: string | null, width = 800) => {
   if (!url) return '';
@@ -296,7 +297,7 @@ export default function ProductDetail({ productId, isEnglish = false }: ProductD
               </p>
 
               <a 
-                href={product.drug_info_url || `https://www.health.kr/searchDrug/search_total.asp?search_word=${encodeURIComponent(product.name)}`}
+                href={sanitizeUrl(product.drug_info_url, false) || `https://www.health.kr/searchDrug/search_total.asp?search_word=${encodeURIComponent(product.name)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-6 sm:px-7 py-2.5 sm:py-3 bg-white border border-gray-300 text-gray-900 hover:bg-brand-green hover:text-white hover:border-brand-green text-xs lg:text-sm font-semibold rounded-full transition-colors duration-300 hover:shadow-green-glow group cursor-pointer shrink-0 whitespace-nowrap shadow-xs"

@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { Eye, Download, X, Calendar, Image as ImageIcon, ZoomIn } from 'lucide-react';
 import { usePathname } from 'next/navigation';
-import { sanitizeHtml } from '@/lib/sanitize';
+import { sanitizeHtml, sanitizeUrl } from '@/lib/sanitize';
 
 export interface MediaNewsItem {
   id: number;
@@ -209,20 +209,24 @@ export default function MediaGallery({ initialNews }: MediaGalleryProps) {
               )}
 
               {/* Download original button */}
-              {selectedItem.file_url && (
-                <div className="pt-2 flex justify-end">
-                  <a
-                    href={selectedItem.file_url}
-                    download={selectedItem.file_name || 'dasan_pr_photo.jpg'}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center space-x-2 bg-brand-green hover:bg-brand-green-dark text-white font-bold px-5 py-2.5 rounded-xl text-xs md:text-sm shadow-md shadow-brand-green/20 transition-all hover:scale-[1.02] cursor-pointer"
-                  >
-                    <Download size={16} />
-                    <span>{isEnglish ? 'Download Original Photo' : '원본 사진 다운로드'}</span>
-                  </a>
-                </div>
-              )}
+              {(() => {
+                const safeFileHref = sanitizeUrl(selectedItem.file_url, false);
+                if (!safeFileHref) return null;
+                return (
+                  <div className="pt-2 flex justify-end">
+                    <a
+                      href={safeFileHref}
+                      download={selectedItem.file_name || 'dasan_pr_photo.jpg'}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center space-x-2 bg-brand-green hover:bg-brand-green-dark text-white font-bold px-5 py-2.5 rounded-xl text-xs md:text-sm shadow-md shadow-brand-green/20 transition-all hover:scale-[1.02] cursor-pointer"
+                    >
+                      <Download size={16} />
+                      <span>{isEnglish ? 'Download Original Photo' : '원본 사진 다운로드'}</span>
+                    </a>
+                  </div>
+                );
+              })()}
             </div>
           </div>
         </div>

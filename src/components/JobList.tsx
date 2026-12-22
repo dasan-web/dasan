@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, Eye, Download } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import TalentPoolSection from '@/components/TalentPoolSection';
-import { sanitizeHtml } from '@/lib/sanitize';
+import { sanitizeHtml, sanitizeUrl } from '@/lib/sanitize';
 
 interface NewsItem {
   id: number;
@@ -209,21 +209,25 @@ export default function JobList({ initialJobs }: JobListProps) {
                             )}
 
                             {/* Job File Attachment Block */}
-                            {parsed.file_url && (
-                              <div className="pt-4 border-t border-gray-100 flex justify-start">
-                                <a
-                                  href={parsed.file_url}
-                                  download={parsed.file_name || (isEnglish ? 'Attachment' : '첨부파일')}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="flex items-center space-x-2 text-xs md:text-sm text-gray-500 hover:text-brand-green bg-gray-50 hover:bg-gray-100 px-3.5 py-2 rounded-lg border border-gray-200 transition-colors font-bold"
-                                  onClick={(e) => e.stopPropagation()}
-                                >
-                                  <Download size={14} />
-                                  <span className="truncate max-w-[250px]">{parsed.file_name || (isEnglish ? 'Download Job Posting' : '채용 공고문 다운로드')}</span>
-                                </a>
-                              </div>
-                            )}
+                            {(() => {
+                              const safeFileHref = sanitizeUrl(parsed.file_url, false);
+                              if (!safeFileHref) return null;
+                              return (
+                                <div className="pt-4 border-t border-gray-100 flex justify-start">
+                                  <a
+                                    href={safeFileHref}
+                                    download={parsed.file_name || (isEnglish ? 'Attachment' : '첨부파일')}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="flex items-center space-x-2 text-xs md:text-sm text-gray-500 hover:text-brand-green bg-gray-50 hover:bg-gray-100 px-3.5 py-2 rounded-lg border border-gray-200 transition-colors font-bold"
+                                    onClick={(e) => e.stopPropagation()}
+                                  >
+                                    <Download size={14} />
+                                    <span className="truncate max-w-[250px]">{parsed.file_name || (isEnglish ? 'Download Job Posting' : '채용 공고문 다운로드')}</span>
+                                  </a>
+                                </div>
+                              );
+                            })()}
                           </div>
                         </td>
                       </tr>

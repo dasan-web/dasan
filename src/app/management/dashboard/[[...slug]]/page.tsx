@@ -36,7 +36,7 @@ import AdminPasswordChangeModal from '@/components/AdminPasswordChangeModal';
 import AdminBackupSettingsView from '@/components/AdminBackupSettingsView';
 import { parseBusinessApiData, serializeBusinessApiData, DEFAULT_BUSINESS_API_DATA, BusinessApiData } from '@/lib/businessApi';
 import { parseBusinessCdmoData, serializeBusinessCdmoData, DEFAULT_BUSINESS_CDMO_DATA, BusinessCdmoData } from '@/lib/businessCdmo';
-import { sanitizeHtml } from '@/lib/sanitize';
+import { sanitizeHtml, sanitizeUrl } from '@/lib/sanitize';
 
 
 const seoSubpages: { [key: string]: { key: string; label: string }[] } = {
@@ -3061,26 +3061,30 @@ export default function AdminDashboardPage() {
                           </div>
                         </div>
 
-                        {selectedInquiry.file_url && (
-                          <div className="space-y-1.5 pt-1">
-                            <div className="flex items-center justify-between">
-                              <span className="text-[10px] text-gray-400 uppercase">첨부파일</span>
-                              <span className="text-[10px] font-semibold text-emerald-400/90 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
-                                🔒 영구 보관 (관리자 전용)
-                              </span>
+                        {(() => {
+                          const safeFileHref = sanitizeUrl(selectedInquiry.file_url, false);
+                          if (!safeFileHref) return null;
+                          return (
+                            <div className="space-y-1.5 pt-1">
+                              <div className="flex items-center justify-between">
+                                <span className="text-[10px] text-gray-400 uppercase">첨부파일</span>
+                                <span className="text-[10px] font-semibold text-emerald-400/90 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
+                                  🔒 영구 보관 (관리자 전용)
+                                </span>
+                              </div>
+                              <a
+                                href={safeFileHref}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 hover:text-emerald-200 text-xs font-semibold transition-colors w-full"
+                              >
+                                <span>📎</span>
+                                <span className="truncate flex-1">{selectedInquiry.file_name || '첨부파일 다운로드'}</span>
+                                <span className="text-[11px] text-emerald-400/80 font-normal">다운로드 ↗</span>
+                              </a>
                             </div>
-                            <a
-                              href={selectedInquiry.file_url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 hover:text-emerald-200 text-xs font-semibold transition-colors w-full"
-                            >
-                              <span>📎</span>
-                              <span className="truncate flex-1">{selectedInquiry.file_name || '첨부파일 다운로드'}</span>
-                              <span className="text-[11px] text-emerald-400/80 font-normal">다운로드 ↗</span>
-                            </a>
-                          </div>
-                        )}
+                          );
+                        })()}
                       </div>
                     ) : (
                       <div className="text-center py-12 text-gray-550 text-xs">

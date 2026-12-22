@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Send, CheckCircle, AlertCircle, Paperclip, X, FileText, Upload } from 'lucide-react';
+import { Send, CheckCircle, AlertCircle, Paperclip, X, FileText, Upload, Copy, Check } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import ReCAPTCHA from 'react-google-recaptcha';
 
@@ -32,6 +32,8 @@ export default function ContactForm({ inquiryType = 'product' }: ContactFormProp
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [message, setMessage] = useState('');
+  const [submittedInquiryId, setSubmittedInquiryId] = useState<number | null>(null);
+  const [copiedId, setCopiedId] = useState(false);
 
   // Email Verification States
   const [verificationCode, setVerificationCode] = useState('');
@@ -146,20 +148,24 @@ export default function ContactForm({ inquiryType = 'product' }: ContactFormProp
 
     setFileError('');
     setAttachedFile(file);
+
+    // For anonymous corruption reports (or before email verification completes),
+    // hold the file locally and submit via multipart/form-data on POST /api/inquiries
+    // so the server validates reCAPTCHA before uploading to storage.
+    if (inquiryType === 'corruption' || !isEmailVerified) {
+      setFileUrl('');
+      setFileName(file.name);
+      return;
+    }
+
     setUploadingFile(true);
 
     try {
       const uploadFormData = new FormData();
       uploadFormData.append('file', file);
 
-      const headers: Record<string, string> = {};
-      if (inquiryType === 'corruption') {
-        headers['x-upload-context'] = 'corruption-inquiry';
-      }
-
       const res = await fetch('/api/upload', {
         method: 'POST',
-        headers,
         body: uploadFormData,
       });
 
@@ -260,6 +266,17 @@ export default function ContactForm({ inquiryType = 'product' }: ContactFormProp
       return;
     }
 
+    if (isCorruption && formData.password.trim().length < 8) {
+      setStatus('error');
+      setMessage(
+        isEnglish
+          ? 'Please enter a lookup password of at least 8 characters.'
+          : '조회용 비밀번호는 8자 이상 입력해 주세요.'
+      );
+      setLoading(false);
+      return;
+    }
+
     if (!isCorruption && !isEmailVerified) {
       alert(isEnglish ? 'Please complete email address verification first.' : '이메일 주소 인증이 안 되었으니, 확인해 주세요.');
       setLoading(false);
@@ -273,26 +290,50 @@ export default function ContactForm({ inquiryType = 'product' }: ContactFormProp
     }
 
     try {
-      const res = await fetch('/api/inquiries', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          ...formData,
-          name: isCorruption && !formData.name ? '익명' : formData.name,
-          email: isCorruption && !formData.email ? 'anonymous@dspharm.com' : formData.email,
-          inquiryType,
-          recaptchaToken,
-          file_url: fileUrl || null,
-          file_name: fileName || null,
-        }),
-      });
+      const resolvedName = isCorruption && !formData.name ? '익명' : formData.name;
+      const resolvedEmail = isCorruption ? 'anonymous@dspharm.com' : formData.email;
+
+      let res: Response;
+      if (attachedFile && !fileUrl) {
+        const submitForm = new FormData();
+        submitForm.append('name', resolvedName);
+        submitForm.append('email', resolvedEmail);
+        submitForm.append('phone', formData.phone);
+        submitForm.append('subject', formData.subject);
+        submitForm.append('content', formData.content);
+        submitForm.append('password', formData.password);
+        submitForm.append('inquiryType', inquiryType);
+        submitForm.append('recaptchaToken', recaptchaToken);
+        submitForm.append('file', attachedFile);
+
+        res = await fetch('/api/inquiries', {
+          method: 'POST',
+          body: submitForm,
+        });
+      } else {
+        res = await fetch('/api/inquiries', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            ...formData,
+            name: resolvedName,
+            email: resolvedEmail,
+            inquiryType,
+            recaptchaToken,
+            file_url: fileUrl || null,
+            file_name: fileName || null,
+          }),
+        });
+      }
 
       const result = await res.json();
 
       if (res.ok) {
         setStatus('success');
+        setSubmittedInquiryId(typeof result.id === 'number' ? result.id : Number(result.id) || null);
+        setCopiedId(false);
         setMessage(isEnglish ? 'Your inquiry has been successfully submitted.' : (result.message || '문의가 정상적으로 등록되었습니다.'));
         setFormData({
           name: '',
@@ -334,14 +375,46 @@ export default function ContactForm({ inquiryType = 'product' }: ContactFormProp
       </div>
 
       {status === 'success' ? (
-        <div className="bg-emerald-50/50 border border-emerald-150 rounded-2xl p-8 text-center space-y-4 animate-fade-in-up">
-          <div className="inline-flex items-center justify-center p-3.5 bg-emerald-100/80 rounded-full text-emerald-600">
+        <div className="bg-gray-50 border border-gray-200 rounded-2xl p-8 text-center space-y-4 animate-fade-in-up">
+          <div className="inline-flex items-center justify-center p-3.5 bg-gray-200/80 rounded-full text-black">
             <CheckCircle size={32} />
           </div>
-          <h4 className="text-xl font-extrabold text-emerald-800">{isEnglish ? 'Submission Complete!' : '접수 완료!'}</h4>
-          <p className="text-sm text-emerald-700 max-w-md mx-auto font-medium">{message}</p>
+          <h4 className="text-xl font-extrabold text-black">{isEnglish ? 'Submission Complete!' : '접수 완료!'}</h4>
+          <p className="text-sm text-black max-w-md mx-auto font-medium">{message}</p>
+          {inquiryType === 'corruption' && submittedInquiryId !== null && (
+            <div className="max-w-md mx-auto bg-white border border-gray-200 rounded-xl p-4 space-y-2 shadow-2xs">
+              <p className="text-xs font-bold text-black">
+                {isEnglish ? 'Anonymous Report Receipt Number' : '익명 부패신고 접수번호'}
+              </p>
+              <div className="flex items-center justify-center gap-2">
+                <span className="text-2xl font-black text-black tracking-tight">
+                  #{submittedInquiryId}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(String(submittedInquiryId));
+                    setCopiedId(true);
+                    setTimeout(() => setCopiedId(false), 2000);
+                  }}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-black text-xs font-bold transition-colors cursor-pointer"
+                >
+                  {copiedId ? <Check size={13} className="text-black" /> : <Copy size={13} />}
+                  <span>{copiedId ? (isEnglish ? 'Copied' : '복사됨') : (isEnglish ? 'Copy' : '복사')}</span>
+                </button>
+              </div>
+              <p className="text-[11px] font-semibold text-black leading-relaxed">
+                {isEnglish
+                  ? 'Please save both this Receipt Number and your Password. Both are required to check your anonymous report.'
+                  : '추후 익명 제보 조회 시 위 접수번호와 설정하신 비밀번호가 모두 필요하니 안전한 곳에 기록해 두세요.'}
+              </p>
+            </div>
+          )}
           <button
-            onClick={() => setStatus('idle')}
+            onClick={() => {
+              setStatus('idle');
+              setSubmittedInquiryId(null);
+            }}
             className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full text-sm font-bold transition-all shadow-md hover:shadow-emerald-600/10 cursor-pointer"
           >
             {isEnglish ? 'Submit Another Inquiry' : '새 문의 작성하기'}
@@ -506,14 +579,15 @@ export default function ContactForm({ inquiryType = 'product' }: ContactFormProp
                     type="password"
                     id="password"
                     name="password"
+                    minLength={8}
                     value={formData.password}
                     onChange={handleChange}
-                    placeholder={isEnglish ? "Enter password (required for future lookup)" : "비밀번호 입력 (추후 조회 시 필요)"}
+                    placeholder={isEnglish ? "Enter password (at least 8 characters, required for lookup)" : "비밀번호 8자 이상 입력 (추후 조회 시 필요)"}
                     required
                     className="w-full px-4.5 py-3.5 rounded-xl border border-gray-200 focus:border-gray-400 focus:ring-4 focus:ring-gray-200/70 text-sm text-brand-blue font-semibold outline-none transition-all placeholder:text-gray-400 bg-gray-50/30 focus:bg-white"
                   />
                   <p className="text-[11px] font-bold text-brand-green mt-1.5 ml-1">
-                    {isEnglish ? "* Please remember this to check your anonymous inquiry." : "* 익명 문의 조회를 위해 반드시 기억해 주세요."}
+                    {isEnglish ? "* Please remember both the receipt number shown after submission and this password (min. 8 characters)." : "* 접수 완료 후 안내되는 접수번호와 비밀번호(8자 이상)를 반드시 기억해 주세요."}
                   </p>
                 </div>
               </div>
@@ -575,9 +649,9 @@ export default function ContactForm({ inquiryType = 'product' }: ContactFormProp
                   </p>
                 </div>
               ) : (
-                <div className="flex items-center justify-between p-3.5 bg-emerald-50/40 border border-emerald-200/80 rounded-xl transition-all">
+                <div className="flex items-center justify-between p-3.5 bg-gray-50 border border-gray-200 rounded-xl transition-all">
                   <div className="flex items-center space-x-3 min-w-0 pr-2">
-                    <div className="w-8 h-8 rounded-lg bg-white border border-emerald-200 flex items-center justify-center text-brand-green shrink-0">
+                    <div className="w-8 h-8 rounded-lg bg-white border border-gray-200 flex items-center justify-center text-gray-600 shrink-0">
                       <FileText size={18} />
                     </div>
                     <div className="min-w-0">
@@ -585,7 +659,12 @@ export default function ContactForm({ inquiryType = 'product' }: ContactFormProp
                         {attachedFile.name}
                       </p>
                       <p className="text-[11px] text-gray-400 font-mono">
-                        {(attachedFile.size / (1024 * 1024)).toFixed(2)} MB {uploadingFile && <span className="text-brand-green font-bold ml-1 animate-pulse">• {isEnglish ? 'Uploading...' : '업로드 중...'}</span>}
+                        {(attachedFile.size / (1024 * 1024)).toFixed(2)} MB
+                        {uploadingFile ? (
+                          <span className="text-gray-600 font-bold ml-1 animate-pulse">• {isEnglish ? 'Uploading...' : '업로드 중...'}</span>
+                        ) : !fileUrl ? (
+                          <span className="text-gray-600 font-sans font-semibold ml-1.5">• {isEnglish ? 'Uploaded securely on submit' : '제출 시 안전하게 업로드'}</span>
+                        ) : null}
                       </p>
                     </div>
                   </div>

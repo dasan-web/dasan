@@ -1,5 +1,6 @@
 import { query } from '@/lib/db';
 import type { AdminSessionPayload } from '@/lib/auth';
+import { getClientIp } from '@/lib/rateLimit';
 
 export type AuditAction = 'LOGIN' | 'LOGOUT' | 'CREATE' | 'UPDATE' | 'DELETE' | 'BACKUP';
 
@@ -106,13 +107,8 @@ export function getKoreanObjectParticle(word: string): '을' | '를' {
 
 export function extractRequestIp(request?: Request): string {
   if (!request) return '127.0.0.1';
-  const raw =
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    request.headers.get('x-real-ip')?.trim() ||
-    '127.0.0.1';
-  if (raw === '::1' || raw === '::ffff:127.0.0.1') return '127.0.0.1';
-  if (raw.startsWith('::ffff:')) return raw.slice(7);
-  return raw;
+  const ip = getClientIp(request);
+  return ip === 'unknown' ? '127.0.0.1' : ip;
 }
 
 export function normalizeDisplayValue(val: unknown, maxLen = 140): string {

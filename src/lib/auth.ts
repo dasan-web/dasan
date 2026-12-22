@@ -19,18 +19,38 @@ function getSessionKey(): Buffer {
   if (!globalForAuthWarn.__dasanSessionSecretWarned) {
     globalForAuthWarn.__dasanSessionSecretWarned = true;
     console.warn(
-      '[SECURITY] SESSION_SECRET is not set. Set a strong random SESSION_SECRET in your environment before production deployment.'
+      '[SECURITY] SESSION_SECRET is not set. Set a strong random SESSION_SECRET (32+ bytes hex) in your environment.'
     );
   }
 
-  // Domain-separated fallback derived from runtime env (never reuse raw DB_PASSWORD directly)
-  const fallbackSeed = process.env.DB_PASSWORD || process.env.CLOUDINARY_API_SECRET || 'dasan-dev-session-only';
-  return crypto.createHash('sha256').update(`dasan-session-fallback-v2:${fallbackSeed}`).digest();
+  const runtimeSecret = process.env.DB_PASSWORD?.trim() || process.env.CLOUDINARY_API_SECRET?.trim();
+  if (runtimeSecret) {
+    return crypto.createHash('sha256').update(`dasan-session-fallback-v2:${runtimeSecret}`).digest();
+  }
+
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('[SECURITY] Missing SESSION_SECRET in production environment.');
+  }
+
+  return crypto.createHash('sha256').update('dasan-dev-session-only').digest();
 }
 
 function getEmailTokenKey(): Buffer {
-  const base = process.env.SESSION_SECRET?.trim() || process.env.DB_PASSWORD || 'dasan-dev-email-token';
-  return crypto.createHash('sha256').update(`dasan-email-verified-v1:${base}`).digest();
+  const envSecret = process.env.SESSION_SECRET?.trim();
+  if (envSecret && envSecret.length >= 16) {
+    return crypto.createHash('sha256').update(`dasan-email-verified-v1:${envSecret}`).digest();
+  }
+
+  const runtimeSecret = process.env.DB_PASSWORD?.trim() || process.env.CLOUDINARY_API_SECRET?.trim();
+  if (runtimeSecret) {
+    return crypto.createHash('sha256').update(`dasan-email-verified-v1:${runtimeSecret}`).digest();
+  }
+
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('[SECURITY] Missing SESSION_SECRET for email token signing in production.');
+  }
+
+  return crypto.createHash('sha256').update('dasan-dev-email-token').digest();
 }
 
 /**

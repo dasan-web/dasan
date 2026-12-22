@@ -1,6 +1,9 @@
+import fs from 'fs';
+import path from 'path';
 import { NextResponse } from 'next/server';
 import { v2 as cloudinary } from 'cloudinary';
 import { query } from '@/lib/db';
+import { isAllowedDownloadUrl } from '@/lib/secureLink';
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -11,7 +14,14 @@ cloudinary.config({
 function buildCloudinaryDownloadUrl(fileUrl: string): string | null {
   try {
     const parsed = new URL(fileUrl);
-    if (parsed.hostname !== 'res.cloudinary.com') return null;
+    if (parsed.protocol !== 'https:' || parsed.hostname.toLowerCase() !== 'res.cloudinary.com') {
+      return null;
+    }
+
+    const cloudName = process.env.CLOUDINARY_CLOUD_NAME?.trim();
+    if (cloudName && !parsed.pathname.startsWith(`/${cloudName}/`)) {
+      return null;
+    }
 
     // Path format: /<cloud_name>/<resource_type>/upload/(v<version>/)?<public_id>
     const match = parsed.pathname.match(/^\/[^/]+\/(raw|image|video)\/upload\/(?:v\d+\/)?(.+)$/);
@@ -42,6 +52,27 @@ function buildCloudinaryDownloadUrl(fileUrl: string): string | null {
   }
 }
 
+async function fetchAllowlistedAttachment(targetUrl: string): Promise<Response | null> {
+  const firstRes = await fetch(targetUrl, { redirect: 'manual' });
+
+  if ([301, 302, 303, 307, 308].includes(firstRes.status)) {
+    const location = firstRes.headers.get('location');
+    if (!location) return null;
+    let resolvedRedirect: string;
+    try {
+      resolvedRedirect = new URL(location, targetUrl).toString();
+    } catch {
+      return null;
+    }
+    if (!isAllowedDownloadUrl(resolvedRedirect)) {
+      return null;
+    }
+    return fetch(resolvedRedirect, { redirect: 'error' });
+  }
+
+  return firstRes;
+}
+
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
@@ -61,12 +92,60 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: '첨부파일을 찾을 수 없습니다.' }, { status: 404 });
     }
 
-    const { file_url: fileUrl, file_name: fileName } = rows[0];
-    const targetUrl = buildCloudinaryDownloadUrl(fileUrl) || fileUrl;
+    const fileUrl = String(rows[0].file_url).trim();
+    const fileName = rows[0].file_name ? String(rows[0].file_name) : 'attachment';
 
-    const fileRes = await fetch(targetUrl);
+    // Strict SSRF allowlist check before any local disk read or outbound fetch
+    if (!isAllowedDownloadUrl(fileUrl)) {
+      return NextResponse.json(
+        { error: '보안 정책상 허용되지 않는 첨부파일 경로입니다.' },
+        { status: 403 }
+      );
+    }
+
+    const cleanName = (fileName || 'attachment').replace(/[\r\n"]/g, '_');
+    const asciiFallback = cleanName.replace(/[^\x20-\x7E]/g, '_') || 'attachment';
+    const encodedName = encodeURIComponent(cleanName);
+
+    const commonHeaders = {
+      'Content-Disposition': `attachment; filename="${asciiFallback}"; filename*=UTF-8''${encodedName}`,
+      'Cache-Control': 'private, max-age=3600',
+      'X-Content-Type-Options': 'nosniff',
+      'Content-Security-Policy': "default-src 'none'; sandbox",
+    };
+
+    // Handle legacy relative /uploads/... files strictly within public/uploads
+    if (fileUrl.startsWith('/uploads/')) {
+      const uploadsRoot = path.resolve(/*turbopackIgnore: true*/ process.cwd(), 'public', 'uploads');
+      const relativeSub = fileUrl.slice('/uploads/'.length);
+      const targetPath = path.resolve(/*turbopackIgnore: true*/ uploadsRoot, relativeSub);
+
+      if (!targetPath.startsWith(uploadsRoot + path.sep) || !fs.existsSync(/*turbopackIgnore: true*/ targetPath)) {
+        return NextResponse.json({ error: '첨부파일을 찾을 수 없습니다.' }, { status: 404 });
+      }
+
+      const fileBuf = fs.readFileSync(/*turbopackIgnore: true*/ targetPath);
+      return new NextResponse(fileBuf, {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/octet-stream',
+          ...commonHeaders,
+        },
+      });
+    }
+
+    const targetUrl = buildCloudinaryDownloadUrl(fileUrl) || fileUrl;
+    const fileRes = await fetchAllowlistedAttachment(targetUrl);
+
+    if (!fileRes) {
+      return NextResponse.json(
+        { error: '보안 정책상 허용되지 않는 리다이렉트 경로입니다.' },
+        { status: 403 }
+      );
+    }
+
     if (!fileRes.ok) {
-      console.error('News attachment fetch failed:', fileRes.status, targetUrl);
+      console.error('News attachment fetch failed:', fileRes.status);
       return NextResponse.json(
         { error: '첨부파일을 불러오는데 실패했습니다.' },
         { status: 502 }
@@ -80,17 +159,11 @@ export async function GET(request: Request) {
         ? 'application/octet-stream'
         : rawContentType;
 
-    const cleanName = (fileName || 'attachment').replace(/[\r\n"]/g, '_');
-    const asciiFallback = cleanName.replace(/[^\x20-\x7E]/g, '_') || 'attachment';
-    const encodedName = encodeURIComponent(cleanName);
-
     return new NextResponse(arrayBuffer, {
       status: 200,
       headers: {
         'Content-Type': safeContentType,
-        'Content-Disposition': `attachment; filename="${asciiFallback}"; filename*=UTF-8''${encodedName}`,
-        'Cache-Control': 'private, max-age=3600',
-        'X-Content-Type-Options': 'nosniff',
+        ...commonHeaders,
       },
     });
   } catch (err: any) {

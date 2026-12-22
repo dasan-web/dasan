@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Search, Mail, FileText, Calendar, CheckCircle2, RefreshCw, ShieldCheck } from 'lucide-react';
+import { Search, Mail, FileText, Calendar, CheckCircle2, RefreshCw, ShieldCheck, Lock, Hash } from 'lucide-react';
 import { navigationData } from '@/lib/navigation';
 import SubmenuTabBar from '@/components/SubmenuTabBar';
 
@@ -17,7 +17,9 @@ interface InquiryItem {
 }
 
 export default function InquiryCheckPage() {
+  const [lookupMode, setLookupMode] = useState<'email' | 'anonymous'>('email');
   const [email, setEmail] = useState('');
+  const [inquiryId, setInquiryId] = useState('');
   const [password, setPassword] = useState('');
   const [verificationCode, setVerificationCode] = useState('');
   const [codeSent, setCodeSent] = useState(false);
@@ -32,7 +34,7 @@ export default function InquiryCheckPage() {
   const [error, setError] = useState('');
   const [expandedId, setExpandedId] = useState<number | null>(null);
 
-  const isAnonymous = email.trim().toLowerCase() === 'anonymous@dspharm.com';
+  const isAnonymous = lookupMode === 'anonymous';
 
   useEffect(() => {
     if (timer <= 0) return;
@@ -42,18 +44,14 @@ export default function InquiryCheckPage() {
     return () => clearInterval(interval);
   }, [timer]);
 
-  const fetchInquiries = async (targetEmail: string, targetPassword?: string) => {
+  const fetchInquiries = async (targetEmail: string) => {
     setLoading(true);
     setError('');
     setSearched(true);
     setExpandedId(null);
 
     try {
-      let url = `/api/inquiries?email=${encodeURIComponent(targetEmail.trim())}`;
-      if (targetPassword) {
-        url += `&password=${encodeURIComponent(targetPassword)}`;
-      }
-
+      const url = `/api/inquiries?email=${encodeURIComponent(targetEmail.trim())}`;
       const res = await fetch(url);
       const data = await res.json();
 
@@ -67,6 +65,36 @@ export default function InquiryCheckPage() {
       }
     } catch (err: any) {
       setError(err.message || 'Failed to retrieve inquiry history.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchAnonymousInquiry = async (targetInquiryId: string, targetPassword: string) => {
+    setLoading(true);
+    setError('');
+    setSearched(true);
+    setExpandedId(null);
+
+    try {
+      const res = await fetch('/api/inquiries/lookup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          inquiryId: targetInquiryId.trim(),
+          password: targetPassword,
+        }),
+      });
+      const data = await res.json();
+
+      if (res.ok) {
+        setInquiries(data);
+      } else {
+        setInquiries([]);
+        throw new Error(data.error || 'An error occurred during lookup.');
+      }
+    } catch (err: any) {
+      setError(err.message || 'Failed to retrieve anonymous report.');
     } finally {
       setLoading(false);
     }
@@ -139,16 +167,17 @@ export default function InquiryCheckPage() {
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim()) return;
 
     if (isAnonymous) {
-      if (!password) {
-        setError('Please enter your password for anonymous inquiry lookup.');
+      if (!inquiryId.trim() || !password) {
+        setError('Please enter both your receipt number and password for anonymous lookup.');
         return;
       }
-      await fetchInquiries('anonymous@dspharm.com', password);
+      await fetchAnonymousInquiry(inquiryId, password);
       return;
     }
+
+    if (!email.trim()) return;
 
     if (!isEmailVerified) {
       await handleSendCode();
@@ -186,35 +215,80 @@ export default function InquiryCheckPage() {
             <div className="min-h-[550px] space-y-8 w-full max-w-5xl flex flex-col items-center">
               <div className="text-center w-full max-w-4xl">
                 <p className="text-sm text-gray-500 leading-relaxed">
-                  To protect your privacy, please verify your email address with a one-time code to check the status of your inquiry.
-                </p>
-                <p className="text-xs text-brand-green/90 font-bold mt-2 leading-relaxed">
-                  * For anonymous corruption reporting, enter <span className="underline">anonymous@dspharm.com</span> and your report password.
+                  {isAnonymous
+                    ? 'Enter the receipt number issued upon submission together with your report password to securely view your anonymous report.'
+                    : 'To protect your privacy, please verify your email address with a one-time code to check the status of your inquiry.'}
                 </p>
               </div>
 
+              <div className="inline-flex rounded-full border border-gray-200 bg-gray-50 p-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLookupMode('email');
+                    setSearched(false);
+                    setError('');
+                    setVerifyNotice('');
+                    setInquiries([]);
+                  }}
+                  className={`px-4 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                    !isAnonymous
+                      ? 'bg-brand-green text-white shadow-2xs'
+                      : 'text-gray-600 hover:text-gray-900'
+                  }`}
+                >
+                  Email Inquiry
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLookupMode('anonymous');
+                    setSearched(false);
+                    setError('');
+                    setVerifyNotice('');
+                    setInquiries([]);
+                  }}
+                  className={`px-4 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                    isAnonymous
+                      ? 'bg-brand-green text-white shadow-2xs'
+                      : 'text-gray-600 hover:text-gray-900'
+                  }`}
+                >
+                  Anonymous Report
+                </button>
+              </div>
+
               <form onSubmit={handleSearch} className="flex flex-col gap-3 w-full max-w-xl">
-                <div className="flex flex-col sm:flex-row gap-3">
-                  <div className="relative flex-1">
-                    <Mail className="absolute left-3.5 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
-                    <input
-                      type="email"
-                      value={email}
-                      onChange={(e) => {
-                        setEmail(e.target.value);
-                        setSearched(false);
-                        setIsEmailVerified(false);
-                        setCodeSent(false);
-                        setVerificationCode('');
-                        setVerifyNotice('');
-                        setError('');
-                      }}
-                      placeholder="example@dspharm.com"
-                      required
-                      className="w-full pl-10 pr-4 py-3 rounded-lg border border-gray-200 focus:border-gray-400 focus:ring-2 focus:ring-gray-200 text-sm text-brand-blue outline-none transition-all placeholder:text-gray-400"
-                    />
-                  </div>
-                  {!isAnonymous && (
+                {!isAnonymous && (
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <div className="relative flex-1">
+                      <Mail className="absolute left-3.5 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
+                      <input
+                        type="email"
+                        value={email}
+                        onChange={(e) => {
+                          const nextVal = e.target.value;
+                          if (nextVal.trim().toLowerCase() === 'anonymous@dspharm.com') {
+                            setLookupMode('anonymous');
+                            setEmail('');
+                            setSearched(false);
+                            setError('');
+                            setVerifyNotice('');
+                            return;
+                          }
+                          setEmail(nextVal);
+                          setSearched(false);
+                          setIsEmailVerified(false);
+                          setCodeSent(false);
+                          setVerificationCode('');
+                          setVerifyNotice('');
+                          setError('');
+                        }}
+                        placeholder="example@dspharm.com"
+                        required
+                        className="w-full pl-10 pr-4 py-3 rounded-lg border border-gray-200 focus:border-gray-400 focus:ring-2 focus:ring-gray-200 text-sm text-brand-blue outline-none transition-all placeholder:text-gray-400"
+                      />
+                    </div>
                     <button
                       type="submit"
                       disabled={loading || verifying}
@@ -234,8 +308,8 @@ export default function InquiryCheckPage() {
                         </>
                       )}
                     </button>
-                  )}
-                </div>
+                  </div>
+                )}
 
                 {!isAnonymous && codeSent && !isEmailVerified && (
                   <div className="flex flex-col sm:flex-row gap-3 mt-1">
@@ -274,21 +348,42 @@ export default function InquiryCheckPage() {
                 )}
 
                 {isAnonymous && (
-                  <div className="flex flex-col sm:flex-row gap-3 mt-1">
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <div className="relative sm:w-44">
+                      <Hash className="absolute left-3.5 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        value={inquiryId}
+                        onChange={(e) => {
+                          setInquiryId(e.target.value.replace(/[^0-9]/g, ''));
+                          setSearched(false);
+                          setError('');
+                        }}
+                        placeholder="Receipt # (e.g. 123)"
+                        required
+                        className="w-full pl-9 pr-3 py-3 rounded-lg border border-gray-200 focus:border-gray-400 focus:ring-2 focus:ring-gray-200 text-sm text-brand-blue outline-none transition-all placeholder:text-gray-400"
+                      />
+                    </div>
                     <div className="relative flex-1">
+                      <Lock className="absolute left-3.5 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
                       <input
                         type="password"
                         value={password}
-                        onChange={(e) => { setPassword(e.target.value); setSearched(false); }}
+                        onChange={(e) => {
+                          setPassword(e.target.value);
+                          setSearched(false);
+                          setError('');
+                        }}
                         placeholder="Enter password for anonymous inquiry"
                         required
-                        className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-gray-400 focus:ring-2 focus:ring-gray-200 text-sm text-brand-blue outline-none transition-all placeholder:text-gray-400"
+                        className="w-full pl-9 pr-4 py-3 rounded-lg border border-gray-200 focus:border-gray-400 focus:ring-2 focus:ring-gray-200 text-sm text-brand-blue outline-none transition-all placeholder:text-gray-400"
                       />
                     </div>
                     <button
                       type="submit"
                       disabled={loading}
-                      className="px-6 py-3 bg-brand-green hover:bg-brand-green/90 text-white font-bold rounded-lg text-sm shadow-sm hover:shadow transition-all flex items-center justify-center space-x-1.5 cursor-pointer disabled:opacity-50"
+                      className="px-6 py-3 bg-brand-green hover:bg-brand-green/90 text-white font-bold rounded-lg text-sm shadow-sm hover:shadow transition-all flex items-center justify-center space-x-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap"
                     >
                       {loading ? (
                         <RefreshCw size={16} className="animate-spin" />
@@ -320,7 +415,9 @@ export default function InquiryCheckPage() {
                     <div className="text-center py-6 text-rose-500 text-sm">{error}</div>
                   ) : inquiries.length === 0 ? (
                     <div className="text-center py-12 text-gray-400 text-sm">
-                      No inquiries were found under the entered email address ({email}).
+                      {isAnonymous
+                        ? 'No anonymous report matched the entered receipt number and password.'
+                        : `No inquiries were found under the entered email address (${email}).`}
                     </div>
                   ) : (
                     <div className="space-y-4">
@@ -347,6 +444,8 @@ export default function InquiryCheckPage() {
                                       {item.subject}
                                     </div>
                                     <div className="flex items-center space-x-3 text-xs text-gray-400 mt-1">
+                                      <span className="font-bold text-gray-500">Receipt #{item.id}</span>
+                                      <span>•</span>
                                       <span className="flex items-center space-x-1">
                                         <Calendar size={12} />
                                         <span>{dateObj.toLocaleDateString('en-US')}</span>

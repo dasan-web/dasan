@@ -2,9 +2,10 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Search, Mail, FileText, Calendar, CheckCircle2, RefreshCw, Paperclip, ShieldCheck } from 'lucide-react';
+import { Search, Mail, FileText, Calendar, CheckCircle2, RefreshCw, Paperclip, ShieldCheck, Lock, Hash } from 'lucide-react';
 import { navigationData } from '@/lib/navigation';
 import SubmenuTabBar from '@/components/SubmenuTabBar';
+import { sanitizeUrl } from '@/lib/sanitize';
 
 interface InquiryItem {
   id: number;
@@ -19,7 +20,9 @@ interface InquiryItem {
 }
 
 export default function InquiryCheckPage() {
+  const [lookupMode, setLookupMode] = useState<'email' | 'anonymous'>('email');
   const [email, setEmail] = useState('');
+  const [inquiryId, setInquiryId] = useState('');
   const [password, setPassword] = useState('');
   const [verificationCode, setVerificationCode] = useState('');
   const [codeSent, setCodeSent] = useState(false);
@@ -34,7 +37,7 @@ export default function InquiryCheckPage() {
   const [error, setError] = useState('');
   const [expandedId, setExpandedId] = useState<number | null>(null);
 
-  const isAnonymous = email.trim().toLowerCase() === 'anonymous@dspharm.com';
+  const isAnonymous = lookupMode === 'anonymous';
 
   useEffect(() => {
     if (timer <= 0) return;
@@ -44,18 +47,14 @@ export default function InquiryCheckPage() {
     return () => clearInterval(interval);
   }, [timer]);
 
-  const fetchInquiries = async (targetEmail: string, targetPassword?: string) => {
+  const fetchInquiries = async (targetEmail: string) => {
     setLoading(true);
     setError('');
     setSearched(true);
     setExpandedId(null);
 
     try {
-      let url = `/api/inquiries?email=${encodeURIComponent(targetEmail.trim())}`;
-      if (targetPassword) {
-        url += `&password=${encodeURIComponent(targetPassword)}`;
-      }
-
+      const url = `/api/inquiries?email=${encodeURIComponent(targetEmail.trim())}`;
       const res = await fetch(url);
       const data = await res.json();
 
@@ -69,6 +68,36 @@ export default function InquiryCheckPage() {
       }
     } catch (err: any) {
       setError(err.message || '문의 내역을 가져오는 데 실패했습니다.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchAnonymousInquiry = async (targetInquiryId: string, targetPassword: string) => {
+    setLoading(true);
+    setError('');
+    setSearched(true);
+    setExpandedId(null);
+
+    try {
+      const res = await fetch('/api/inquiries/lookup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          inquiryId: targetInquiryId.trim(),
+          password: targetPassword,
+        }),
+      });
+      const data = await res.json();
+
+      if (res.ok) {
+        setInquiries(data);
+      } else {
+        setInquiries([]);
+        throw new Error(data.error || '조회 중 오류가 발생했습니다.');
+      }
+    } catch (err: any) {
+      setError(err.message || '익명 문의 내역을 가져오는 데 실패했습니다.');
     } finally {
       setLoading(false);
     }
@@ -141,16 +170,17 @@ export default function InquiryCheckPage() {
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim()) return;
 
     if (isAnonymous) {
-      if (!password) {
-        setError('익명 문의 조회를 위해 비밀번호를 입력해 주세요.');
+      if (!inquiryId.trim() || !password) {
+        setError('익명 부패신고 조회를 위해 접수번호와 비밀번호를 모두 입력해 주세요.');
         return;
       }
-      await fetchInquiries('anonymous@dspharm.com', password);
+      await fetchAnonymousInquiry(inquiryId, password);
       return;
     }
+
+    if (!email.trim()) return;
 
     if (!isEmailVerified) {
       await handleSendCode();
@@ -233,35 +263,80 @@ export default function InquiryCheckPage() {
             <div className="min-h-[550px] space-y-8 w-full max-w-5xl flex flex-col items-center">
               <div className="text-center w-full max-w-4xl">
                 <p className="text-sm text-gray-500 leading-relaxed break-keep">
-                  개인정보 보호를 위해 문의 접수 시 입력하셨던 이메일로 인증번호를 확인한 뒤 접수된 문의 내역을 안전하게 조회하실 수 있습니다.
-                </p>
-                <p className="text-xs text-brand-green/90 font-bold mt-2 leading-relaxed break-keep">
-                  * 부패신고 문의(익명)의 경우, 조회용 기본 이메일인 <span className="underline">anonymous@dspharm.com</span>과 설정하신 비밀번호를 입력해 주세요.
+                  {isAnonymous
+                    ? '부패신고(익명) 접수 시 발급된 접수번호와 설정하신 비밀번호를 입력하여 안전하게 제보 내역을 조회하실 수 있습니다.'
+                    : '개인정보 보호를 위해 문의 접수 시 입력하셨던 이메일로 인증번호를 확인한 뒤 접수된 문의 내역을 안전하게 조회하실 수 있습니다.'}
                 </p>
               </div>
 
+              <div className="inline-flex rounded-full border border-gray-200 bg-gray-50 p-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLookupMode('email');
+                    setSearched(false);
+                    setError('');
+                    setVerifyNotice('');
+                    setInquiries([]);
+                  }}
+                  className={`px-4 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                    !isAnonymous
+                      ? 'bg-brand-green text-white shadow-2xs'
+                      : 'text-gray-600 hover:text-gray-900'
+                  }`}
+                >
+                  이메일 문의 조회
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLookupMode('anonymous');
+                    setSearched(false);
+                    setError('');
+                    setVerifyNotice('');
+                    setInquiries([]);
+                  }}
+                  className={`px-4 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                    isAnonymous
+                      ? 'bg-brand-green text-white shadow-2xs'
+                      : 'text-gray-600 hover:text-gray-900'
+                  }`}
+                >
+                  익명 부패신고 조회
+                </button>
+              </div>
+
               <form onSubmit={handleSearch} className="flex flex-col gap-3 w-full max-w-xl">
-                <div className="flex flex-col sm:flex-row gap-3">
-                  <div className="relative flex-1">
-                    <Mail className="absolute left-3.5 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
-                    <input
-                      type="email"
-                      value={email}
-                      onChange={(e) => {
-                        setEmail(e.target.value);
-                        setSearched(false);
-                        setIsEmailVerified(false);
-                        setCodeSent(false);
-                        setVerificationCode('');
-                        setVerifyNotice('');
-                        setError('');
-                      }}
-                      placeholder="example@dspharm.com"
-                      required
-                      className="w-full pl-10 pr-4 py-3 rounded-lg border border-gray-200 focus:border-gray-400 focus:ring-2 focus:ring-gray-200 text-sm text-brand-blue outline-none transition-all placeholder:text-gray-400"
-                    />
-                  </div>
-                  {!isAnonymous && (
+                {!isAnonymous && (
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <div className="relative flex-1">
+                      <Mail className="absolute left-3.5 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
+                      <input
+                        type="email"
+                        value={email}
+                        onChange={(e) => {
+                          const nextVal = e.target.value;
+                          if (nextVal.trim().toLowerCase() === 'anonymous@dspharm.com') {
+                            setLookupMode('anonymous');
+                            setEmail('');
+                            setSearched(false);
+                            setError('');
+                            setVerifyNotice('');
+                            return;
+                          }
+                          setEmail(nextVal);
+                          setSearched(false);
+                          setIsEmailVerified(false);
+                          setCodeSent(false);
+                          setVerificationCode('');
+                          setVerifyNotice('');
+                          setError('');
+                        }}
+                        placeholder="example@dspharm.com"
+                        required
+                        className="w-full pl-10 pr-4 py-3 rounded-lg border border-gray-200 focus:border-gray-400 focus:ring-2 focus:ring-gray-200 text-sm text-brand-blue outline-none transition-all placeholder:text-gray-400"
+                      />
+                    </div>
                     <button
                       type="submit"
                       disabled={loading || verifying}
@@ -281,8 +356,8 @@ export default function InquiryCheckPage() {
                         </>
                       )}
                     </button>
-                  )}
-                </div>
+                  </div>
+                )}
 
                 {!isAnonymous && codeSent && !isEmailVerified && (
                   <div className="flex flex-col sm:flex-row gap-3 mt-1">
@@ -321,21 +396,42 @@ export default function InquiryCheckPage() {
                 )}
 
                 {isAnonymous && (
-                  <div className="flex flex-col sm:flex-row gap-3 mt-1">
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <div className="relative sm:w-44">
+                      <Hash className="absolute left-3.5 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        value={inquiryId}
+                        onChange={(e) => {
+                          setInquiryId(e.target.value.replace(/[^0-9]/g, ''));
+                          setSearched(false);
+                          setError('');
+                        }}
+                        placeholder="접수번호 (예: 123)"
+                        required
+                        className="w-full pl-9 pr-3 py-3 rounded-lg border border-gray-200 focus:border-gray-400 focus:ring-2 focus:ring-gray-200 text-sm text-brand-blue outline-none transition-all placeholder:text-gray-400"
+                      />
+                    </div>
                     <div className="relative flex-1">
+                      <Lock className="absolute left-3.5 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
                       <input
                         type="password"
                         value={password}
-                        onChange={(e) => { setPassword(e.target.value); setSearched(false); }}
+                        onChange={(e) => {
+                          setPassword(e.target.value);
+                          setSearched(false);
+                          setError('');
+                        }}
                         placeholder="익명 문의 조회용 비밀번호 입력"
                         required
-                        className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-gray-400 focus:ring-2 focus:ring-gray-200 text-sm text-brand-blue outline-none transition-all placeholder:text-gray-400"
+                        className="w-full pl-9 pr-4 py-3 rounded-lg border border-gray-200 focus:border-gray-400 focus:ring-2 focus:ring-gray-200 text-sm text-brand-blue outline-none transition-all placeholder:text-gray-400"
                       />
                     </div>
                     <button
                       type="submit"
                       disabled={loading}
-                      className="px-6 py-3 bg-brand-green hover:bg-brand-green/90 text-white font-bold rounded-lg text-sm shadow-sm hover:shadow transition-all flex items-center justify-center space-x-1.5 cursor-pointer disabled:opacity-50"
+                      className="px-6 py-3 bg-brand-green hover:bg-brand-green/90 text-white font-bold rounded-lg text-sm shadow-sm hover:shadow transition-all flex items-center justify-center space-x-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap"
                     >
                       {loading ? (
                         <RefreshCw size={16} className="animate-spin" />
@@ -367,7 +463,9 @@ export default function InquiryCheckPage() {
                     <div className="text-center py-6 text-rose-500 text-sm">{error}</div>
                   ) : inquiries.length === 0 ? (
                     <div className="text-center py-12 text-gray-400 text-sm">
-                      입력하신 이메일({email})로 등록된 문의 내역이 없습니다.
+                      {isAnonymous
+                        ? '입력하신 접수번호와 비밀번호에 해당하는 문의 내역이 없습니다.'
+                        : `입력하신 이메일(${email})로 등록된 문의 내역이 없습니다.`}
                     </div>
                   ) : (
                     <div className="space-y-4">
@@ -394,6 +492,8 @@ export default function InquiryCheckPage() {
                                       {item.subject}
                                     </div>
                                     <div className="flex items-center space-x-3 text-xs text-gray-400 mt-1">
+                                      <span className="font-bold text-gray-500">접수번호 #{item.id}</span>
+                                      <span>•</span>
                                       <span className="flex items-center space-x-1">
                                         <Calendar size={12} />
                                         <span>{dateObj.toLocaleDateString('ko-KR')}</span>
@@ -419,20 +519,24 @@ export default function InquiryCheckPage() {
                                     <p className="text-gray-700 whitespace-pre-wrap leading-relaxed">{item.content}</p>
                                   </div>
 
-                                  {item.file_url && (
-                                    <div className="pt-2">
-                                      <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block mb-1.5">첨부파일</span>
-                                      <a
-                                        href={item.file_url}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-brand-blue hover:text-brand-green hover:border-brand-green/40 text-xs font-semibold transition-colors shadow-2xs"
-                                      >
-                                        <Paperclip size={13} className="text-brand-green" />
-                                        <span className="truncate max-w-xs">{item.file_name || '첨부파일 보기'}</span>
-                                      </a>
-                                    </div>
-                                  )}
+                                  {(() => {
+                                    const safeFileHref = sanitizeUrl(item.file_url, false);
+                                    if (!safeFileHref) return null;
+                                    return (
+                                      <div className="pt-2">
+                                        <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block mb-1.5">첨부파일</span>
+                                        <a
+                                          href={safeFileHref}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-gray-300 text-black hover:bg-gray-50 hover:text-black hover:border-gray-400 text-xs font-semibold transition-colors shadow-2xs"
+                                        >
+                                          <Paperclip size={13} className="text-black" />
+                                          <span className="truncate max-w-xs">{item.file_name || '첨부파일 보기'}</span>
+                                        </a>
+                                      </div>
+                                    );
+                                  })()}
 
                                   <div className="border-t border-gray-200/70 pt-4 space-y-1">
                                     <span className="text-[10px] text-brand-teal font-bold uppercase tracking-wider block">답변 정보</span>

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { query } from '@/lib/db';
 import { requireAdminAuth } from '@/lib/auth';
+import { isAllowedDownloadUrl } from '@/lib/secureLink';
 import { logAdminActivity, buildUpdateSummary, normalizeDisplayValue } from '@/lib/auditLog';
 import { diffRecordFields, getMenuPathForNewsCategory } from '@/lib/auditDiff';
 
@@ -51,6 +52,13 @@ export async function POST(request: Request) {
     if (!category || !title || (category !== 'media' && !content)) {
       return NextResponse.json(
         { error: '카테고리, 제목은 필수 입력 사항입니다.' },
+        { status: 400 }
+      );
+    }
+
+    if (file_url && String(file_url).trim() && !isAllowedDownloadUrl(String(file_url))) {
+      return NextResponse.json(
+        { error: '허용되지 않은 첨부파일 경로입니다.' },
         { status: 400 }
       );
     }
@@ -109,6 +117,13 @@ export async function PUT(request: Request) {
     if (!id || !category || !title || (category !== 'media' && !content)) {
       return NextResponse.json(
         { error: 'ID 및 필수 입력 사항 누락' },
+        { status: 400 }
+      );
+    }
+
+    if (file_url && String(file_url).trim() && !isAllowedDownloadUrl(String(file_url))) {
+      return NextResponse.json(
+        { error: '허용되지 않은 첨부파일 경로입니다.' },
         { status: 400 }
       );
     }

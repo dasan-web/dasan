@@ -20,15 +20,31 @@ if (fs.existsSync(envPath)) {
 }
 
 async function init() {
-  console.log('Connecting to MySQL host:', process.env.DB_HOST || 'localhost');
-  
+  const host = process.env.DB_HOST || 'localhost';
+  const user = process.env.DB_USER;
+  const password = process.env.DB_PASSWORD;
+
+  if (!user || !password) {
+    console.error('Missing required DB_USER / DB_PASSWORD environment variables.');
+    process.exit(1);
+  }
+
+  const isLocal = host === 'localhost' || host === '127.0.0.1';
+  console.log('Connecting to MySQL host:', host);
+
   // Connect without database selected first to create it
   const connection = await mysql.createConnection({
-    host: process.env.DB_HOST || 'localhost',
-    port: parseInt(process.env.DB_PORT || '3306'),
-    user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || 'ektks0518!',
+    host,
+    port: parseInt(process.env.DB_PORT || '3306', 10),
+    user,
+    password,
     multipleStatements: true,
+    ssl: isLocal
+      ? undefined
+      : {
+          minVersion: 'TLSv1.2',
+          rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED !== 'false',
+        },
   });
 
   try {

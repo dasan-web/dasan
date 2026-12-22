@@ -4,7 +4,6 @@ import { query } from '@/lib/db';
 import {
   requireAdminAuth,
   hashPassword,
-  verifyPassword,
   verifyEmailVerificationToken,
 } from '@/lib/auth';
 import nodemailer from 'nodemailer';
@@ -17,6 +16,10 @@ import {
 import { escapeHtml } from '@/lib/sanitize';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 import { logAdminActivity, normalizeDisplayValue } from '@/lib/auditLog';
+import { validateAndUploadFile } from '@/lib/cloudinaryUpload';
+
+const ANONYMOUS_EMAIL = 'anonymous@dspharm.com';
+const MIN_CORRUPTION_PASSWORD_LEN = 8;
 
 async function verifyRecaptcha(token: string): Promise<{ ok: boolean; error?: string; status?: number }> {
   const secretKey = process.env.RECAPTCHA_SECRET_KEY?.trim();
@@ -53,18 +56,59 @@ async function verifyRecaptcha(token: string): Promise<{ ok: boolean; error?: st
 
 export async function POST(request: Request) {
   try {
-    const {
-      name,
-      email,
-      phone,
-      subject,
-      content,
-      inquiryType,
-      password,
-      recaptchaToken,
-      file_url,
-      file_name,
-    } = await request.json();
+    const ip = getClientIp(request);
+    const submitLimit = checkRateLimit(`inquiries:submit:${ip}`, 10, 15 * 60 * 1000);
+    if (!submitLimit.allowed) {
+      return NextResponse.json(
+        { error: '문의 접수 요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.' },
+        { status: 429, headers: { 'Retry-After': String(submitLimit.retryAfterSec) } }
+      );
+    }
+
+    const contentType = (request.headers.get('content-type') || '').toLowerCase();
+    let name = '';
+    let email = '';
+    let phone = '';
+    let subject = '';
+    let content = '';
+    let inquiryType = '';
+    let password = '';
+    let recaptchaToken = '';
+    let file_url: string | null = null;
+    let file_name: string | null = null;
+    let uploadedFile: File | null = null;
+
+    if (contentType.includes('multipart/form-data')) {
+      const formData = await request.formData();
+      name = String(formData.get('name') ?? '').trim();
+      email = String(formData.get('email') ?? '').trim();
+      phone = String(formData.get('phone') ?? '').trim();
+      subject = String(formData.get('subject') ?? '').trim();
+      content = String(formData.get('content') ?? '').trim();
+      inquiryType = String(formData.get('inquiryType') ?? '').trim();
+      password = String(formData.get('password') ?? '');
+      recaptchaToken = String(formData.get('recaptchaToken') ?? '').trim();
+      const rawUrl = formData.get('file_url');
+      const rawFileName = formData.get('file_name');
+      file_url = typeof rawUrl === 'string' && rawUrl.trim() ? rawUrl.trim() : null;
+      file_name = typeof rawFileName === 'string' && rawFileName.trim() ? rawFileName.trim() : null;
+      const fileField = formData.get('file');
+      if (fileField instanceof File && fileField.size > 0) {
+        uploadedFile = fileField;
+      }
+    } else {
+      const body = await request.json();
+      name = typeof body?.name === 'string' ? body.name.trim() : '';
+      email = typeof body?.email === 'string' ? body.email.trim() : '';
+      phone = typeof body?.phone === 'string' ? body.phone.trim() : '';
+      subject = typeof body?.subject === 'string' ? body.subject.trim() : '';
+      content = typeof body?.content === 'string' ? body.content.trim() : '';
+      inquiryType = typeof body?.inquiryType === 'string' ? body.inquiryType.trim() : '';
+      password = typeof body?.password === 'string' ? body.password : '';
+      recaptchaToken = typeof body?.recaptchaToken === 'string' ? body.recaptchaToken.trim() : '';
+      file_url = typeof body?.file_url === 'string' && body.file_url.trim() ? body.file_url.trim() : null;
+      file_name = typeof body?.file_name === 'string' && body.file_name.trim() ? body.file_name.trim() : null;
+    }
 
     if (!recaptchaToken) {
       return NextResponse.json(
@@ -78,42 +122,40 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: recaptcha.error }, { status: recaptcha.status || 400 });
     }
 
-    if (!name || !email || !subject || !content) {
+    const isCorruption = inquiryType === 'corruption';
+
+    if (isCorruption) {
+      if (!subject || !content) {
+        return NextResponse.json(
+          { error: '제목과 내용은 필수 입력 사항입니다.' },
+          { status: 400 }
+        );
+      }
+      if (!password || password.trim().length < MIN_CORRUPTION_PASSWORD_LEN) {
+        return NextResponse.json(
+          { error: `조회용 비밀번호는 ${MIN_CORRUPTION_PASSWORD_LEN}자 이상 입력해 주세요.` },
+          { status: 400 }
+        );
+      }
+    } else if (!name || !email || !subject || !content) {
       return NextResponse.json(
         { error: '이름, 이메일, 제목, 내용은 필수 입력 사항입니다.' },
         { status: 400 }
       );
     }
 
-    const cleanEmail = String(email).trim().toLowerCase();
+    const cleanName = isCorruption ? name || '익명' : name;
+    const cleanEmail = isCorruption ? ANONYMOUS_EMAIL : email.toLowerCase();
 
-    if (file_url && !isAllowedDownloadUrl(file_url)) {
-      return NextResponse.json(
-        { error: '허용되지 않은 첨부파일 경로입니다.' },
-        { status: 400 }
-      );
-    }
+    // Non-corruption inquiries must NEVER use the anonymous address and must always pass email verification
+    if (!isCorruption) {
+      if (cleanEmail === ANONYMOUS_EMAIL) {
+        return NextResponse.json(
+          { error: '일반 문의에는 익명 이메일 주소를 사용할 수 없습니다.' },
+          { status: 400 }
+        );
+      }
 
-    let typePrefix = '[1:1 문의]';
-    if (inquiryType === 'product') {
-      typePrefix = '[제품 문의]';
-    } else if (inquiryType === 'sales') {
-      typePrefix = '[영업 문의]';
-    } else if (inquiryType === 'corruption') {
-      typePrefix = '[부패신고 문의]';
-    }
-
-    const prefixedSubject = `${typePrefix} ${subject}`;
-
-    if (inquiryType === 'corruption' && !password) {
-      return NextResponse.json(
-        { error: '비밀번호는 필수 입력 사항입니다.' },
-        { status: 400 }
-      );
-    }
-
-    // Require verified email ownership for non-corruption inquiries
-    if (inquiryType !== 'corruption' && cleanEmail !== 'anonymous@dspharm.com') {
       const cookieStore = await cookies();
       const verifiedCookie = verifyEmailVerificationToken(
         cookieStore.get('dasan-email-verified')?.value,
@@ -135,14 +177,39 @@ export async function POST(request: Request) {
       }
     }
 
-    const hashedPassword = password ? hashPassword(String(password)) : null;
+    // Upload attached file server-side ONLY after reCAPTCHA + auth + validation have all succeeded
+    if (uploadedFile) {
+      const uploaded = await validateAndUploadFile(uploadedFile, { isAdmin: false });
+      if (!uploaded.ok) {
+        return NextResponse.json({ error: uploaded.error }, { status: uploaded.status });
+      }
+      file_url = uploaded.url;
+      file_name = uploaded.name;
+    } else if (file_url && !isAllowedDownloadUrl(file_url)) {
+      return NextResponse.json(
+        { error: '허용되지 않은 첨부파일 경로입니다.' },
+        { status: 400 }
+      );
+    }
+
+    let typePrefix = '[1:1 문의]';
+    if (inquiryType === 'product') {
+      typePrefix = '[제품 문의]';
+    } else if (inquiryType === 'sales') {
+      typePrefix = '[영업 문의]';
+    } else if (isCorruption) {
+      typePrefix = '[부패신고 문의]';
+    }
+
+    const prefixedSubject = `${typePrefix} ${subject}`;
+    const hashedPassword = isCorruption ? hashPassword(password) : null;
 
     const insertSql = `
       INSERT INTO inquiries (name, email, phone, subject, content, password, file_url, file_name)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     `;
     const result = await query(insertSql, [
-      name,
+      cleanName,
       cleanEmail,
       phone || null,
       prefixedSubject,
@@ -204,8 +271,12 @@ export async function POST(request: Request) {
               <h2 style="color: #2e7d32; border-bottom: 2px solid #2e7d32; padding-bottom: 10px;">새로운 문의가 접수되었습니다.</h2>
               <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
                 <tr>
+                  <td style="width: 120px; font-weight: bold; padding: 8px 0;">접수번호:</td>
+                  <td style="padding: 8px 0; font-weight: bold;">#${escapeHtml(result.insertId)}</td>
+                </tr>
+                <tr>
                   <td style="width: 120px; font-weight: bold; padding: 8px 0;">작성자:</td>
-                  <td style="padding: 8px 0;">${escapeHtml(name)}</td>
+                  <td style="padding: 8px 0;">${escapeHtml(cleanName)}</td>
                 </tr>
                 <tr>
                   <td style="font-weight: bold; padding: 8px 0;">이메일:</td>
@@ -253,7 +324,6 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const email = searchParams.get('email')?.trim().toLowerCase();
     const admin = searchParams.get('admin');
-    const password = searchParams.get('password');
 
     if (admin === 'true') {
       const auth = await requireAdminAuth(['super_admin', 'editor', 'viewer']);
@@ -267,7 +337,7 @@ export async function GET(request: Request) {
         ORDER BY created_at DESC
       `;
       const inquiries = await query(selectSql);
-      return NextResponse.json(inquiries);
+      return NextResponse.json(inquiries, { headers: { 'Cache-Control': 'no-store' } });
     }
 
     if (!email) {
@@ -277,36 +347,12 @@ export async function GET(request: Request) {
       );
     }
 
-    if (email === 'anonymous@dspharm.com') {
-      if (!password) {
-        return NextResponse.json(
-          { error: '익명 문의 조회를 위해 비밀번호를 입력해 주세요.' },
-          { status: 400 }
-        );
-      }
-
-      const ip = getClientIp(request);
-      const limit = checkRateLimit(`inquiry:anon:${ip}`, 10, 15 * 60 * 1000);
-      if (!limit.allowed) {
-        return NextResponse.json(
-          { error: '조회 시도 횟수를 초과했습니다. 잠시 후 다시 시도해주세요.' },
-          { status: 429, headers: { 'Retry-After': String(limit.retryAfterSec) } }
-        );
-      }
-
-      const rows = await query<any[]>(
-        `SELECT id, name, email, phone, subject, content, password, file_url, file_name, created_at
-         FROM inquiries
-         WHERE LOWER(email) = ?
-         ORDER BY created_at DESC`,
-        [email]
+    // Disallow query-string password lookups for anonymous reports (use POST /api/inquiries/lookup instead)
+    if (email === ANONYMOUS_EMAIL) {
+      return NextResponse.json(
+        { error: '익명 부패신고 조회는 보안 조회(접수번호 + 비밀번호)를 이용해 주세요.' },
+        { status: 400, headers: { 'Cache-Control': 'no-store' } }
       );
-
-      const matched = rows
-        .filter((row) => verifyPassword(password, row.password))
-        .map(({ password: _pw, ...safeRow }) => safeRow);
-
-      return NextResponse.json(matched);
     }
 
     // Prevent unauthenticated PII / IDOR disclosure: require verified email ownership cookie
@@ -321,7 +367,7 @@ export async function GET(request: Request) {
           error: '개인정보 보호를 위해 이메일 인증을 완료한 후 문의 내역을 조회하실 수 있습니다.',
           requiresVerification: true,
         },
-        { status: 401 }
+        { status: 401, headers: { 'Cache-Control': 'no-store' } }
       );
     }
 
@@ -332,7 +378,7 @@ export async function GET(request: Request) {
       ORDER BY created_at DESC
     `;
     const inquiries = await query(selectSql, [email]);
-    return NextResponse.json(inquiries);
+    return NextResponse.json(inquiries, { headers: { 'Cache-Control': 'no-store' } });
   } catch (err: any) {
     console.error('API Inquiry fetch error:', err);
     return NextResponse.json(

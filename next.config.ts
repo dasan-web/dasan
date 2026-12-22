@@ -24,6 +24,22 @@ const nextConfig: NextConfig = {
     formats: ['image/avif', 'image/webp'],
   },
   async headers() {
+    const isDev = process.env.NODE_ENV !== 'production';
+    const cspDirectives = [
+      "default-src 'self'",
+      `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://www.google.com https://www.gstatic.com https://www.recaptcha.net https://dapi.kakao.com https://t1.daumcdn.net https://*.daumcdn.net https://cdn.jsdelivr.net`,
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://fastly.jsdelivr.net",
+      "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net https://fastly.jsdelivr.net",
+      "img-src 'self' data: blob: https:",
+      "media-src 'self' blob: https://res.cloudinary.com",
+      "connect-src 'self' https://res.cloudinary.com https://www.google.com https://www.gstatic.com https://www.recaptcha.net https://*.kakao.com https://*.daumcdn.net",
+      "frame-src 'self' https://www.google.com https://maps.google.com https://www.recaptcha.net https://recaptcha.google.com https://dart.fss.or.kr https://www.youtube.com https://youtube.com https://www.youtube-nocookie.com https://player.vimeo.com",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "frame-ancestors 'self'",
+    ].join('; ');
+
     return [
       {
         source: '/:path*',
@@ -32,6 +48,8 @@ const nextConfig: NextConfig = {
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(self)' },
+          { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
+          { key: 'Content-Security-Policy', value: cspDirectives },
         ],
       },
       {

@@ -1,19 +1,30 @@
 import { NextResponse } from 'next/server';
 import { query } from '@/lib/db';
+import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 
 export async function POST(request: Request) {
   try {
-    const { page } = await request.json();
+    const body = await request.json().catch(() => null);
+    const rawPage = typeof body?.page === 'string' ? body.page.trim() : '';
 
-    if (!page) {
-      return NextResponse.json({ error: 'Page path is required.' }, { status: 400 });
+    // Validate page path strictly: must start with single '/' and exclude control chars
+    if (!rawPage || !rawPage.startsWith('/') || rawPage.startsWith('//')) {
+      return NextResponse.json({ error: 'Valid relative page path is required.' }, { status: 400 });
     }
+    const cleanPage = rawPage.replace(/[\u0000-\u001F\u007F]/g, '').slice(0, 150);
 
-    // Resolve IP from headers
-    const forwardedFor = request.headers.get('x-forwarded-for');
-    const realIp = request.headers.get('x-real-ip');
-    let ip = realIp || (forwardedFor ? forwardedFor.split(',')[0].trim() : '127.0.0.1');
-    if (ip === '::1') ip = '127.0.0.1'; // local loopback normalization
+    const resolvedIp = getClientIp(request);
+    const ip = resolvedIp === 'unknown' ? '127.0.0.1' : resolvedIp;
+
+    // Rate-limit total visit writes per IP and deduplicate repeated hits on the same page
+    const burstLimit = checkRateLimit(`visit:ip:${ip}`, 60, 10 * 60 * 1000);
+    if (!burstLimit.allowed) {
+      return NextResponse.json({ success: true, throttled: true });
+    }
+    const pageLimit = checkRateLimit(`visit:page:${ip}:${cleanPage}`, 1, 60 * 1000);
+    if (!pageLimit.allowed) {
+      return NextResponse.json({ success: true, deduplicated: true });
+    }
 
     // Resolve Device/User-Agent
     const userAgent = request.headers.get('user-agent') || 'Unknown Device';
@@ -34,23 +45,20 @@ export async function POST(request: Request) {
     // Insert log into database
     await query(
       'INSERT INTO visitor_logs (ip, device, page) VALUES (?, ?, ?)',
-      [ip, device.slice(0, 150), page.slice(0, 150)]
+      [ip.slice(0, 50), device.slice(0, 150), cleanPage]
     );
 
     try {
-      // Calculate today's unique visitors count
       const countRes = await query(
         'SELECT COUNT(DISTINCT ip) AS count FROM visitor_logs WHERE DATE(created_at) = CURDATE()'
       );
       const todayCount = countRes[0]?.count || 0;
 
-      // Save or update today's visitor count in daily_visitors table
       await query(
         'INSERT INTO daily_visitors (visit_date, visitor_count) VALUES (CURDATE(), ?) ON DUPLICATE KEY UPDATE visitor_count = ?',
         [todayCount, todayCount]
       );
     } catch (dbErr) {
-      // Log DB statistics error but do not block the main visit logging success response
       console.error('Failed to update daily_visitors stats:', dbErr);
     }
 

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { query } from '@/lib/db';
 import { getValidAdminSession } from '@/lib/auth';
+import { sanitizeUrl } from '@/lib/sanitize';
 import { logAdminActivity, buildUpdateSummary, normalizeDisplayValue } from '@/lib/auditLog';
 import { diffRecordFields } from '@/lib/auditDiff';
 
@@ -87,6 +88,28 @@ export async function POST(request: Request) {
       );
     }
 
+    let safeDrugInfoUrl: string | null = null;
+    if (drug_info_url && String(drug_info_url).trim()) {
+      safeDrugInfoUrl = sanitizeUrl(String(drug_info_url), false);
+      if (!safeDrugInfoUrl) {
+        return NextResponse.json(
+          { error: '허용되지 않는 의약품안전나라 URL 형식입니다. (http://, https:// 또는 / 경로만 허용)' },
+          { status: 400 }
+        );
+      }
+    }
+
+    let safeFileUrl: string | null = null;
+    if (file_url && String(file_url).trim()) {
+      safeFileUrl = sanitizeUrl(String(file_url), false);
+      if (!safeFileUrl) {
+        return NextResponse.json(
+          { error: '허용되지 않는 제품 파일/이미지 URL 형식입니다.' },
+          { status: 400 }
+        );
+      }
+    }
+
     const insertSql = `
       INSERT INTO products (
         name, english_name, type, efficacy, consonant, file_url, file_name,
@@ -102,7 +125,7 @@ export async function POST(request: Request) {
       type,
       efficacy,
       consonant,
-      file_url || null,
+      safeFileUrl,
       file_name || null,
       category || null,
       ingredient || null,
@@ -117,7 +140,7 @@ export async function POST(request: Request) {
       insurance_code || null,
       insurance_price !== undefined ? insurance_price : null,
       precautions || null,
-      drug_info_url || null,
+      safeDrugInfoUrl,
       auth.session.name || auth.session.username || 'System'
     ]);
 
@@ -171,6 +194,28 @@ export async function PUT(request: Request) {
       );
     }
 
+    let safeDrugInfoUrl: string | null = null;
+    if (drug_info_url && String(drug_info_url).trim()) {
+      safeDrugInfoUrl = sanitizeUrl(String(drug_info_url), false);
+      if (!safeDrugInfoUrl) {
+        return NextResponse.json(
+          { error: '허용되지 않는 의약품안전나라 URL 형식입니다. (http://, https:// 또는 / 경로만 허용)' },
+          { status: 400 }
+        );
+      }
+    }
+
+    let safeFileUrl: string | null = null;
+    if (file_url && String(file_url).trim()) {
+      safeFileUrl = sanitizeUrl(String(file_url), false);
+      if (!safeFileUrl) {
+        return NextResponse.json(
+          { error: '허용되지 않는 제품 파일/이미지 URL 형식입니다.' },
+          { status: 400 }
+        );
+      }
+    }
+
     const beforeRows = await query<any[]>('SELECT * FROM products WHERE id = ?', [id]);
     const beforeProduct = beforeRows[0] || {};
 
@@ -189,7 +234,7 @@ export async function PUT(request: Request) {
       type,
       efficacy,
       consonant,
-      file_url || null,
+      safeFileUrl,
       file_name || null,
       category || null,
       ingredient || null,
@@ -204,7 +249,7 @@ export async function PUT(request: Request) {
       insurance_code || null,
       insurance_price !== undefined ? insurance_price : null,
       precautions || null,
-      drug_info_url || null,
+      safeDrugInfoUrl,
       auth.session.name || auth.session.username || 'System',
       id
     ]);

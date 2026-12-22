@@ -2,17 +2,38 @@ import crypto from 'crypto';
 import { getSiteUrl } from '@/lib/siteUrl';
 import { escapeHtml } from '@/lib/sanitize';
 
+const globalForDownloadWarn = globalThis as unknown as { __dasanDownloadSecretWarned?: boolean };
+
 function getDownloadKey(): Buffer {
-  const secret =
+  const dedicated =
     process.env.DOWNLOAD_TOKEN_SECRET?.trim() ||
-    process.env.SESSION_SECRET?.trim() ||
-    process.env.DB_PASSWORD ||
-    'dasan-dev-download-token';
-  return crypto.createHash('sha256').update(`dasan-download-v2:${secret}`).digest();
+    process.env.SESSION_SECRET?.trim();
+  if (dedicated && dedicated.length >= 16) {
+    return crypto.createHash('sha256').update(`dasan-download-v2:${dedicated}`).digest();
+  }
+
+  if (!globalForDownloadWarn.__dasanDownloadSecretWarned) {
+    globalForDownloadWarn.__dasanDownloadSecretWarned = true;
+    console.warn(
+      '[SECURITY] DOWNLOAD_TOKEN_SECRET is not set. Set a strong random DOWNLOAD_TOKEN_SECRET (32+ bytes hex) in your environment.'
+    );
+  }
+
+  const runtimeSecret = process.env.DB_PASSWORD?.trim() || process.env.CLOUDINARY_API_SECRET?.trim();
+  if (runtimeSecret) {
+    return crypto.createHash('sha256').update(`dasan-download-v2:${runtimeSecret}`).digest();
+  }
+
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('[SECURITY] Missing DOWNLOAD_TOKEN_SECRET in production environment.');
+  }
+
+  return crypto.createHash('sha256').update('dasan-dev-download-token').digest();
 }
 
-function getLegacyDownloadKey(): Buffer {
-  const secret = process.env.DB_PASSWORD || 'dasan-secure-file-download-secret-key-32';
+function getLegacyDownloadKey(): Buffer | null {
+  const secret = process.env.DB_PASSWORD?.trim();
+  if (!secret) return null;
   return crypto.createHash('sha256').update(secret).digest();
 }
 
@@ -140,10 +161,21 @@ export function verifySecureDownloadToken(token: string): SecureDownloadPayload 
       ]).toString('utf8');
       payload = JSON.parse(decrypted);
     } else if (token.includes('_')) {
-      // Legacy CBC verification for previously emailed links within their 30-day window
-      const [ivHex, encryptedHex] = token.split('_');
+      // Legacy CBC verification for previously emailed links within their 30-day window (requires runtime DB_PASSWORD)
+      const legacyKey = getLegacyDownloadKey();
+      if (!legacyKey) {
+        return { error: '유효하지 않은 다운로드 링크입니다.' };
+      }
+      const parts = token.split('_');
+      if (parts.length !== 2) {
+        return { error: '유효하지 않은 다운로드 링크입니다.' };
+      }
+      const [ivHex, encryptedHex] = parts;
+      if (!/^[0-9a-f]{32}$/i.test(ivHex) || !/^[0-9a-f]+$/i.test(encryptedHex) || encryptedHex.length % 32 !== 0) {
+        return { error: '유효하지 않은 다운로드 링크입니다.' };
+      }
       const iv = Buffer.from(ivHex, 'hex');
-      const decipher = crypto.createDecipheriv('aes-256-cbc', getLegacyDownloadKey(), iv);
+      const decipher = crypto.createDecipheriv('aes-256-cbc', legacyKey, iv);
       let decrypted = decipher.update(encryptedHex, 'hex', 'utf8');
       decrypted += decipher.final('utf8');
       payload = JSON.parse(decrypted);

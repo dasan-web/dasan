@@ -26,14 +26,39 @@ function cleanupStaleBuckets(now: number) {
   }
 }
 
+function normalizeIpValue(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  let cleaned = raw.trim().replace(/^::ffff:/i, '');
+  if (cleaned === '::1') cleaned = '127.0.0.1';
+  if (!cleaned || cleaned.length > 64) return null;
+  // Accept standard IPv4 / IPv6 characters only (blocks header injection / arbitrary strings)
+  if (!/^[0-9a-fA-F:.]+$/.test(cleaned)) return null;
+  return cleaned;
+}
+
+/**
+ * Extract client IP preferring edge/proxy-guaranteed headers over client-spoofable X-Forwarded-For leftmost entries.
+ */
 export function getClientIp(request: Request): string {
+  // 1. Platform-guaranteed edge IP headers (overwritten by Vercel / Cloudflare)
+  const vercelIp = normalizeIpValue(request.headers.get('x-vercel-forwarded-for')?.split(',')[0]);
+  if (vercelIp) return vercelIp;
+
+  const cfIp = normalizeIpValue(request.headers.get('cf-connecting-ip'));
+  if (cfIp) return cfIp;
+
+  // 2. Reverse-proxy single-hop IP header (e.g. Nginx `proxy_set_header X-Real-IP $remote_addr`)
+  const realIp = normalizeIpValue(request.headers.get('x-real-ip'));
+  if (realIp) return realIp;
+
+  // 3. Fallback to rightmost non-empty X-Forwarded-For hop (harder to spoof than leftmost client entry)
   const forwarded = request.headers.get('x-forwarded-for');
   if (forwarded) {
-    const first = forwarded.split(',')[0]?.trim();
-    if (first) return first;
+    const parts = forwarded.split(',').map((p) => p.trim()).filter(Boolean);
+    const rightmost = normalizeIpValue(parts[parts.length - 1]);
+    if (rightmost) return rightmost;
   }
-  const realIp = request.headers.get('x-real-ip')?.trim();
-  if (realIp) return realIp;
+
   return 'unknown';
 }
 
