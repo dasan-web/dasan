@@ -8,6 +8,7 @@ set -euo pipefail
 APP_DIR="/home/dspharm/DASAN"
 BACKUP_DIR="/home/dspharm/DASAN_Backups"
 mkdir -p "${BACKUP_DIR}"
+chmod 700 "${BACKUP_DIR}"
 
 cd "${APP_DIR}"
 BACKUP_SOURCE_DIR="${APP_DIR}" BACKUP_DIR="${BACKUP_DIR}" AUTO_BACKUP_RETENTION_DAYS="7" node "${APP_DIR}/db/backup.js"

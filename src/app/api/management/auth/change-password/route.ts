@@ -1,8 +1,19 @@
 import { NextResponse } from 'next/server';
 import { query } from '@/lib/db';
-import { getValidAdminSession, hashPassword, verifyPassword } from '@/lib/auth';
+import {
+  encryptSession,
+  getValidAdminSession,
+  hashPassword,
+  isSecureRequest,
+  verifyPassword,
+} from '@/lib/auth';
 import { logAdminActivity } from '@/lib/auditLog';
-import { ensurePasswordChangedAtColumn } from '@/lib/passwordPolicy';
+import {
+  ensurePasswordChangedAtColumn,
+  ensureTokenVersionColumn,
+  validateAdminPasswordStrength,
+} from '@/lib/passwordPolicy';
+import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 
 export async function POST(request: Request) {
   try {
@@ -11,6 +22,19 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { error: '인증 세션이 만료되었습니다. 다시 로그인해 주세요.' },
         { status: 401 }
+      );
+    }
+
+    const ip = getClientIp(request);
+    const limit = checkRateLimit(
+      `admin:change-pw:${ip}:${session.username.toLowerCase()}`,
+      8,
+      15 * 60 * 1000
+    );
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: '비밀번호 변경 시도 횟수를 초과했습니다. 15분 후 다시 시도해 주세요.' },
+        { status: 429, headers: { 'Retry-After': String(limit.retryAfterSec) } }
       );
     }
 
@@ -23,11 +47,9 @@ export async function POST(request: Request) {
       );
     }
 
-    if (typeof newPassword !== 'string' || newPassword.length < 8) {
-      return NextResponse.json(
-        { error: '새 비밀번호는 최소 8자 이상이어야 합니다.' },
-        { status: 400 }
-      );
+    const strengthError = validateAdminPasswordStrength(newPassword);
+    if (strengthError) {
+      return NextResponse.json({ error: strengthError }, { status: 400 });
     }
 
     if (currentPassword === newPassword) {
@@ -37,9 +59,9 @@ export async function POST(request: Request) {
       );
     }
 
-    await ensurePasswordChangedAtColumn();
+    await Promise.all([ensurePasswordChangedAtColumn(), ensureTokenVersionColumn()]);
 
-    const userRows = await query('SELECT * FROM admin_users WHERE username = ?', [session.username]);
+    const userRows = await query<any[]>('SELECT * FROM admin_users WHERE username = ?', [session.username]);
     if (userRows.length === 0) {
       return NextResponse.json({ error: '사용자를 찾을 수 없습니다.' }, { status: 404 });
     }
@@ -51,10 +73,11 @@ export async function POST(request: Request) {
     }
 
     const newHashed = hashPassword(newPassword);
-    await query('UPDATE admin_users SET password = ?, password_changed_at = NOW() WHERE id = ?', [
-      newHashed,
-      user.id,
-    ]);
+    const nextTokenVersion = Number(user.token_version || 1) + 1;
+    await query(
+      'UPDATE admin_users SET password = ?, password_changed_at = NOW(), token_version = ? WHERE id = ?',
+      [newHashed, nextTokenVersion, user.id]
+    );
 
     await logAdminActivity({
       session,
@@ -67,7 +90,27 @@ export async function POST(request: Request) {
       request,
     });
 
-    return NextResponse.json({ message: '비밀번호가 성공적으로 변경되었습니다.' });
+    // Re-issue current session cookie with incremented tokenVersion so other active sessions are immediately revoked
+    const refreshedToken = encryptSession({
+      username: session.username,
+      name: session.name,
+      role: session.role,
+      expiresAt: Date.now() + 60 * 60 * 2000,
+      tokenVersion: nextTokenVersion,
+    });
+
+    const response = NextResponse.json({ message: '비밀번호가 성공적으로 변경되었습니다.' });
+    if (refreshedToken) {
+      response.cookies.set('dasan-admin-session', refreshedToken, {
+        path: '/',
+        httpOnly: true,
+        secure: isSecureRequest(request),
+        maxAge: 60 * 60 * 2,
+        sameSite: 'strict',
+      });
+    }
+
+    return response;
   } catch (err: any) {
     console.error('API change-password POST error:', err);
     return NextResponse.json(

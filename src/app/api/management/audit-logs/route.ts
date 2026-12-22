@@ -87,7 +87,14 @@ export async function GET(request: Request) {
         params
       );
 
-      const csvEscape = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csvEscape = (v: unknown) => {
+        let s = String(v ?? '');
+        // Neutralize spreadsheet formula injection (=, +, -, @ with optional leading whitespace/tabs)
+        if (/^[\t\r\n ]*[=+\-@]/.test(s)) {
+          s = `'${s}`;
+        }
+        return `"${s.replace(/"/g, '""')}"`;
+      };
       const header = ['일시', '이름', '로그인 ID', '권한 등급', '이벤트', '메뉴', '상세 내역', 'IP 주소'];
       const lines = [
         header.map(csvEscape).join(','),

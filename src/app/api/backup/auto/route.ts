@@ -160,7 +160,7 @@ export async function POST(request: Request) {
     console.error('API backup/auto POST error:', err);
     return NextResponse.json(
       {
-        error: err?.message || '서버 백업 저장 중 오류가 발생했습니다.',
+        error: '서버 백업 저장 중 오류가 발생했습니다. 서버 백업 로그를 확인해 주세요.',
         logLines: readBackupFileLog(100),
       },
       { status: 500 }

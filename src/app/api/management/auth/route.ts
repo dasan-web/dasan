@@ -12,6 +12,7 @@ import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
 import { logAdminActivity, getRoleLabel } from '@/lib/auditLog';
 import {
   ensurePasswordChangedAtColumn,
+  ensureTokenVersionColumn,
   getPasswordAgeInfo,
   PASSWORD_EXPIRY_DAYS,
   INACTIVE_LOCK_DAYS,
@@ -39,7 +40,7 @@ export async function POST(request: Request) {
       );
     }
 
-    await ensurePasswordChangedAtColumn();
+    await Promise.all([ensurePasswordChangedAtColumn(), ensureTokenVersionColumn()]);
 
     const users = await query(
       `SELECT *,
@@ -103,6 +104,7 @@ export async function POST(request: Request) {
       name: user.name,
       role: user.role,
       expiresAt: Date.now() + 60 * 60 * 2000, // 2 hours
+      tokenVersion: Number(user.token_version || 1),
     };
 
     const token = encryptSession(sessionPayload);
@@ -200,7 +202,7 @@ export async function GET() {
     let daysSincePasswordChange = 0;
 
     try {
-      await ensurePasswordChangedAtColumn();
+      await Promise.all([ensurePasswordChangedAtColumn(), ensureTokenVersionColumn()]);
       const rows = await query<any[]>(
         `SELECT created_at, password_changed_at,
                 TIMESTAMPDIFF(DAY, COALESCE(password_changed_at, created_at), NOW()) AS password_age_days

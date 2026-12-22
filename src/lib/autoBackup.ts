@@ -67,7 +67,7 @@ export function getBackupDir(): string {
   const envDir = process.env.BACKUP_DIR?.trim();
   const dir = envDir || DEFAULT_LINUX_BACKUP_HOST_PATH;
   if (isLinuxServerRuntime() && !fs.existsSync(/*turbopackIgnore: true*/ dir)) {
-    fs.mkdirSync(/*turbopackIgnore: true*/ dir, { recursive: true });
+    fs.mkdirSync(/*turbopackIgnore: true*/ dir, { recursive: true, mode: 0o700 });
   }
   return dir;
 }
@@ -335,6 +335,8 @@ async function sendBackupNotificationEmail(payload: BackupEmailPayload): Promise
         user: smtpUser,
         pass: smtpPass,
       },
+      disableFileAccess: true,
+      disableUrlAccess: true,
     });
 
     const hostBackupPath = getHostBackupPathLabel();
@@ -539,6 +541,8 @@ function appendDasanFolderToArchive(
         walk(fullPath, relPath);
       } else if (entry.isFile()) {
         if (entry.name.endsWith('.tmp.zip') || entry.name.endsWith('.swp')) continue;
+        // Never bundle plaintext secret .env files into backup archives (keep .env.example template only)
+        if (entry.name.startsWith('.env') && entry.name !== '.env.example') continue;
         archive.file(fullPath, { name: `DASAN/${relPath}` });
         fileCount++;
       }
@@ -696,6 +700,9 @@ export async function runServerBackup(
     });
 
     const stat = fs.statSync(/*turbopackIgnore: true*/ filePath);
+    try {
+      fs.chmodSync(/*turbopackIgnore: true*/ filePath, 0o600);
+    } catch {}
     const deletedExpired = cleanupExpiredBackups(retentionDays);
     const formattedTime = formatKoreanDateTime(stat.mtimeMs);
 

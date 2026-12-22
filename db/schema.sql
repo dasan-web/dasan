@@ -152,7 +152,8 @@ CREATE TABLE IF NOT EXISTS admin_users (
     role VARCHAR(30) NOT NULL DEFAULT 'editor', -- 'super_admin', 'editor', 'connect_editor', 'viewer'
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     last_login_at TIMESTAMP NULL DEFAULT NULL,
-    password_changed_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP
+    password_changed_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    token_version INT NOT NULL DEFAULT 1
 );
 
 -- NOTE: Do NOT commit default passwords or static password hashes into schema.sql.

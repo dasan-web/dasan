@@ -63,6 +63,8 @@ export async function POST(request: Request) {
           user: smtpUser,
           pass: smtpPass,
         },
+        disableFileAccess: true,
+        disableUrlAccess: true,
         connectionTimeout: 15000,
         greetingTimeout: 15000,
         socketTimeout: 15000,

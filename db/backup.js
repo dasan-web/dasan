@@ -42,8 +42,11 @@ const notifyEmail = (process.env.AUTO_BACKUP_NOTIFY_EMAIL || 'jssong@dspharm.com
 const backupDir = process.env.BACKUP_DIR?.trim() || '/home/dspharm/DASAN_Backups';
 
 if (!fs.existsSync(backupDir)) {
-  fs.mkdirSync(backupDir, { recursive: true });
+  fs.mkdirSync(backupDir, { recursive: true, mode: 0o700 });
 }
+try {
+  fs.chmodSync(backupDir, 0o700);
+} catch {}
 
 const EXCLUDED_DIRS = new Set(['node_modules', '.next', '.git', 'temp_home']);
 
@@ -107,6 +110,8 @@ async function sendAlertEmail({ success, dateDot, koTime, fileName, sizeBytes, t
       port: smtpPort,
       secure: smtpPort === 465,
       auth: { user: smtpUser, pass: smtpPass },
+      disableFileAccess: true,
+      disableUrlAccess: true,
     });
     const subject = success
       ? `[다산제약 백업 성공] ${dateDot} 매일 자동 전체 백업 완료`
@@ -183,6 +188,8 @@ function appendFolderFiltered(archive, rootDir, destDir) {
       if (entry.isDirectory()) {
         walk(full, rel);
       } else if (entry.isFile()) {
+        // Never bundle plaintext secret .env files into backup archives (keep .env.example template only)
+        if (entry.name.startsWith('.env') && entry.name !== '.env.example') continue;
         archive.file(full, { name: `DASAN/${rel}` });
         count++;
       }
@@ -268,6 +275,9 @@ async function runBackup() {
     });
 
     const stat = fs.statSync(backupFilePath);
+    try {
+      fs.chmodSync(backupFilePath, 0o600);
+    } catch {}
 
     // 7-day auto cleanup
     const cutoffTime = Date.now() - retentionDays * 24 * 60 * 60 * 1000;

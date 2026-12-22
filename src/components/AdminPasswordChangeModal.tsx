@@ -61,8 +61,8 @@ export default function AdminPasswordChangeModal({
       setError('현재 비밀번호를 입력해 주세요.');
       return;
     }
-    if (newPassword.length < 8) {
-      setError('새 비밀번호는 최소 8자 이상이어야 합니다.');
+    if (newPassword.length < 8 || !/[a-zA-Z]/.test(newPassword) || !/[0-9]/.test(newPassword) || !/[^a-zA-Z0-9\s]/.test(newPassword)) {
+      setError('새 비밀번호는 영문, 숫자, 특수문자를 모두 포함하여 8자 이상이어야 합니다.');
       return;
     }
     if (newPassword === currentPassword) {
@@ -157,7 +157,7 @@ export default function AdminPasswordChangeModal({
               </p>
             ) : (
               <p className="text-xs text-gray-400">
-                최소 8자 이상의 안전한 새 비밀번호로 변경해 주세요.
+                영문·숫자·특수문자 조합 8자 이상의 안전한 새 비밀번호로 변경해 주세요.
               </p>
             )}
           </div>
@@ -206,7 +206,7 @@ export default function AdminPasswordChangeModal({
 
           <div className="space-y-1.5">
             <label className="text-[11px] font-bold text-gray-400 block">
-              새 비밀번호 <span className="text-gray-500 font-normal">(최소 8자 이상)</span>
+              새 비밀번호 <span className="text-gray-500 font-normal">(영문·숫자·특수문자 조합 8자 이상)</span>
             </label>
             <div className="relative flex items-center border border-white/10 rounded-xl bg-white/[0.03] focus-within:border-brand-green transition-colors">
               <span className="pl-3.5 text-gray-500">

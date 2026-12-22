@@ -1,11 +1,14 @@
 import crypto from 'crypto';
 import { cookies } from 'next/headers';
+import { query } from '@/lib/db';
+import { ensureTokenVersionColumn } from '@/lib/passwordPolicy';
 
 export interface AdminSessionPayload {
   username: string;
   name: string;
   role: string;
   expiresAt: number;
+  tokenVersion?: number;
 }
 
 const globalForAuthWarn = globalThis as unknown as { __dasanSessionSecretWarned?: boolean };
@@ -176,7 +179,7 @@ export function isSecureRequest(request: Request): boolean {
 }
 
 /**
- * Read and validate the current admin session cookie including expiration check.
+ * Read and validate the current admin session cookie including expiration and live DB revocation check.
  */
 export async function getValidAdminSession(): Promise<AdminSessionPayload | null> {
   const cookieStore = await cookies();
@@ -186,6 +189,33 @@ export async function getValidAdminSession(): Promise<AdminSessionPayload | null
   if (!session || !session.expiresAt || Date.now() >= session.expiresAt) {
     return null;
   }
+
+  try {
+    await ensureTokenVersionColumn();
+    const rows = await query<any[]>(
+      'SELECT role, COALESCE(token_version, 1) AS token_version FROM admin_users WHERE username = ? LIMIT 1',
+      [session.username]
+    );
+    if (!rows || rows.length === 0) {
+      // Account deleted -> immediately revoke session
+      return null;
+    }
+    const dbRow = rows[0];
+    if (String(dbRow.role) !== session.role) {
+      // Role changed -> require re-authentication
+      return null;
+    }
+    const dbVersion = Number(dbRow.token_version || 1);
+    const cookieVersion = typeof session.tokenVersion === 'number' ? session.tokenVersion : 1;
+    if (dbVersion !== cookieVersion) {
+      // Password reset or forced session revocation
+      return null;
+    }
+  } catch (err) {
+    console.error('[Auth] Failed live session revocation check:', err);
+    return null;
+  }
+
   return session;
 }
 

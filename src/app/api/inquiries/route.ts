@@ -162,18 +162,10 @@ export async function POST(request: Request) {
         cleanEmail
       );
       if (!verifiedCookie) {
-        const recentVerified = await query<any[]>(
-          `SELECT id FROM email_verifications
-           WHERE LOWER(email) = ? AND is_verified = 1 AND expires_at > DATE_SUB(NOW(), INTERVAL 30 MINUTE)
-           ORDER BY id DESC LIMIT 1`,
-          [cleanEmail]
+        return NextResponse.json(
+          { error: '이메일 인증이 완료되지 않았거나 만료되었습니다. 먼저 이메일 인증을 진행해주세요.' },
+          { status: 403 }
         );
-        if (!recentVerified || recentVerified.length === 0) {
-          return NextResponse.json(
-            { error: '이메일 인증이 완료되지 않았습니다. 먼저 이메일 인증을 진행해주세요.' },
-            { status: 403 }
-          );
-        }
       }
     }
 
@@ -235,6 +227,8 @@ export async function POST(request: Request) {
             user: smtpUser,
             pass: smtpPass,
           },
+          disableFileAccess: true,
+          disableUrlAccess: true,
         });
 
         let recipients = 'jssong@dspharm.com';
@@ -261,11 +255,14 @@ export async function POST(request: Request) {
           );
         }
 
+        const safeMailSubject = `[문의 접수] ${prefixedSubject}`.replace(/[\r\n]+/g, ' ').trim().slice(0, 200);
+        const safeReplyTo = cleanEmail.replace(/[\r\n]+/g, '').trim();
+
         await transporter.sendMail({
           from: `"다산제약 홈페이지" <${smtpUser}>`,
-          replyTo: cleanEmail,
+          replyTo: safeReplyTo,
           to: recipients,
-          subject: `[문의 접수] ${prefixedSubject}`,
+          subject: safeMailSubject,
           html: `
             <div style="font-family: Arial, sans-serif; line-height: 1.6; max-width: 600px; border: 1px solid #eee; padding: 20px; border-radius: 10px;">
               <h2 style="color: #2e7d32; border-bottom: 2px solid #2e7d32; padding-bottom: 10px;">새로운 문의가 접수되었습니다.</h2>

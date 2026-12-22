@@ -1,15 +1,12 @@
 import { NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
 import { query } from '@/lib/db';
-import { decryptSession } from '@/lib/auth';
+import { getValidAdminSession } from '@/lib/auth';
 
 export async function GET() {
   try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get('dasan-admin-session')?.value;
-    const session = token ? decryptSession(token) : null;
+    const session = await getValidAdminSession();
 
-    if (!session || !session.expiresAt || Date.now() > session.expiresAt) {
+    if (!session) {
       return NextResponse.json(
         { error: '인증 세션이 만료되었습니다. 다시 로그인해 주세요.' },
         { status: 401 }

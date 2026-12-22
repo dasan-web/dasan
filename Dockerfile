@@ -26,10 +26,14 @@ ENV BACKUP_HOST_PATH=/home/dspharm/DASAN_Backups
 RUN mkdir -p /app/backups
 
 # Copy built files from the builder stage (do NOT bake .env.local or admin scripts into image)
-COPY --from=builder /app/package.json ./
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/.next ./.next
-COPY --from=builder /app/public ./public
+COPY --from=builder --chown=node:node /app/package.json ./
+COPY --from=builder --chown=node:node /app/node_modules ./node_modules
+COPY --from=builder --chown=node:node /app/.next ./.next
+COPY --from=builder --chown=node:node /app/public ./public
+RUN chown -R node:node /app/backups && chmod 700 /app/backups
+
+# Run Next.js as non-root user (UID 1000)
+USER node
 
 # Expose the port Next.js runs on
 EXPOSE 3000

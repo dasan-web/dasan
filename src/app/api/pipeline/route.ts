@@ -82,8 +82,22 @@ export async function PUT(request: Request) {
 
     // Reorder handling
     if (body.orderedIds && Array.isArray(body.orderedIds)) {
-      for (let i = 0; i < body.orderedIds.length; i++) {
-        await query('UPDATE pipeline SET sort_order = ? WHERE id = ?', [i + 1, body.orderedIds[i]]);
+      if (body.orderedIds.length === 0 || body.orderedIds.length > 500) {
+        return NextResponse.json(
+          { error: '정렬 대상 항목 수가 유효하지 않습니다. (1~500건)' },
+          { status: 400 }
+        );
+      }
+      const cleanIds: number[] = [];
+      for (const rawId of body.orderedIds) {
+        const num = Number(rawId);
+        if (!Number.isInteger(num) || num <= 0) {
+          return NextResponse.json({ error: '유효하지 않은 파이프라인 ID가 포함되어 있습니다.' }, { status: 400 });
+        }
+        cleanIds.push(num);
+      }
+      for (let i = 0; i < cleanIds.length; i++) {
+        await query('UPDATE pipeline SET sort_order = ? WHERE id = ?', [i + 1, cleanIds[i]]);
       }
       if (auth.session) {
         await logAdminActivity({
@@ -92,8 +106,8 @@ export async function PUT(request: Request) {
           menuPath: 'Innovation > 파이프라인',
           targetKey: 'pipeline:order',
           targetLabel: '정렬 순서',
-          summary: `Innovation > 파이프라인 > 표시 순서를 수정 (총 ${body.orderedIds.length}건 정렬 변경)`,
-          changes: [{ field: '표시 순서', before: '기존 순서', after: `재정렬 완료 (${body.orderedIds.length}건)` }],
+          summary: `Innovation > 파이프라인 > 표시 순서를 수정 (총 ${cleanIds.length}건 정렬 변경)`,
+          changes: [{ field: '표시 순서', before: '기존 순서', after: `재정렬 완료 (${cleanIds.length}건)` }],
           request,
         });
       }

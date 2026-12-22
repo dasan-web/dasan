@@ -1,20 +1,24 @@
 import { NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
 import { query } from '@/lib/db';
-import { decryptSession, hashPassword } from '@/lib/auth';
+import { getValidAdminSession, hashPassword } from '@/lib/auth';
 import { logAdminActivity, buildUpdateSummary, getRoleLabel, type FieldChange } from '@/lib/auditLog';
-import { ensurePasswordChangedAtColumn, INACTIVE_LOCK_DAYS } from '@/lib/passwordPolicy';
+import {
+  ALLOWED_ADMIN_ROLES,
+  VALID_ADMIN_USERNAME_RE,
+  ensurePasswordChangedAtColumn,
+  ensureTokenVersionColumn,
+  validateAdminPasswordStrength,
+  INACTIVE_LOCK_DAYS,
+} from '@/lib/passwordPolicy';
 import { clearLoginRateLimitForUsername } from '@/lib/rateLimit';
 
 export const dynamic = 'force-dynamic';
 
-// Helper to check if the requester is a super_admin
+// Helper to check if the requester is an active, non-revoked super_admin
 async function checkSuperAdmin() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get('dasan-admin-session')?.value;
-  const session = token ? decryptSession(token) : null;
+  const session = await getValidAdminSession();
 
-  if (!session || !session.expiresAt || Date.now() > session.expiresAt) {
+  if (!session) {
     return { error: '인증 세션이 만료되었습니다.', status: 401 };
   }
 
@@ -73,23 +77,46 @@ export async function POST(request: Request) {
 
   try {
     const { username, password, name, role } = await request.json();
+    const cleanUsername = typeof username === 'string' ? username.trim() : '';
+    const cleanName = typeof name === 'string' ? name.trim() : '';
+    const cleanRole = typeof role === 'string' ? role.trim() : '';
 
-    if (!username || !password || !name || !role) {
+    if (!cleanUsername || !password || !cleanName || !cleanRole) {
       return NextResponse.json({ error: '모든 필수 항목을 입력해 주세요.' }, { status: 400 });
     }
 
+    if (!VALID_ADMIN_USERNAME_RE.test(cleanUsername)) {
+      return NextResponse.json(
+        { error: '로그인 ID는 2~50자의 영문, 숫자, ., _, - 문자만 사용할 수 있습니다.' },
+        { status: 400 }
+      );
+    }
+
+    if (cleanName.length > 50) {
+      return NextResponse.json({ error: '이름은 50자 이하로 입력해 주세요.' }, { status: 400 });
+    }
+
+    if (!ALLOWED_ADMIN_ROLES.has(cleanRole)) {
+      return NextResponse.json({ error: '유효하지 않은 권한 등급입니다.' }, { status: 400 });
+    }
+
+    const strengthError = validateAdminPasswordStrength(password);
+    if (strengthError) {
+      return NextResponse.json({ error: strengthError }, { status: 400 });
+    }
+
     // Check if username already exists
-    const existing = await query('SELECT id FROM admin_users WHERE username = ?', [username]);
+    const existing = await query('SELECT id FROM admin_users WHERE username = ?', [cleanUsername]);
     if (existing.length > 0) {
       return NextResponse.json({ error: '이미 존재하는 로그인 ID입니다.' }, { status: 409 });
     }
 
-    await ensurePasswordChangedAtColumn();
+    await Promise.all([ensurePasswordChangedAtColumn(), ensureTokenVersionColumn()]);
 
     const passwordHash = hashPassword(password);
     const result = await query<any>(
-      'INSERT INTO admin_users (username, password, name, role, password_changed_at) VALUES (?, ?, ?, ?, NOW())',
-      [username, passwordHash, name, role]
+      'INSERT INTO admin_users (username, password, name, role, password_changed_at, token_version) VALUES (?, ?, ?, ?, NOW(), 1)',
+      [cleanUsername, passwordHash, cleanName, cleanRole]
     );
 
     if (auth.session) {
@@ -97,13 +124,13 @@ export async function POST(request: Request) {
         session: auth.session,
         action: 'CREATE',
         menuPath: '관리자 계정 관리',
-        targetKey: `admin_users:${result?.insertId || username}`,
-        targetLabel: `${name} (${username})`,
-        summary: `관리자 계정 관리 > 신규 관리자 등록 (${name} / ID: ${username} / 권한: ${getRoleLabel(role)})`,
+        targetKey: `admin_users:${result?.insertId || cleanUsername}`,
+        targetLabel: `${cleanName} (${cleanUsername})`,
+        summary: `관리자 계정 관리 > 신규 관리자 등록 (${cleanName} / ID: ${cleanUsername} / 권한: ${getRoleLabel(cleanRole)})`,
         changes: [
-          { field: '이름', before: '', after: String(name) },
-          { field: '로그인 ID', before: '', after: String(username) },
-          { field: '권한 등급', before: '', after: getRoleLabel(role) },
+          { field: '이름', before: '', after: cleanName },
+          { field: '로그인 ID', before: '', after: cleanUsername },
+          { field: '권한 등급', before: '', after: getRoleLabel(cleanRole) },
         ],
         request,
       });
@@ -177,53 +204,92 @@ export async function PUT(request: Request) {
 
   try {
     const { id, username, password, name, role } = await request.json();
+    const cleanUsername = typeof username === 'string' ? username.trim() : '';
+    const cleanName = typeof name === 'string' ? name.trim() : '';
+    const cleanRole = typeof role === 'string' ? role.trim() : '';
 
-    if (!id || !username || !name || !role) {
+    if (!id || !cleanUsername || !cleanName || !cleanRole) {
       return NextResponse.json({ error: 'ID 및 필수 항목을 확인해 주세요.' }, { status: 400 });
     }
 
+    if (!VALID_ADMIN_USERNAME_RE.test(cleanUsername)) {
+      return NextResponse.json(
+        { error: '로그인 ID는 2~50자의 영문, 숫자, ., _, - 문자만 사용할 수 있습니다.' },
+        { status: 400 }
+      );
+    }
+
+    if (cleanName.length > 50) {
+      return NextResponse.json({ error: '이름은 50자 이하로 입력해 주세요.' }, { status: 400 });
+    }
+
+    if (!ALLOWED_ADMIN_ROLES.has(cleanRole)) {
+      return NextResponse.json({ error: '유효하지 않은 권한 등급입니다.' }, { status: 400 });
+    }
+
     // Check if the username belongs to another existing user
-    const existing = await query('SELECT id FROM admin_users WHERE username = ? AND id != ?', [username, id]);
+    const existing = await query('SELECT id FROM admin_users WHERE username = ? AND id != ?', [cleanUsername, id]);
     if (existing.length > 0) {
       return NextResponse.json({ error: '이미 존재하는 로그인 ID입니다.' }, { status: 409 });
     }
 
     // Prevent changing the role of primary 'admin' user from super_admin
     const targetUser = await query('SELECT username, name, role FROM admin_users WHERE id = ?', [id]);
-    if (targetUser.length > 0 && targetUser[0].username === 'admin' && role !== 'super_admin') {
+    if (targetUser.length === 0) {
+      return NextResponse.json({ error: '존재하지 않는 계정입니다.' }, { status: 404 });
+    }
+    if (targetUser[0].username === 'admin' && cleanRole !== 'super_admin') {
       return NextResponse.json({ error: '기본 최고관리자(admin)의 등급은 수정할 수 없습니다.' }, { status: 400 });
     }
 
     const beforeUser = targetUser[0] || {};
-    const passwordChanged = Boolean(password && password.trim() !== '');
+    const passwordChanged = Boolean(password && String(password).trim() !== '');
 
     if (passwordChanged) {
-      await ensurePasswordChangedAtColumn();
+      const strengthError = validateAdminPasswordStrength(password);
+      if (strengthError) {
+        return NextResponse.json({ error: strengthError }, { status: 400 });
+      }
+    }
+
+    await Promise.all([ensurePasswordChangedAtColumn(), ensureTokenVersionColumn()]);
+
+    const shouldRevokeSessions =
+      passwordChanged ||
+      String(beforeUser.role || '') !== cleanRole ||
+      String(beforeUser.username || '') !== cleanUsername;
+
+    if (passwordChanged) {
       const passwordHash = hashPassword(password);
       await query(
-        'UPDATE admin_users SET username = ?, password = ?, name = ?, role = ?, password_changed_at = NOW() WHERE id = ?',
-        [username, passwordHash, name, role, id]
+        'UPDATE admin_users SET username = ?, password = ?, name = ?, role = ?, password_changed_at = NOW(), token_version = COALESCE(token_version, 1) + 1 WHERE id = ?',
+        [cleanUsername, passwordHash, cleanName, cleanRole, id]
+      );
+    } else if (shouldRevokeSessions) {
+      await query(
+        'UPDATE admin_users SET username = ?, name = ?, role = ?, token_version = COALESCE(token_version, 1) + 1 WHERE id = ?',
+        [cleanUsername, cleanName, cleanRole, id]
       );
     } else {
       await query(
         'UPDATE admin_users SET username = ?, name = ?, role = ? WHERE id = ?',
-        [username, name, role, id]
+        [cleanUsername, cleanName, cleanRole, id]
       );
     }
 
     if (auth.session) {
       const changes: FieldChange[] = [];
-      if (String(beforeUser.name || '') !== String(name)) {
-        changes.push({ field: '이름', before: String(beforeUser.name || ''), after: String(name) });
+      if (String(beforeUser.name || '') !== cleanName) {
+        changes.push({ field: '이름', before: String(beforeUser.name || ''), after: cleanName });
       }
-      if (String(beforeUser.username || '') !== String(username)) {
-        changes.push({ field: '로그인 ID', before: String(beforeUser.username || ''), after: String(username) });
+      if (String(beforeUser.username || '') !== cleanUsername) {
+        changes.push({ field: '로그인 ID', before: String(beforeUser.username || ''), after: cleanUsername });
       }
-      if (String(beforeUser.role || '') !== String(role)) {
+      if (String(beforeUser.role || '') !== cleanRole) {
         changes.push({
           field: '권한 등급',
           before: getRoleLabel(beforeUser.role),
-          after: getRoleLabel(role),
+          after: getRoleLabel(cleanRole),
         });
       }
       if (passwordChanged) {
@@ -235,8 +301,8 @@ export async function PUT(request: Request) {
         action: 'UPDATE',
         menuPath: '관리자 계정 관리',
         targetKey: `admin_users:${id}`,
-        targetLabel: `${name} (${username})`,
-        summary: buildUpdateSummary('관리자 계정 관리', changes, `${name}(${username})`),
+        targetLabel: `${cleanName} (${cleanUsername})`,
+        summary: buildUpdateSummary('관리자 계정 관리', changes, `${cleanName}(${cleanUsername})`),
         changes,
         request,
       });

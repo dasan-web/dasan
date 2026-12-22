@@ -4,7 +4,43 @@ export const PASSWORD_EXPIRY_DAYS = 180;
 export const INACTIVE_LOCK_DAYS = 90;
 const DAY_MS = 1000 * 60 * 60 * 24;
 
-const globalForPwdCol = globalThis as unknown as { __pwdChangedAtReady?: Promise<void> };
+export const ALLOWED_ADMIN_ROLES = new Set([
+  'super_admin',
+  'editor',
+  'connect_editor',
+  'viewer',
+]);
+
+export const VALID_ADMIN_USERNAME_RE = /^[a-zA-Z0-9._-]{2,50}$/;
+
+/**
+ * Validate admin password strength (8~128 chars, must include letters, digits, and special characters).
+ * Returns a localized error string if invalid, or null if valid.
+ */
+export function validateAdminPasswordStrength(password: unknown): string | null {
+  if (typeof password !== 'string') {
+    return '유효한 비밀번호를 입력해 주세요.';
+  }
+  if (password.length < 8) {
+    return '비밀번호는 최소 8자 이상이어야 합니다.';
+  }
+  if (password.length > 128) {
+    return '비밀번호는 128자 이하로 입력해 주세요.';
+  }
+  const hasLetter = /[a-zA-Z]/.test(password);
+  const hasDigit = /[0-9]/.test(password);
+  const hasSpecial = /[^a-zA-Z0-9\s]/.test(password);
+
+  if (!hasLetter || !hasDigit || !hasSpecial) {
+    return '비밀번호는 영문, 숫자, 특수문자를 모두 포함하여 8자 이상으로 설정해 주세요.';
+  }
+  return null;
+}
+
+const globalForPwdCol = globalThis as unknown as {
+  __pwdChangedAtReady?: Promise<void>;
+  __tokenVersionReady?: Promise<void>;
+};
 
 /**
  * Lazily ensure `admin_users.password_changed_at` exists (for clean deployments or older schemas).
@@ -29,6 +65,28 @@ export async function ensurePasswordChangedAtColumn(): Promise<void> {
     });
   }
   return globalForPwdCol.__pwdChangedAtReady;
+}
+
+/**
+ * Lazily ensure `admin_users.token_version` exists for immediate server-side session revocation.
+ */
+export async function ensureTokenVersionColumn(): Promise<void> {
+  if (!globalForPwdCol.__tokenVersionReady) {
+    globalForPwdCol.__tokenVersionReady = (async () => {
+      const cols = await query<any[]>(
+        "SHOW COLUMNS FROM admin_users LIKE 'token_version'"
+      );
+      if (!cols || cols.length === 0) {
+        await query(
+          'ALTER TABLE admin_users ADD COLUMN token_version INT NOT NULL DEFAULT 1'
+        );
+      }
+    })().catch((err) => {
+      globalForPwdCol.__tokenVersionReady = undefined;
+      console.error('[PasswordPolicy] Failed to ensure token_version column:', err);
+    });
+  }
+  return globalForPwdCol.__tokenVersionReady;
 }
 
 export interface PasswordAgeInfo {

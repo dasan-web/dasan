@@ -99,6 +99,8 @@ export async function POST(request: Request) {
         user: smtpUser,
         pass: smtpPass,
       },
+      disableFileAccess: true,
+      disableUrlAccess: true,
     });
 
     let fileAttachmentHtml = '';
@@ -118,15 +120,21 @@ export async function POST(request: Request) {
       );
     }
 
-    const mailTitle = isCareer
-      ? `[다산제약 채용] [재발송] ${subject}`
-      : `[문의 접수] [재발송] ${subject}`;
+    const mailTitle = (
+      isCareer
+        ? `[다산제약 채용] [재발송] ${subject}`
+        : `[문의 접수] [재발송] ${subject}`
+    )
+      .replace(/[\r\n]+/g, ' ')
+      .trim()
+      .slice(0, 200);
+    const safeReplyTo = email ? String(email).replace(/[\r\n]+/g, '').trim() : undefined;
 
     const fromTitle = isCareer ? '다산제약 채용시스템' : '다산제약 홈페이지';
 
     await transporter.sendMail({
       from: `"${fromTitle}" <${smtpUser}>`,
-      replyTo: email || undefined,
+      replyTo: safeReplyTo,
       to: recipients,
       subject: mailTitle,
       html: `

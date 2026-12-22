@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { sanitizeHtml } from '@/lib/sanitize';
 
 interface RichTextEditorProps {
   value: string;
@@ -135,7 +136,7 @@ export default function RichTextEditor({ value, onChange, placeholder = '본문 
           if (inList) htmlLines.push('</ul>');
           htmlToPaste = htmlLines.join('');
         }
-        q.clipboard.dangerouslyPasteHTML(htmlToPaste);
+        q.clipboard.dangerouslyPasteHTML(sanitizeHtml(htmlToPaste));
       }
 
       // Handle text change via latest onChange ref (avoids stale closure)
@@ -214,7 +215,7 @@ export default function RichTextEditor({ value, onChange, placeholder = '본문 
             if (inList) htmlLines.push('</ul>');
             htmlToPaste = htmlLines.join('');
           }
-          quillRef.current.clipboard.dangerouslyPasteHTML(htmlToPaste);
+          quillRef.current.clipboard.dangerouslyPasteHTML(sanitizeHtml(htmlToPaste));
         }
         
         isUpdatingRef.current = false;

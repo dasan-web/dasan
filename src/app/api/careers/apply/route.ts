@@ -10,9 +10,22 @@ import {
   isAllowedDownloadUrl,
 } from '@/lib/secureLink';
 import { escapeHtml } from '@/lib/sanitize';
+import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
+
+function sanitizeMailHeader(val: unknown, maxLen = 200): string {
+  return String(val ?? '').replace(/[\r\n]+/g, ' ').trim().slice(0, maxLen);
+}
 
 export async function POST(request: Request) {
   try {
+    const ip = getClientIp(request);
+    const applyLimit = checkRateLimit(`careers:apply:${ip}`, 10, 15 * 60 * 1000);
+    if (!applyLimit.allowed) {
+      return NextResponse.json(
+        { error: '지원서 접수 요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.' },
+        { status: 429, headers: { 'Retry-After': String(applyLimit.retryAfterSec) } }
+      );
+    }
     const body = await request.json();
     const {
       name,
@@ -71,25 +84,17 @@ export async function POST(request: Request) {
 
     const cleanEmail = String(email).trim().toLowerCase();
 
-    // Verify email ownership
+    // Verify email ownership strictly via signed HttpOnly cookie
     const cookieStore = await cookies();
     const verifiedCookie = verifyEmailVerificationToken(
       cookieStore.get('dasan-email-verified')?.value,
       cleanEmail
     );
     if (!verifiedCookie) {
-      const recentVerified = await query<any[]>(
-        `SELECT id FROM email_verifications
-         WHERE LOWER(email) = ? AND is_verified = 1 AND expires_at > DATE_SUB(NOW(), INTERVAL 30 MINUTE)
-         ORDER BY id DESC LIMIT 1`,
-        [cleanEmail]
+      return NextResponse.json(
+        { error: '이메일 인증이 완료되지 않았거나 만료되었습니다. 먼저 이메일 인증을 진행해주세요.' },
+        { status: 403 }
       );
-      if (!recentVerified || recentVerified.length === 0) {
-        return NextResponse.json(
-          { error: '이메일 인증이 완료되지 않았습니다. 먼저 이메일 인증을 진행해주세요.' },
-          { status: 403 }
-        );
-      }
     }
 
     if (file_url && !isAllowedDownloadUrl(file_url)) {
@@ -149,6 +154,8 @@ ${memo || '내용 없음'}
             user: smtpUser,
             pass: smtpPass,
           },
+          disableFileAccess: true,
+          disableUrlAccess: true,
           connectionTimeout: 10000,
           greetingTimeout: 10000,
           socketTimeout: 10000,
@@ -158,11 +165,14 @@ ${memo || '내용 없음'}
           ? renderAttachmentEmailRow(secureDownloadUrl, file_name || '이력서첨부파일', new Date(), 30)
           : '';
 
+        const safeMailSubject = sanitizeMailHeader(`[다산제약 채용] ${subject}`);
+        const safeReplyTo = sanitizeMailHeader(cleanEmail, 120);
+
         await transporter.sendMail({
           from: `"다산제약 채용시스템" <${smtpUser}>`,
-          replyTo: cleanEmail,
+          replyTo: safeReplyTo,
           to: ['insa@dspharm.com', 'jssong@dspharm.com'],
-          subject: `[다산제약 채용] ${subject}`,
+          subject: safeMailSubject,
           html: `
             <div style="font-family: Arial, sans-serif; line-height: 1.6; max-width: 650px; border: 1px solid #e2e8f0; padding: 24px; border-radius: 12px;">
               <h2 style="color: #047857; border-bottom: 2px solid #047857; padding-bottom: 12px; margin-top: 0;">새로운 상시 입사지원서가 접수되었습니다.</h2>
