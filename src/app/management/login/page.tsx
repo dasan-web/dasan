@@ -70,16 +70,19 @@ export default function AdminLoginPage() {
       {/* Dynamic Background Pattern */}
       <div className="absolute inset-0 bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:24px_24px] -z-10 opacity-30" />
 
-      {/* Full-screen Antigravity Snowfall + Accumulating Snow Drift */}
+      {/* Full-screen Antigravity Snowfall + Rolling White Snow Hills */}
       <AntigravitySnowCanvas
+        key="pure-white-rolling-snow"
         flakeCount={90}
-        maxDriftHeight={20}
-        initialDriftBase={8}
+        maxDriftHeight={38}
+        initialDriftBase={20}
+        taperEdges={false}
+        rollingHills={true}
         className="absolute inset-0 w-full h-full pointer-events-none z-[1]"
       />
 
-      {/* Rudolph pulling gift-laden Santa Sleigh gliding along the full-screen bottom snowbank */}
-      <BottomSnowSleigh />
+      {/* Rudolph in red boots pulling gift-laden Santa Sleigh following the exact snow hills */}
+      <BottomSnowSleigh terrainBase={20} />
 
       {/* Glassmorphic Login Container */}
       <div className="w-full max-w-md bg-[#0a1120]/80 backdrop-blur-xl border border-white/10 rounded-3xl p-8 md:p-10 pb-16 md:pb-[72px] shadow-2xl relative z-10 overflow-hidden transition-all duration-300 hover:border-white/15">

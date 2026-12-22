@@ -6,7 +6,23 @@ interface SnowCanvasProps {
   flakeCount?: number;
   maxDriftHeight?: number;
   initialDriftBase?: number;
+  taperEdges?: boolean;
+  rollingHills?: boolean;
   className?: string;
+}
+
+/**
+ * Shared smooth rolling-hill snow terrain height (px from viewport bottom)
+ * so both the rendered snowfield and walking Rudolph/sleigh follow the exact same contour.
+ */
+export function getRollingSnowHeight(x: number, width: number, base = 20): number {
+  const safeW = Math.max(width, 360);
+  const t = x / safeW;
+  const hill =
+    Math.sin(t * Math.PI * 3.0 + 0.35) * 7.2 +
+    Math.sin(t * Math.PI * 6.5 + 1.9) * 3.6 +
+    Math.cos(t * Math.PI * 11.0 + 0.6) * 1.4;
+  return Math.max(7, base + hill);
 }
 
 /**
@@ -16,6 +32,8 @@ export function AntigravitySnowCanvas({
   flakeCount = 80,
   maxDriftHeight = 18,
   initialDriftBase = 7,
+  taperEdges = true,
+  rollingHills = false,
   className = 'absolute inset-0 w-full h-full pointer-events-none',
 }: SnowCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -33,6 +51,7 @@ export function AntigravitySnowCanvas({
     let cols = 0;
     const colStep = 4; // 4px per heightmap bin for crisp organic silhouette
     let drift: Float32Array = new Float32Array(0);
+    let baseDrift: Float32Array = new Float32Array(0);
 
     interface Flake {
       x: number;
@@ -62,16 +81,25 @@ export function AntigravitySnowCanvas({
     const initDrift = () => {
       cols = Math.max(2, Math.ceil(width / colStep) + 1);
       drift = new Float32Array(cols);
+      baseDrift = new Float32Array(cols);
       for (let i = 0; i < cols; i++) {
+        const x = Math.min(width, i * colStep);
         const t = i / (cols - 1);
-        // Smoothly tapered left/right edges matching Antigravity snowbank silhouette
-        const edgeFade = Math.min(1, t / 0.045, (1 - t) / 0.045);
+        const edgeFade = taperEdges ? Math.min(1, t / 0.045, (1 - t) / 0.045) : 1;
         const smoothEdge = edgeFade * edgeFade * (3 - 2 * edgeFade);
-        const wave =
-          Math.sin(t * Math.PI * 11) * 1.4 +
-          Math.sin(t * Math.PI * 27 + 1.3) * 0.9 +
-          Math.cos(t * Math.PI * 43 + 0.5) * 0.45;
-        drift[i] = Math.max(0, (initialDriftBase + wave) * smoothEdge);
+        if (rollingHills) {
+          const h = getRollingSnowHeight(x, width, initialDriftBase) * smoothEdge;
+          drift[i] = h;
+          baseDrift[i] = h;
+        } else {
+          const wave =
+            Math.sin(t * Math.PI * 11) * 1.4 +
+            Math.sin(t * Math.PI * 27 + 1.3) * 0.9 +
+            Math.cos(t * Math.PI * 43 + 0.5) * 0.45;
+          const h = Math.max(0, (initialDriftBase + wave) * smoothEdge);
+          drift[i] = h;
+          baseDrift[i] = h;
+        }
       }
     };
 
@@ -108,8 +136,10 @@ export function AntigravitySnowCanvas({
       const idx = Math.floor(x / colStep);
       if (idx <= 1 || idx >= cols - 2) return;
       const t = idx / (cols - 1);
-      const edgeFade = Math.min(1, t / 0.05, (1 - t) / 0.05);
-      const cap = maxDriftHeight * edgeFade;
+      const edgeFade = taperEdges ? Math.min(1, t / 0.05, (1 - t) / 0.05) : 1;
+      const cap = rollingHills
+        ? Math.min(maxDriftHeight, (baseDrift[idx] || initialDriftBase) + 3.5)
+        : maxDriftHeight * edgeFade;
       if (drift[idx] < cap) {
         drift[idx] = Math.min(cap, drift[idx] + amount);
         drift[idx - 1] = Math.min(cap, drift[idx - 1] + amount * 0.55);
@@ -148,19 +178,19 @@ export function AntigravitySnowCanvas({
 
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(232, 242, 255, ${f.alpha.toFixed(2)})`;
+        ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha.toFixed(2)})`;
         ctx.fill();
 
-        // Subtle crisp halo on slightly larger flakes
+        // Subtle crisp white halo on slightly larger flakes
         if (f.r > 1.75) {
           ctx.beginPath();
           ctx.arc(f.x, f.y, f.r * 2.1, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(210, 232, 255, ${(f.alpha * 0.16).toFixed(2)})`;
+          ctx.fillStyle = `rgba(255, 255, 255, ${(f.alpha * 0.18).toFixed(2)})`;
           ctx.fill();
         }
       }
 
-      // 2. Draw accumulated bottom snowbank (Antigravity icy snow drift)
+      // 2. Draw accumulated bottom snowbank (solid crisp pure white)
       if (cols >= 2) {
         ctx.beginPath();
         ctx.moveTo(0, height);
@@ -181,14 +211,10 @@ export function AntigravitySnowCanvas({
         ctx.lineTo(width, height);
         ctx.closePath();
 
-        const grad = ctx.createLinearGradient(0, height - maxDriftHeight - 2, 0, height);
-        grad.addColorStop(0, 'rgba(242, 248, 255, 0.96)');
-        grad.addColorStop(0.55, 'rgba(214, 229, 248, 0.92)');
-        grad.addColorStop(1, 'rgba(186, 208, 234, 0.88)');
-        ctx.fillStyle = grad;
+        ctx.fillStyle = '#ffffff';
         ctx.fill();
 
-        // Crisp top specular frost edge
+        // Crisp top pure white edge
         ctx.beginPath();
         for (let i = 0; i < cols; i++) {
           const x = Math.min(width, i * colStep);
@@ -196,8 +222,8 @@ export function AntigravitySnowCanvas({
           if (i === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         }
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
-        ctx.lineWidth = 0.8;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 0.9;
         ctx.stroke();
       }
 
@@ -211,7 +237,7 @@ export function AntigravitySnowCanvas({
       if (resizeObserver) resizeObserver.disconnect();
       else window.removeEventListener('resize', resize);
     };
-  }, [flakeCount, maxDriftHeight, initialDriftBase]);
+  }, [flakeCount, maxDriftHeight, initialDriftBase, taperEdges, rollingHills]);
 
   return <canvas ref={canvasRef} className={className} aria-hidden="true" />;
 }
@@ -338,6 +364,31 @@ export function MiniSantaAndRudolph() {
       aria-hidden="true"
       className="pointer-events-none select-none absolute inset-x-5 bottom-[3px] flex items-end justify-between z-[3]"
     >
+      {/* Mini Cute Santa, Snowman & Rudolph animation styles */}
+      <style>{`
+        @keyframes dasanMiniRudolphBodySquat {
+          0%, 12%, 100% { transform: translateY(0px) scaleX(1) scaleY(1); }
+          42%, 58% { transform: translateY(1.2px) scaleX(1.13) scaleY(0.72); }
+          76% { transform: translateY(-1.1px) scaleX(0.96) scaleY(1.05); }
+          88% { transform: translateY(0px) scaleX(1) scaleY(1); }
+        }
+        @keyframes dasanMiniRudolphHeadSquat {
+          0%, 12%, 100% { transform: translateY(0px) rotate(0deg); }
+          42%, 58% { transform: translateY(5px) rotate(-2.5deg); }
+          76% { transform: translateY(-1.8px) rotate(1.5deg); }
+          88% { transform: translateY(0px) rotate(0deg); }
+        }
+        @keyframes dasanMiniRudolphHoofL {
+          0%, 12%, 100% { transform: translateX(0px); }
+          42%, 58% { transform: translateX(-1.1px); }
+          76%, 88% { transform: translateX(0px); }
+        }
+        @keyframes dasanMiniRudolphHoofR {
+          0%, 12%, 100% { transform: translateX(0px); }
+          42%, 58% { transform: translateX(1.1px); }
+          76%, 88% { transform: translateX(0px); }
+        }
+      `}</style>
       {/* Mini Cute Santa (Left) */}
       <svg
         width="34"
@@ -438,98 +489,184 @@ export function MiniSantaAndRudolph() {
         </g>
       </svg>
 
-      {/* Mini Cute Rudolph (Right) */}
+      {/* Mini Cute Rudolph (Right) - Squatting down & standing up animation */}
       <svg
         width="36"
         height="38"
         viewBox="0 0 36 38"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)]"
+        className="drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)] overflow-visible"
       >
-        {/* Hooves */}
-        <ellipse cx="13" cy="34.5" rx="2.4" ry="1.6" fill="#451a03" />
-        <ellipse cx="23" cy="34.5" rx="2.4" ry="1.6" fill="#451a03" />
-        {/* Body */}
-        <ellipse cx="18" cy="27.5" rx="7.2" ry="6.5" fill="#b45309" />
-        <ellipse cx="18" cy="28.5" rx="4.2" ry="4.4" fill="#fde68a" opacity="0.75" />
-        {/* Dasan Green Scarf */}
-        <path d="M11.5 22.5 Q18 25.5 24.5 22.5" stroke="#10b981" strokeWidth="3.2" strokeLinecap="round" />
-        <path d="M21 23.8 L23.5 29" stroke="#059669" strokeWidth="2.6" strokeLinecap="round" />
-        {/* Antlers */}
-        <path
-          d="M13.5 10.5 L10 4.5 M11.8 7.5 L8.8 7.8 M12.2 6.8 L13.8 4.8 M22.5 10.5 L26 4.5 M24.2 7.5 L27.2 7.8 M23.8 6.8 L22.2 4.8"
-          stroke="#fde68a"
-          strokeWidth="1.6"
-          strokeLinecap="round"
+        {/* Hooves planted on snow */}
+        <ellipse
+          cx="13"
+          cy="34.5"
+          rx="2.4"
+          ry="1.6"
+          fill="#451a03"
+          style={{
+            transformBox: 'view-box',
+            transformOrigin: '13px 34.5px',
+            animation: 'dasanMiniRudolphHoofL 2.1s ease-in-out infinite',
+          }}
         />
-        {/* Ears */}
-        <ellipse cx="10.8" cy="13.5" rx="2.8" ry="1.6" transform="rotate(-20 10.8 13.5)" fill="#b45309" />
-        <ellipse cx="25.2" cy="13.5" rx="2.8" ry="1.6" transform="rotate(20 25.2 13.5)" fill="#b45309" />
-        {/* Head */}
-        <ellipse cx="18" cy="15.5" rx="6.6" ry="5.6" fill="#b45309" />
-        {/* Muzzle */}
-        <ellipse cx="18" cy="18.2" rx="4.2" ry="2.8" fill="#fef3c7" />
-        {/* Eyes */}
-        <circle cx="15.2" cy="14.2" r="1" fill="#0f172a" />
-        <circle cx="20.8" cy="14.2" r="1" fill="#0f172a" />
-        {/* Glowing Red Nose */}
-        <circle cx="18" cy="17.2" r="3.4" fill="#ef4444" opacity="0.3" />
-        <circle cx="18" cy="17.2" r="1.8" fill="#ff3b3b" />
+        <ellipse
+          cx="23"
+          cy="34.5"
+          rx="2.4"
+          ry="1.6"
+          fill="#451a03"
+          style={{
+            transformBox: 'view-box',
+            transformOrigin: '23px 34.5px',
+            animation: 'dasanMiniRudolphHoofR 2.1s ease-in-out infinite',
+          }}
+        />
+        {/* Squatting Body + Scarf */}
+        <g
+          style={{
+            transformBox: 'view-box',
+            transformOrigin: '18px 34.5px',
+            animation: 'dasanMiniRudolphBodySquat 2.1s ease-in-out infinite',
+          }}
+        >
+          {/* Body */}
+          <ellipse cx="18" cy="27.5" rx="7.2" ry="6.5" fill="#b45309" />
+          <ellipse cx="18" cy="28.5" rx="4.2" ry="4.4" fill="#fde68a" opacity="0.75" />
+          {/* Dasan Green Scarf */}
+          <path d="M11.5 22.5 Q18 25.5 24.5 22.5" stroke="#10b981" strokeWidth="3.2" strokeLinecap="round" />
+          <path d="M21 23.8 L23.5 29" stroke="#059669" strokeWidth="2.6" strokeLinecap="round" />
+        </g>
+        {/* Head, Antlers, Ears & Glowing Red Nose moving down/up cleanly with squat */}
+        <g
+          style={{
+            transformBox: 'view-box',
+            transformOrigin: '18px 18px',
+            animation: 'dasanMiniRudolphHeadSquat 2.1s ease-in-out infinite',
+          }}
+        >
+          {/* Antlers */}
+          <path
+            d="M13.5 10.5 L10 4.5 M11.8 7.5 L8.8 7.8 M12.2 6.8 L13.8 4.8 M22.5 10.5 L26 4.5 M24.2 7.5 L27.2 7.8 M23.8 6.8 L22.2 4.8"
+            stroke="#fde68a"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+          {/* Ears */}
+          <ellipse cx="10.8" cy="13.5" rx="2.8" ry="1.6" transform="rotate(-20 10.8 13.5)" fill="#b45309" />
+          <ellipse cx="25.2" cy="13.5" rx="2.8" ry="1.6" transform="rotate(20 25.2 13.5)" fill="#b45309" />
+          {/* Head */}
+          <ellipse cx="18" cy="15.5" rx="6.6" ry="5.6" fill="#b45309" />
+          {/* Muzzle */}
+          <ellipse cx="18" cy="18.2" rx="4.2" ry="2.8" fill="#fef3c7" />
+          {/* Eyes */}
+          <circle cx="15.2" cy="14.2" r="1" fill="#0f172a" />
+          <circle cx="20.8" cy="14.2" r="1" fill="#0f172a" />
+          {/* Glowing Red Nose */}
+          <circle cx="18" cy="17.2" r="3.4" fill="#ef4444" opacity="0.3" />
+          <circle cx="18" cy="17.2" r="1.8" fill="#ff3b3b" />
+        </g>
       </svg>
     </div>
   );
 }
 
+interface BottomSnowSleighProps {
+  terrainBase?: number;
+}
+
 /**
- * Animated Santa riding a gift-laden sleigh pulled by Rudolph gliding across the full-screen bottom snowbank.
+ * Animated Santa riding a gift-laden sleigh pulled by red-booted Rudolph
+ * following the exact rolling-hill height & slope of the bottom white snowfield in real time.
  */
-export function BottomSnowSleigh() {
+export function BottomSnowSleigh({ terrainBase = 20 }: BottomSnowSleighProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const rigRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    const rig = rigRef.current;
+    if (!container || !rig) return;
+
+    let rafId = 0;
+    const DURATION_MS = 26000;
+    const START_X = -220;
+    const SLEIGH_CONTACT_X = 68; // center of golden runners in 192x62 SVG
+    const RUDOLPH_CONTACT_X = 154; // center of Rudolph's 4 red boots in 192x62 SVG
+    const FOOT_BOTTOM_INSET = 62 - 56.5; // 5.5px below contact line in SVG
+    const startTime = performance.now();
+
+    const step = (now: number) => {
+      const vw = container.clientWidth || window.innerWidth || 1280;
+      const endX = vw + 220;
+      const progress = ((now - startTime) % DURATION_MS) / DURATION_MS;
+      const x = START_X + progress * (endX - START_X);
+
+      // Sample the exact same rolling-hill contour under the sleigh runners and Rudolph's boots
+      const hSleigh = getRollingSnowHeight(x + SLEIGH_CONTACT_X, vw, terrainBase);
+      const hRudolph = getRollingSnowHeight(x + RUDOLPH_CONTACT_X, vw, terrainBase);
+      const hMid = (hSleigh + hRudolph) * 0.5;
+
+      // Exact terrain tilt angle: climbing up hill -> negative deg (nose up); descending -> positive deg (nose down)
+      const rawDeg = (Math.atan2(-(hRudolph - hSleigh), RUDOLPH_CONTACT_X - SLEIGH_CONTACT_X) * 180) / Math.PI;
+      const tiltDeg = Math.max(-16, Math.min(16, rawDeg));
+
+      // Nest contact line 1.5px gently into the soft snow crest so there is zero floating gap
+      const yOffsetFromBottom = hMid - FOOT_BOTTOM_INSET - 1.5;
+
+      // Soft edge fade only far off-screen
+      const opacity = progress < 0.03 ? progress / 0.03 : progress > 0.97 ? (1 - progress) / 0.03 : 1;
+
+      rig.style.transform = `translate3d(${x.toFixed(2)}px, ${(-yOffsetFromBottom).toFixed(2)}px, 0) rotate(${tiltDeg.toFixed(2)}deg)`;
+      rig.style.opacity = opacity.toFixed(3);
+
+      rafId = window.requestAnimationFrame(step);
+    };
+
+    rafId = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [terrainBase]);
+
   return (
     <div
+      ref={containerRef}
       aria-hidden="true"
-      className="pointer-events-none select-none absolute inset-x-0 bottom-[6px] h-[68px] overflow-hidden z-[3]"
+      className="pointer-events-none select-none absolute inset-x-0 bottom-0 h-[120px] overflow-hidden z-[3]"
     >
       <style>{`
-        @keyframes dasanGroundSleighGlide {
-          0% { transform: translateX(-220px) translateY(1px); opacity: 0; }
-          5% { opacity: 1; }
-          20% { transform: translateX(20vw) translateY(-2px); opacity: 1; }
-          40% { transform: translateX(42vw) translateY(1px); opacity: 1; }
-          60% { transform: translateX(64vw) translateY(-2px); opacity: 1; }
-          80% { transform: translateX(84vw) translateY(1px); opacity: 1; }
-          95% { opacity: 1; }
-          100% { transform: translateX(calc(100vw + 220px)) translateY(0px); opacity: 0; }
-        }
         @keyframes dasanBottomRudolphNose {
           0%, 100% { opacity: 0.35; transform: scale(1); }
           50% { opacity: 0.72; transform: scale(1.28); }
         }
         @keyframes dasanSnowSpray {
-          0%, 100% { opacity: 0.2; transform: translate(0px, 0px) scale(0.8); }
-          50% { opacity: 0.9; transform: translate(-4px, -3px) scale(1.15); }
+          0% { opacity: 0; transform: translate(2px, 1px) scale(0.6); }
+          40% { opacity: 0.95; transform: translate(-2px, -2px) scale(1.05); }
+          100% { opacity: 0; transform: translate(-7px, -4px) scale(0.45); }
         }
         @keyframes dasanSantaWave {
           0%, 100% { transform: rotate(-16deg); }
           50% { transform: rotate(22deg); }
         }
-        @keyframes dasanLegGallopA {
-          0%, 100% { transform: rotate(-24deg); }
-          50% { transform: rotate(26deg); }
+        @keyframes dasanLegWalkA {
+          0%, 100% { transform: rotate(-16deg); }
+          50% { transform: rotate(18deg); }
         }
-        @keyframes dasanLegGallopB {
-          0%, 100% { transform: rotate(24deg); }
-          50% { transform: rotate(-22deg); }
+        @keyframes dasanLegWalkB {
+          0%, 100% { transform: rotate(18deg); }
+          50% { transform: rotate(-16deg); }
         }
         @keyframes dasanRudolphBob {
-          0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
-          50% { transform: translateY(-2px) rotate(1.8deg); }
+          0%, 100% { transform: translateY(0px) rotate(-0.8deg); }
+          50% { transform: translateY(-1px) rotate(1deg); }
         }
       `}</style>
       <div
-        className="absolute left-0 bottom-0"
+        ref={rigRef}
+        className="absolute left-0 bottom-0 will-change-transform"
         style={{
-          animation: 'dasanGroundSleighGlide 24s linear infinite',
+          transformOrigin: '111px 56.5px',
+          opacity: 0,
         }}
       >
         <svg
@@ -538,187 +675,209 @@ export function BottomSnowSleigh() {
           viewBox="0 0 192 62"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className="drop-shadow-[0_3px_10px_rgba(0,0,0,0.5)]"
         >
-          {/* Kicked-up snow sparkles behind runners */}
-          <circle cx="10" cy="53" r="1.8" fill="#e0f2fe" style={{ animation: 'dasanSnowSpray 1.4s ease-in-out infinite' }} />
-          <circle cx="18" cy="48" r="1.3" fill="#ffffff" style={{ animation: 'dasanSnowSpray 1.8s ease-in-out infinite 0.3s' }} />
-          <circle cx="26" cy="54" r="1.5" fill="#bae6fd" style={{ animation: 'dasanSnowSpray 1.6s ease-in-out infinite 0.6s' }} />
-          <circle cx="33" cy="50" r="1.1" fill="#fde68a" style={{ animation: 'dasanSnowSpray 2s ease-in-out infinite 0.2s' }} />
+          {/* Pure white snow contact blend under runners & boots */}
+          <ellipse cx="68" cy="57.4" rx="33" ry="1.9" fill="#ffffff" />
+          <ellipse cx="154" cy="57.6" rx="17" ry="1.8" fill="#ffffff" />
 
-          {/* Golden Sleigh Runners */}
+          {/* Kicked-up pure white snow puffs behind runners & boots */}
+          <circle cx="14" cy="54" r="1.8" fill="#ffffff" style={{ animation: 'dasanSnowSpray 1.4s ease-out infinite' }} />
+          <circle cx="23" cy="51" r="1.3" fill="#ffffff" style={{ animation: 'dasanSnowSpray 1.7s ease-out infinite 0.35s' }} />
+          <circle cx="31" cy="55" r="1.6" fill="#ffffff" style={{ animation: 'dasanSnowSpray 1.5s ease-out infinite 0.65s' }} />
+          <circle cx="136" cy="55.5" r="1.5" fill="#ffffff" style={{ animation: 'dasanSnowSpray 0.9s ease-out infinite 0.1s' }} />
+          <circle cx="159" cy="55.5" r="1.4" fill="#ffffff" style={{ animation: 'dasanSnowSpray 0.9s ease-out infinite 0.55s' }} />
+
+          {/* Golden Sleigh Runners (resting flush on the white snow at y=56) */}
           <path
-            d="M36 55 H94 C101 55 106 51 107 45 C107.5 42.5 105.5 41 103.5 42.5"
+            d="M36 56 H94 C101 56 106 52 107 46 C107.5 43.5 105.5 42 103.5 43.5"
             stroke="#fbbf24"
             strokeWidth="2.6"
             strokeLinecap="round"
           />
-          <path d="M49 55 V47 M82 55 V47" stroke="#f59e0b" strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M49 56 V48 M82 56 V48" stroke="#f59e0b" strokeWidth="2.2" strokeLinecap="round" />
 
           {/* Overflowing Gift Sack (선물보따리) & Wrapped Presents */}
           {/* Wrapped gifts peeking out top of sack */}
-          <rect x="44" y="18" width="9" height="9" rx="1.2" transform="rotate(-12 44 18)" fill="#f59e0b" />
-          <path d="M48 17.5 L49.8 26.5 M43.5 22.8 L52.5 21" stroke="#dc2626" strokeWidth="1.2" />
-          <rect x="53" y="15" width="10" height="10" rx="1.4" transform="rotate(8 53 15)" fill="#0ea5e9" />
-          <path d="M58 15 L56.8 25 M52.5 19.5 L62.5 21" stroke="#ffffff" strokeWidth="1.2" />
-          <rect x="38" y="24" width="8" height="8" rx="1.2" transform="rotate(-18 38 24)" fill="#ec4899" />
-          <path d="M41.5 23.5 L44 31" stroke="#fde047" strokeWidth="1.1" />
+          <rect x="44" y="19" width="9" height="9" rx="1.2" transform="rotate(-12 44 19)" fill="#f59e0b" />
+          <path d="M48 18.5 L49.8 27.5 M43.5 23.8 L52.5 22" stroke="#dc2626" strokeWidth="1.2" />
+          <rect x="53" y="16" width="10" height="10" rx="1.4" transform="rotate(8 53 16)" fill="#0ea5e9" />
+          <path d="M58 16 L56.8 26 M52.5 20.5 L62.5 22" stroke="#ffffff" strokeWidth="1.2" />
+          <rect x="38" y="25" width="8" height="8" rx="1.2" transform="rotate(-18 38 25)" fill="#ec4899" />
+          <path d="M41.5 24.5 L44 32" stroke="#fde047" strokeWidth="1.1" />
           {/* Big plump gift sack */}
           <path
-            d="M38 35 C37 27 42 23 52 23 C62 23 67 27 66 36 C65.5 42 60 45 52 45 C43 45 38.5 41 38 35 Z"
+            d="M38 36 C37 28 42 24 52 24 C62 24 67 28 66 37 C65.5 43 60 46 52 46 C43 46 38.5 42 38 36 Z"
             fill="#15803d"
           />
           <path
-            d="M41 34 C41 28.5 45 26 52 26 C58 26 62 28.5 62 34"
+            d="M41 35 C41 29.5 45 27 52 27 C58 27 62 29.5 62 35"
             stroke="#22c55e"
             strokeWidth="1.3"
             opacity="0.55"
             strokeLinecap="round"
           />
           {/* Gold tie ribbon around gift sack neck */}
-          <path d="M44 25.5 Q52 28 60 25.5" stroke="#fde047" strokeWidth="2.1" strokeLinecap="round" />
-          <circle cx="52" cy="26.8" r="1.6" fill="#fbbf24" />
+          <path d="M44 26.5 Q52 29 60 26.5" stroke="#fde047" strokeWidth="2.1" strokeLinecap="round" />
+          <circle cx="52" cy="27.8" r="1.6" fill="#fbbf24" />
 
           {/* Santa sitting in sleigh */}
           {/* Red coat torso */}
-          <ellipse cx="76" cy="34" rx="7.5" ry="7.5" fill="#dc2626" />
-          <rect x="75" y="28" width="2.4" height="10" fill="#f8fafc" />
+          <ellipse cx="76" cy="35" rx="7.5" ry="7.5" fill="#dc2626" />
+          <rect x="75" y="29" width="2.4" height="10" fill="#f8fafc" />
           {/* Waving arm & rein-holding arm */}
           <g
             style={{
               transformBox: 'view-box',
-              transformOrigin: '71px 31px',
+              transformOrigin: '71px 32px',
               animation: 'dasanSantaWave 0.65s ease-in-out infinite',
             }}
           >
-            <path d="M71 31 L65 24" stroke="#dc2626" strokeWidth="3.2" strokeLinecap="round" />
-            <circle cx="64.5" cy="23.3" r="1.9" fill="#f8fafc" />
+            <path d="M71 32 L65 25" stroke="#dc2626" strokeWidth="3.2" strokeLinecap="round" />
+            <circle cx="64.5" cy="24.3" r="1.9" fill="#f8fafc" />
           </g>
-          <path d="M81 32 L90 31" stroke="#dc2626" strokeWidth="3" strokeLinecap="round" />
-          <circle cx="90.8" cy="31" r="1.7" fill="#f8fafc" />
+          <path d="M81 33 L90 32" stroke="#dc2626" strokeWidth="3" strokeLinecap="round" />
+          <circle cx="90.8" cy="32" r="1.7" fill="#f8fafc" />
           {/* Santa Head */}
-          <circle cx="77.5" cy="23.5" r="5" fill="#fed7aa" />
+          <circle cx="77.5" cy="24.5" r="5" fill="#fed7aa" />
           {/* Eyes & Rosy cheek */}
-          <circle cx="79.2" cy="22.8" r="0.85" fill="#0f172a" />
-          <circle cx="77.2" cy="24.2" r="1" fill="#fca5a5" opacity="0.7" />
+          <circle cx="79.2" cy="23.8" r="0.85" fill="#0f172a" />
+          <circle cx="77.2" cy="25.2" r="1" fill="#fca5a5" opacity="0.7" />
           {/* Fluffy white beard */}
-          <path d="M74.5 24.8 C75.5 29.8 81.8 29.6 82.8 24.8 C80.5 26 76.5 26 74.5 24.8 Z" fill="#ffffff" />
+          <path d="M74.5 25.8 C75.5 30.8 81.8 30.6 82.8 25.8 C80.5 27 76.5 27 74.5 25.8 Z" fill="#ffffff" />
           {/* Santa Hat */}
-          <path d="M72.5 21 C73 14.5 80.5 14 83.2 19.2 Z" fill="#ef4444" />
-          <rect x="72" y="19.2" width="11.4" height="2.4" rx="1.2" fill="#ffffff" />
-          <circle cx="71.6" cy="17.2" r="1.9" fill="#ffffff" />
+          <path d="M72.5 22 C73 15.5 80.5 15 83.2 20.2 Z" fill="#ef4444" />
+          <rect x="72" y="20.2" width="11.4" height="2.4" rx="1.2" fill="#ffffff" />
+          <circle cx="71.6" cy="18.2" r="1.9" fill="#ffffff" />
 
           {/* Crimson & Gold Sleigh Body */}
           <path
-            d="M36 36 C36 45 42 49 52 49 H86 C94 49 98 44 99 36 L93 37.5 C91.5 41.5 88.5 43 83 43 H48 C43 43 40 40.5 36 36 Z"
+            d="M36 37 C36 46 42 50 52 50 H86 C94 50 98 45 99 37 L93 38.5 C91.5 42.5 88.5 44 83 44 H48 C43 44 40 41.5 36 37 Z"
             fill="#b91c1c"
           />
           <path
-            d="M37.5 38 C40.5 42 44 44.5 49 44.5 H83 C88.5 44.5 92.5 42.5 94.5 38.5"
+            d="M37.5 39 C40.5 43 44 45.5 49 45.5 H83 C88.5 45.5 92.5 43.5 94.5 39.5"
             stroke="#fbbf24"
             strokeWidth="1.6"
             strokeLinecap="round"
           />
-          {/* Gold decorative star on sleigh side */}
-          <circle cx="67" cy="46.2" r="1.2" fill="#fde68a" />
-          <circle cx="75" cy="46.2" r="1.2" fill="#fde68a" />
-          <circle cx="59" cy="46.2" r="1.2" fill="#fde68a" />
+          {/* Gold decorative stars on sleigh side */}
+          <circle cx="67" cy="47.2" r="1.2" fill="#fde68a" />
+          <circle cx="75" cy="47.2" r="1.2" fill="#fde68a" />
+          <circle cx="59" cy="47.2" r="1.2" fill="#fde68a" />
 
           {/* Golden Reins connecting Santa to Rudolph */}
-          <path d="M91 31 Q118 39 147 30" stroke="#fcd34d" strokeWidth="1.3" strokeDasharray="3 2" opacity="0.9" />
-          <path d="M97 42 Q122 44 146 37" stroke="#f59e0b" strokeWidth="1.1" opacity="0.7" />
+          <path d="M91 32 Q118 40 147 32" stroke="#fcd34d" strokeWidth="1.3" strokeDasharray="3 2" opacity="0.9" />
+          <path d="M97 43 Q122 45 146 39" stroke="#f59e0b" strokeWidth="1.1" opacity="0.7" />
 
-          {/* Rudolph pulling the sleigh (animated galloping stride) */}
+          {/* Rudolph wearing cute red Christmas boots walking naturally across the white snow */}
           <g
             style={{
               transformBox: 'view-box',
-              transformOrigin: '154px 39px',
-              animation: 'dasanRudolphBob 0.55s ease-in-out infinite',
+              transformOrigin: '154px 41px',
+              animation: 'dasanRudolphBob 0.72s ease-in-out infinite',
             }}
           >
-            {/* Far-side Back Leg */}
+            {/* Far-side Back Leg + Red Boot */}
             <g
               style={{
                 transformBox: 'view-box',
-                transformOrigin: '147px 42px',
-                animation: 'dasanLegGallopB 0.55s ease-in-out infinite',
+                transformOrigin: '146px 44px',
+                animation: 'dasanLegWalkB 0.72s ease-in-out infinite',
               }}
             >
-              <path d="M147 42 L143 54.5" stroke="#78350f" strokeWidth="2.6" strokeLinecap="round" />
-              <circle cx="143" cy="54.8" r="1.4" fill="#451a03" />
+              <path d="M146 44 L145 53.4" stroke="#78350f" strokeWidth="2.5" strokeLinecap="round" />
+              <rect x="143.2" y="52.2" width="3.7" height="1.5" rx="0.7" fill="#ffffff" />
+              <path
+                d="M143.5 53.5 H146.7 V54.9 L149.3 55.3 C150.1 55.5 150.2 56.8 149.1 57 H143.8 C143.2 57 143 56.5 143.1 55.7 Z"
+                fill="#b91c1c"
+              />
             </g>
-            {/* Far-side Front Leg */}
+            {/* Far-side Front Leg + Red Boot */}
             <g
               style={{
                 transformBox: 'view-box',
-                transformOrigin: '160px 41px',
-                animation: 'dasanLegGallopB 0.55s ease-in-out infinite',
+                transformOrigin: '161px 44px',
+                animation: 'dasanLegWalkA 0.72s ease-in-out infinite',
               }}
             >
-              <path d="M160 41 L166 53.5" stroke="#78350f" strokeWidth="2.6" strokeLinecap="round" />
-              <circle cx="166" cy="53.8" r="1.4" fill="#451a03" />
+              <path d="M161 44 L162 53.4" stroke="#78350f" strokeWidth="2.5" strokeLinecap="round" />
+              <rect x="160.2" y="52.2" width="3.7" height="1.5" rx="0.7" fill="#ffffff" />
+              <path
+                d="M160.5 53.5 H163.7 V54.9 L166.3 55.3 C167.1 55.5 167.2 56.8 166.1 57 H160.8 C160.2 57 160 56.5 160.1 55.7 Z"
+                fill="#b91c1c"
+              />
             </g>
-            {/* Near-side Back Leg */}
+            {/* Near-side Back Leg + Bright Red Boot */}
             <g
               style={{
                 transformBox: 'view-box',
-                transformOrigin: '141px 41.5px',
-                animation: 'dasanLegGallopA 0.55s ease-in-out infinite',
+                transformOrigin: '142px 44px',
+                animation: 'dasanLegWalkA 0.72s ease-in-out infinite',
               }}
             >
-              <path d="M141 41.5 L134 53.5" stroke="#92400e" strokeWidth="2.8" strokeLinecap="round" />
-              <circle cx="134" cy="53.8" r="1.4" fill="#451a03" />
+              <path d="M142 44 L141 53.4" stroke="#92400e" strokeWidth="2.7" strokeLinecap="round" />
+              <rect x="139.1" y="52.2" width="3.9" height="1.6" rx="0.8" fill="#ffffff" />
+              <path
+                d="M139.4 53.5 H142.8 V55 L145.5 55.4 C146.4 55.6 146.5 56.9 145.3 57.1 H139.7 C139.1 57.1 138.9 56.6 139 55.8 Z"
+                fill="#ef4444"
+              />
+              <ellipse cx="144.3" cy="56" rx="0.9" ry="0.4" fill="#fca5a5" opacity="0.85" />
             </g>
-            {/* Near-side Front Leg */}
+            {/* Near-side Front Leg + Bright Red Boot */}
             <g
               style={{
                 transformBox: 'view-box',
-                transformOrigin: '164px 40px',
-                animation: 'dasanLegGallopA 0.55s ease-in-out infinite',
+                transformOrigin: '165px 43.5px',
+                animation: 'dasanLegWalkB 0.72s ease-in-out infinite',
               }}
             >
-              <path d="M164 40 L173.5 49" stroke="#92400e" strokeWidth="2.8" strokeLinecap="round" />
-              <circle cx="173.8" cy="49.2" r="1.4" fill="#451a03" />
+              <path d="M165 43.5 L166 53.4" stroke="#92400e" strokeWidth="2.7" strokeLinecap="round" />
+              <rect x="164.1" y="52.2" width="3.9" height="1.6" rx="0.8" fill="#ffffff" />
+              <path
+                d="M164.4 53.5 H167.8 V55 L170.5 55.4 C171.4 55.6 171.5 56.9 170.3 57.1 H164.7 C164.1 57.1 163.9 56.6 164 55.8 Z"
+                fill="#ef4444"
+              />
+              <ellipse cx="169.3" cy="56" rx="0.9" ry="0.4" fill="#fca5a5" opacity="0.85" />
             </g>
             {/* Reindeer Body */}
-            <ellipse cx="154" cy="39" rx="13.5" ry="7" fill="#b45309" />
-            <ellipse cx="154" cy="41.5" rx="9" ry="3.5" fill="#fde68a" opacity="0.45" />
+            <ellipse cx="154" cy="41" rx="13.5" ry="6.8" fill="#b45309" />
+            <ellipse cx="154" cy="43.4" rx="9" ry="3.3" fill="#fde68a" opacity="0.45" />
             {/* Harness saddle strap with gold bell */}
-            <path d="M149 32.5 V45.5" stroke="#dc2626" strokeWidth="2.2" />
-            <circle cx="149" cy="40" r="1.5" fill="#fbbf24" />
+            <path d="M149 34.5 V47.5" stroke="#dc2626" strokeWidth="2.2" />
+            <circle cx="149" cy="42" r="1.5" fill="#fbbf24" />
             {/* Little White Tail */}
-            <path d="M140 37 L136 33.5" stroke="#fef3c7" strokeWidth="2.6" strokeLinecap="round" />
+            <path d="M140 39 L136 35.5" stroke="#fef3c7" strokeWidth="2.6" strokeLinecap="round" />
             {/* Neck & Head */}
-            <path d="M163 36 L169 25" stroke="#b45309" strokeWidth="5.8" strokeLinecap="round" />
-            <ellipse cx="174.5" cy="24" rx="7.2" ry="5" fill="#b45309" />
+            <path d="M163 38 L169 27" stroke="#b45309" strokeWidth="5.8" strokeLinecap="round" />
+            <ellipse cx="174.5" cy="26" rx="7.2" ry="5" fill="#b45309" />
             {/* Muzzle */}
-            <ellipse cx="179" cy="25.5" rx="3.4" ry="2.6" fill="#fef3c7" opacity="0.85" />
+            <ellipse cx="179" cy="27.5" rx="3.4" ry="2.6" fill="#fef3c7" opacity="0.85" />
             {/* Fluttering Dasan Green Scarf */}
-            <path d="M161 32 Q166 34.5 170 31.5" stroke="#10b981" strokeWidth="3.2" strokeLinecap="round" />
-            <path d="M162 32.5 Q156 31.5 152 34.5" stroke="#059669" strokeWidth="2.4" strokeLinecap="round" />
+            <path d="M161 34 Q166 36.5 170 33.5" stroke="#10b981" strokeWidth="3.2" strokeLinecap="round" />
+            <path d="M162 34.5 Q156 33.5 152 36.5" stroke="#059669" strokeWidth="2.4" strokeLinecap="round" />
             {/* Ear */}
-            <ellipse cx="168.5" cy="21" rx="2.8" ry="1.4" transform="rotate(-28 168.5 21)" fill="#92400e" />
+            <ellipse cx="168.5" cy="23" rx="2.8" ry="1.4" transform="rotate(-28 168.5 23)" fill="#92400e" />
             {/* Antlers */}
             <path
-              d="M170.5 19.5 L168.5 11.5 M169.5 15 L173 13 M173.5 19.5 L176 11 M174.8 14.8 L178.5 13.2"
+              d="M170.5 21.5 L168.5 13.5 M169.5 17 L173 15 M173.5 21.5 L176 13 M174.8 16.8 L178.5 15.2"
               stroke="#fde68a"
               strokeWidth="1.6"
               strokeLinecap="round"
             />
             {/* Eye */}
-            <circle cx="175.5" cy="22.8" r="1.1" fill="#0f172a" />
+            <circle cx="175.5" cy="24.8" r="1.1" fill="#0f172a" />
             {/* Glowing Red Nose */}
             <circle
               cx="182"
-              cy="25"
+              cy="27"
               r="5"
               fill="#ef4444"
               style={{
-                transformOrigin: '182px 25px',
+                transformOrigin: '182px 27px',
                 animation: 'dasanBottomRudolphNose 1.8s ease-in-out infinite',
               }}
             />
-            <circle cx="182" cy="25" r="2.3" fill="#ff3b3b" />
+            <circle cx="182" cy="27" r="2.3" fill="#ff3b3b" />
           </g>
         </svg>
       </div>
