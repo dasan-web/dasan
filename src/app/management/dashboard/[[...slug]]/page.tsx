@@ -2707,7 +2707,7 @@ export default function AdminDashboardPage() {
                                     </td>
                                     <td className="px-5 py-4 text-xs text-gray-400 truncate max-w-[200px]">{jobQual}</td>
                                     <td className="px-5 py-4 font-bold text-rose-500">{jobDead}</td>
-                                    <td className="px-5 py-4 font-mono text-gray-500">{n.views}</td>
+                                    <td className="px-5 py-4 font-mono text-gray-500">{Number(n.views ?? 0).toLocaleString('ko-KR')}</td>
                                   </>
                                 ) : currentSubPath === 'contact/newsroom/media' ? (
                                   <>
@@ -2742,7 +2742,7 @@ export default function AdminDashboardPage() {
                                         n.title
                                       )}
                                     </td>
-                                    <td className="px-5 py-4 font-mono text-gray-500">{n.views}</td>
+                                    <td className="px-5 py-4 font-mono text-gray-500">{Number(n.views ?? 0).toLocaleString('ko-KR')}</td>
                                     <td className="px-5 py-4 text-xs text-gray-400">
                                       {new Date(n.created_at).toLocaleDateString()}
                                     </td>
@@ -2781,7 +2781,7 @@ export default function AdminDashboardPage() {
                                         <span className="text-gray-600">-</span>
                                       )}
                                     </td>
-                                    <td className="px-5 py-4 text-center font-mono text-xs text-gray-400">{n.views || 0}</td>
+                                    <td className="px-5 py-4 text-center font-mono text-xs text-gray-400">{Number(n.views ?? 0).toLocaleString('ko-KR')}</td>
                                     <td className="px-5 py-4 text-xs text-gray-400">
                                       {n.created_at ? new Date(n.created_at).toLocaleDateString() : ''}
                                     </td>
@@ -2811,7 +2811,7 @@ export default function AdminDashboardPage() {
                                         n.title
                                       )}
                                     </td>
-                                    <td className="px-5 py-4 font-mono text-gray-500">{n.views}</td>
+                                    <td className="px-5 py-4 font-mono text-gray-500">{Number(n.views ?? 0).toLocaleString('ko-KR')}</td>
                                     <td className="px-5 py-4 text-xs text-gray-400">
                                       {new Date(n.created_at).toLocaleDateString()}
                                     </td>

@@ -178,7 +178,7 @@ export default async function Home() {
               <div>
                 <Link
                   href="/en/contact/inquiry"
-                  className="inline-block bg-white hover:bg-gray-50 text-brand-green font-pretendard font-semibold px-8 py-2.5 md:px-10 md:py-3 rounded-full transition-all duration-200 text-xs md:text-sm shadow-sm hover:shadow-md cursor-pointer"
+                  className="inline-block bg-white hover:bg-gray-200 text-brand-green hover:text-brand-green-dark font-pretendard font-semibold px-8 py-2.5 md:px-10 md:py-3 rounded-full transition-all duration-200 text-xs md:text-sm shadow-sm hover:shadow-md cursor-pointer"
                 >
                   Contact Us
                 </Link>

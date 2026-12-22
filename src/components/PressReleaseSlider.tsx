@@ -362,8 +362,8 @@ export default function PressReleaseSlider({ initialNews }: PressReleaseSliderPr
                   <span className="text-xs text-gray-400 font-medium">
                     {selectedCard.date}
                   </span>
-                  <span className="text-xs text-brand-green font-semibold bg-brand-green/10 px-2.5 py-0.5 rounded-full ml-auto">
-                    {isEnglish ? 'Views' : '조회수'} {selectedCard.views || 0}
+                  <span className="text-xs text-brand-green font-semibold bg-brand-green/10 px-2.5 py-0.5 rounded-full ml-auto tabular-nums">
+                    {isEnglish ? 'Views' : '조회수'} {Number(selectedCard.views ?? 0).toLocaleString('ko-KR')}
                   </span>
                 </div>
                 <button

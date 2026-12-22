@@ -341,7 +341,7 @@ export default function TalentApplyForm({ isEnglish = false }: TalentApplyFormPr
         <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
           <Link
             href={jobsListUrl}
-            className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-8 py-3.5 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white font-bold text-sm shadow-sm transition-all"
+            className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-8 py-3.5 rounded-xl bg-gray-700 hover:bg-gray-800 text-white font-bold text-sm shadow-sm transition-all"
           >
             <ArrowLeft size={16} />
             <span>{isEnglish ? 'Back to Job Openings' : '채용공고 목록으로 돌아가기'}</span>
@@ -364,7 +364,7 @@ export default function TalentApplyForm({ isEnglish = false }: TalentApplyFormPr
       <div className="flex items-center justify-between">
         <Link
           href={jobsListUrl}
-          className="inline-flex items-center space-x-2 text-xs sm:text-sm font-semibold text-slate-500 hover:text-emerald-700 transition-colors group"
+          className="inline-flex items-center space-x-2 text-xs sm:text-sm font-semibold text-slate-500 hover:text-gray-900 transition-colors group"
         >
           <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-1" />
           <span>{isEnglish ? 'Back to Job Openings' : '채용공고 목록으로 돌아가기'}</span>
@@ -399,14 +399,14 @@ export default function TalentApplyForm({ isEnglish = false }: TalentApplyFormPr
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div className="space-y-2">
               <label className="text-xs sm:text-sm font-bold text-slate-800 flex items-center space-x-1.5">
-                <Briefcase size={15} className="text-emerald-600" />
+                <Briefcase size={15} className="text-gray-600" />
                 <span>{isEnglish ? 'Target Role' : '지원 부문'}</span>
                 <span className="text-rose-500">*</span>
               </label>
               <select
                 value={selectedRole}
                 onChange={(e) => setSelectedRole(e.target.value)}
-                className="w-full text-xs sm:text-sm border border-slate-200 rounded-xl px-3.5 py-3 bg-white text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 font-medium cursor-pointer"
+                className="w-full text-xs sm:text-sm border border-slate-200 rounded-xl px-3.5 py-3 bg-white text-slate-800 focus:outline-none focus:border-gray-400 focus:ring-2 focus:ring-gray-200 font-medium cursor-pointer"
               >
                 {ROLES_LIST.map((r) => (
                   <option key={r.value} value={isEnglish ? r.en : r.ko}>
@@ -418,7 +418,7 @@ export default function TalentApplyForm({ isEnglish = false }: TalentApplyFormPr
 
             <div className="space-y-2">
               <label className="text-xs sm:text-sm font-bold text-slate-800 flex items-center space-x-1.5">
-                <User size={15} className="text-emerald-600" />
+                <User size={15} className="text-gray-600" />
                 <span>{isEnglish ? 'Experience Level' : '경력 구분'}</span>
                 <span className="text-rose-500">*</span>
               </label>
@@ -429,7 +429,7 @@ export default function TalentApplyForm({ isEnglish = false }: TalentApplyFormPr
                   className={`py-3 rounded-xl text-xs sm:text-sm font-bold border transition-all cursor-pointer ${
                     careerType === '신입'
                       ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                      : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                      : 'bg-white text-slate-600 border-gray-200 hover:bg-gray-100'
                   }`}
                 >
                   {isEnglish ? 'Entry-Level (New)' : '신입'}
@@ -440,7 +440,7 @@ export default function TalentApplyForm({ isEnglish = false }: TalentApplyFormPr
                   className={`py-3 rounded-xl text-xs sm:text-sm font-bold border transition-all cursor-pointer ${
                     careerType === '경력'
                       ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                      : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                      : 'bg-white text-slate-600 border-gray-200 hover:bg-gray-100'
                   }`}
                 >
                   {isEnglish ? 'Experienced' : '경력'}
@@ -453,7 +453,7 @@ export default function TalentApplyForm({ isEnglish = false }: TalentApplyFormPr
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
               <label className="text-xs sm:text-sm font-bold text-slate-800 flex items-center space-x-1.5">
-                <User size={15} className="text-emerald-600" />
+                <User size={15} className="text-gray-600" />
                 <span>{isEnglish ? 'Name' : '성명'}</span>
                 <span className="text-rose-500">*</span>
               </label>
@@ -463,13 +463,13 @@ export default function TalentApplyForm({ isEnglish = false }: TalentApplyFormPr
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder={isEnglish ? 'John Doe' : '홍길동'}
-                className="w-full text-xs sm:text-sm border border-slate-200 rounded-xl px-3.5 py-3 text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                className="w-full text-xs sm:text-sm border border-slate-200 rounded-xl px-3.5 py-3 text-slate-800 focus:outline-none focus:border-gray-400 focus:ring-2 focus:ring-gray-200"
               />
             </div>
 
             <div className="space-y-2">
               <label className="text-xs sm:text-sm font-bold text-slate-800 flex items-center space-x-1.5">
-                <Phone size={15} className="text-emerald-600" />
+                <Phone size={15} className="text-gray-600" />
                 <span>{isEnglish ? 'Phone' : '연락처'}</span>
                 <span className="text-rose-500">*</span>
               </label>
@@ -480,7 +480,7 @@ export default function TalentApplyForm({ isEnglish = false }: TalentApplyFormPr
                 onChange={handlePhoneChange}
                 placeholder="010-1234-5678"
                 maxLength={13}
-                className="w-full text-xs sm:text-sm border border-slate-200 rounded-xl px-3.5 py-3 text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                className="w-full text-xs sm:text-sm border border-slate-200 rounded-xl px-3.5 py-3 text-slate-800 focus:outline-none focus:border-gray-400 focus:ring-2 focus:ring-gray-200"
               />
             </div>
           </div>
@@ -488,7 +488,7 @@ export default function TalentApplyForm({ isEnglish = false }: TalentApplyFormPr
           {/* 3. Email & Verification */}
           <div className="space-y-2">
             <label className="text-xs sm:text-sm font-bold text-slate-800 flex items-center space-x-1.5">
-              <Mail size={15} className="text-emerald-600" />
+              <Mail size={15} className="text-gray-600" />
               <span>{isEnglish ? 'Email' : '이메일'}</span>
               <span className="text-rose-500">*</span>
             </label>
@@ -507,16 +507,16 @@ export default function TalentApplyForm({ isEnglish = false }: TalentApplyFormPr
                 }}
                 disabled={isEmailVerified}
                 placeholder="dasan@example.com"
-                className="flex-1 min-w-0 text-xs sm:text-sm border border-slate-200 rounded-xl px-3.5 py-3 text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 disabled:bg-slate-100 disabled:text-slate-500"
+                className="flex-1 min-w-0 text-xs sm:text-sm border border-slate-200 rounded-xl px-3.5 py-3 text-slate-800 focus:outline-none focus:border-gray-400 focus:ring-2 focus:ring-gray-200 disabled:bg-slate-100 disabled:text-slate-500"
               />
               <button
                 type="button"
                 onClick={handleSendVerification}
-                disabled={isEmailVerified || verifying || !email}
-                className={`px-4 py-3 text-xs sm:text-sm font-bold rounded-xl transition-colors disabled:opacity-50 whitespace-nowrap border cursor-pointer shrink-0 ${
+                disabled={isEmailVerified || verifying}
+                className={`px-4 py-3 text-xs sm:text-sm font-pretendard font-bold rounded-xl transition-all duration-300 disabled:opacity-60 whitespace-nowrap border shrink-0 ${
                   isEmailVerified
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
-                    : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200'
+                    ? 'bg-emerald-50 text-emerald-700 border-gray-200 cursor-default'
+                    : 'bg-white text-brand-green border-gray-200 shadow-xs hover:bg-brand-green hover:text-white hover:border-brand-green hover:shadow-green-glow hover:-translate-y-0.5 cursor-pointer'
                 }`}
               >
                 {isEmailVerified
@@ -531,15 +531,15 @@ export default function TalentApplyForm({ isEnglish = false }: TalentApplyFormPr
 
             {/* Verification Complete Badge */}
             {isEmailVerified && (
-              <p className="mt-2 text-xs font-bold text-emerald-600 flex items-center gap-1.5 animate-fade-in-up">
-                <CheckCircle2 size={14} />
+              <p className="mt-2 text-xs font-bold text-gray-700 flex items-center gap-1.5 animate-fade-in-up">
+                <CheckCircle2 size={14} className="text-gray-600" />
                 <span>{isEnglish ? 'Email address verified.' : '이메일 주소 인증이 완료되었습니다.'}</span>
               </p>
             )}
 
             {/* Verification Notice */}
             {verificationNotice && !isEmailVerified && (
-              <p className="mt-2 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3.5 py-2.5 leading-relaxed animate-fade-in-up">
+              <p className="mt-2 text-xs font-semibold text-gray-700 bg-gray-100 border border-gray-300 rounded-lg px-3.5 py-2.5 leading-relaxed animate-fade-in-up">
                 {verificationNotice}
               </p>
             )}
@@ -553,7 +553,7 @@ export default function TalentApplyForm({ isEnglish = false }: TalentApplyFormPr
                     value={verificationCode}
                     onChange={(e) => setVerificationCode(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))}
                     placeholder={isEnglish ? "6-digit code" : "인증번호 6자리"}
-                    className="w-full text-xs sm:text-sm border border-emerald-500/50 rounded-xl px-3.5 py-3 text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 bg-white"
+                    className="w-full text-xs sm:text-sm border border-gray-300 rounded-xl px-3.5 py-3 text-slate-800 focus:outline-none focus:border-gray-400 focus:ring-2 focus:ring-gray-200 bg-white"
                   />
                   <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs sm:text-sm font-bold text-rose-500">
                     {formatTimer()}
@@ -563,7 +563,7 @@ export default function TalentApplyForm({ isEnglish = false }: TalentApplyFormPr
                   type="button"
                   onClick={handleVerifyCode}
                   disabled={verifying || verificationCode.length < 6}
-                  className="px-4 py-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-xl transition-colors disabled:opacity-50 whitespace-nowrap shadow-xs cursor-pointer shrink-0"
+                  className="px-4 py-3 bg-brand-green hover:bg-brand-green-dark text-white text-xs sm:text-sm font-bold rounded-xl transition-colors disabled:opacity-50 whitespace-nowrap shadow-xs cursor-pointer shrink-0"
                 >
                   {verifying ? (isEnglish ? 'Verifying...' : '확인 중') : (isEnglish ? 'Verify' : '확인')}
                 </button>
@@ -577,7 +577,7 @@ export default function TalentApplyForm({ isEnglish = false }: TalentApplyFormPr
           {/* 3. Preferred Workplace */}
           <div className="space-y-2">
             <label className="text-xs sm:text-sm font-bold text-slate-800 flex items-center space-x-1.5">
-              <MapPin size={15} className="text-emerald-600" />
+              <MapPin size={15} className="text-gray-600" />
               <span>{isEnglish ? 'Preferred Workplace' : '희망 근무지'}</span>
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -593,8 +593,8 @@ export default function TalentApplyForm({ isEnglish = false }: TalentApplyFormPr
                   onClick={() => setWorkLocation(loc.ko)}
                   className={`py-2.5 px-3 text-xs sm:text-sm rounded-xl border transition-all cursor-pointer text-center font-medium ${
                     workLocation === loc.ko 
-                      ? 'bg-slate-900 text-white border-slate-900 font-bold shadow-xs'
-                      : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                      ? 'bg-emerald-600 text-white border-emerald-600 font-bold shadow-xs'
+                      : 'bg-gray-50 text-slate-600 border-gray-200 hover:bg-gray-100'
                   }`}
                 >
                   {isEnglish ? loc.en : loc.ko}
@@ -607,7 +607,7 @@ export default function TalentApplyForm({ isEnglish = false }: TalentApplyFormPr
           <div className="space-y-2">
             <label className="text-xs sm:text-sm font-bold text-slate-800 flex items-center justify-between">
               <span className="flex items-center space-x-1.5">
-                <FileText size={15} className="text-emerald-600" />
+                <FileText size={15} className="text-gray-600" />
                 <span>{isEnglish ? 'Resume & Portfolio Attachment' : '이력서 / 자기소개서 첨부파일'}</span>
               </span>
               <span className="text-[11px] text-slate-400 font-normal">
@@ -624,10 +624,10 @@ export default function TalentApplyForm({ isEnglish = false }: TalentApplyFormPr
             />
 
             {fileName ? (
-              <div className="flex items-center justify-between p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200">
+              <div className="flex items-center justify-between p-4 rounded-2xl bg-gray-100 border border-gray-300">
                 <div className="flex items-center space-x-3 truncate">
-                  <FileText size={20} className="text-emerald-700 shrink-0" />
-                  <span className="text-xs sm:text-sm font-bold text-emerald-950 truncate max-w-xs sm:max-w-md">
+                  <FileText size={20} className="text-gray-700 shrink-0" />
+                  <span className="text-xs sm:text-sm font-bold text-gray-900 truncate max-w-xs sm:max-w-md">
                     {fileName}
                   </span>
                 </div>
@@ -647,12 +647,12 @@ export default function TalentApplyForm({ isEnglish = false }: TalentApplyFormPr
             ) : (
               <div
                 onClick={() => fileInputRef.current?.click()}
-                className="border-2 border-dashed border-slate-200 hover:border-emerald-500 rounded-2xl p-6 text-center cursor-pointer transition-colors bg-slate-50/50 hover:bg-emerald-50/30"
+                className="border-2 border-dashed border-gray-200 hover:border-gray-400 rounded-2xl p-6 text-center cursor-pointer transition-colors bg-gray-50/60 hover:bg-gray-100/70"
               >
                 <Upload size={24} className="text-slate-400 mx-auto mb-2" />
                 <p className="text-xs sm:text-sm text-slate-700 font-semibold">
                   {uploading ? (
-                    <span className="text-emerald-600 font-bold">{isEnglish ? 'Uploading file...' : '파일 업로드 중...'}</span>
+                    <span className="text-gray-700 font-bold">{isEnglish ? 'Uploading file...' : '파일 업로드 중...'}</span>
                   ) : (
                     isEnglish ? 'Click to select or drop your resume file' : '클릭하여 이력서 및 자기소개서 파일을 첨부하세요'
                   )}
@@ -678,7 +678,7 @@ export default function TalentApplyForm({ isEnglish = false }: TalentApplyFormPr
               value={memo}
               onChange={(e) => setMemo(e.target.value)}
               placeholder={isEnglish ? 'Highlight your key skills, experiences, or message to Dasan...' : '주요 역량, 관련 프로젝트/경력 요약 또는 다산제약에 전하고 싶은 말을 간략히 적어 주세요.'}
-              className="w-full text-xs sm:text-sm border border-slate-200 rounded-2xl p-4 text-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 resize-none"
+              className="w-full text-xs sm:text-sm border border-slate-200 rounded-2xl p-4 text-slate-800 focus:outline-none focus:border-gray-400 focus:ring-2 focus:ring-gray-200 resize-none"
             />
           </div>
 
@@ -690,7 +690,7 @@ export default function TalentApplyForm({ isEnglish = false }: TalentApplyFormPr
                 id="privacy-consent-talent-page"
                 checked={agreed}
                 onChange={(e) => setAgreed(e.target.checked)}
-                className="mt-0.5 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                className="mt-0.5 w-4 h-4 rounded text-gray-700 focus:ring-gray-400 accent-gray-700 cursor-pointer"
               />
               <label htmlFor="privacy-consent-talent-page" className="font-bold text-slate-800 cursor-pointer leading-snug">
                 {isEnglish 

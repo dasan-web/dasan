@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useId, useMemo } from 'react';
 import { 
   FlaskConical, 
   Layers, 
@@ -14,16 +14,418 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-import { useMemo } from 'react';
 import { parseRdIntroData } from '@/lib/rdIntro';
 
 interface RdIntroContentProps {
   dbContent?: string | null;
 }
 
+function SplitPillIcon({ isSplit }: { isSplit: boolean }) {
+  const snapTransition = {
+    type: 'spring' as const,
+    stiffness: 520,
+    damping: 18,
+    mass: 0.7,
+  };
+
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.85}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="w-5 h-5 sm:w-5.5 sm:h-5.5 overflow-visible"
+      aria-hidden="true"
+    >
+      <g transform="rotate(-45 12 12)">
+        {/* Left (bottom-left) capsule half */}
+        <motion.g
+          initial={false}
+          animate={
+            isSplit
+              ? { x: -3.3, y: 0.6, rotate: -14 }
+              : { x: 0, y: 0, rotate: 0 }
+          }
+          transition={snapTransition}
+          style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+        >
+          <path d="M 12 7.5 H 7.5 A 4.5 4.5 0 0 0 7.5 16.5 H 12 Z" />
+        </motion.g>
+
+        {/* Right (top-right) capsule half */}
+        <motion.g
+          initial={false}
+          animate={
+            isSplit
+              ? { x: 3.3, y: -0.6, rotate: 14 }
+              : { x: 0, y: 0, rotate: 0 }
+          }
+          transition={snapTransition}
+          style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+        >
+          <path d="M 12 7.5 H 16.5 A 4.5 4.5 0 0 1 16.5 16.5 H 12 Z" />
+        </motion.g>
+
+        {/* Subtle micro-granules popping out from the split seam */}
+        <motion.circle
+          cx={12}
+          cy={12}
+          r={0.9}
+          fill="currentColor"
+          stroke="none"
+          initial={false}
+          animate={
+            isSplit
+              ? { opacity: 1, scale: 1, x: -0.3, y: -2.4 }
+              : { opacity: 0, scale: 0, x: 0, y: 0 }
+          }
+          transition={{ ...snapTransition, delay: isSplit ? 0.05 : 0 }}
+          style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+        />
+        <motion.circle
+          cx={12}
+          cy={12}
+          r={0.75}
+          fill="currentColor"
+          stroke="none"
+          initial={false}
+          animate={
+            isSplit
+              ? { opacity: 0.9, scale: 1, x: 0.6, y: 0.2 }
+              : { opacity: 0, scale: 0, x: 0, y: 0 }
+          }
+          transition={{ ...snapTransition, delay: isSplit ? 0.08 : 0 }}
+          style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+        />
+        <motion.circle
+          cx={12}
+          cy={12}
+          r={0.8}
+          fill="currentColor"
+          stroke="none"
+          initial={false}
+          animate={
+            isSplit
+              ? { opacity: 0.95, scale: 1, x: -0.4, y: 2.6 }
+              : { opacity: 0, scale: 0, x: 0, y: 0 }
+          }
+          transition={{ ...snapTransition, delay: isSplit ? 0.06 : 0 }}
+          style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+        />
+      </g>
+    </svg>
+  );
+}
+
+function OverflowFlaskIcon({ isOverflowing }: { isOverflowing: boolean }) {
+  const clipId = useId();
+  const flaskBodyPath =
+    'M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2';
+
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="w-5 h-5 sm:w-5.5 sm:h-5.5 overflow-visible"
+      aria-hidden="true"
+    >
+      <defs>
+        <clipPath id={clipId}>
+          <path d={`${flaskBodyPath} Z`} />
+        </clipPath>
+      </defs>
+
+      {/* Liquid inside the flask (half-full at rest -> surges to the brim on hover) */}
+      <g clipPath={`url(#${clipId})`}>
+        <motion.g
+          initial={false}
+          animate={
+            isOverflowing
+              ? { y: -13.2 }
+              : { y: 0 }
+          }
+          transition={{
+            type: 'spring',
+            stiffness: 170,
+            damping: 16,
+            mass: 0.9,
+          }}
+        >
+          <motion.path
+            d="M 0 14.8 Q 3 13.6 6 14.8 T 12 14.8 T 18 14.8 T 24 14.8 T 30 14.8 L 30 38 L 0 38 Z"
+            fill="currentColor"
+            fillOpacity={0.38}
+            stroke="none"
+            animate={
+              isOverflowing
+                ? { x: [0, -6, 0] }
+                : { x: [0, -2.5, 0] }
+            }
+            transition={{
+              duration: isOverflowing ? 0.9 : 3.2,
+              repeat: Infinity,
+              ease: 'easeInOut',
+            }}
+          />
+          {/* Crisp top liquid meniscus line */}
+          <motion.path
+            d="M 0 14.8 Q 3 13.6 6 14.8 T 12 14.8 T 18 14.8 T 24 14.8 T 30 14.8"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.35}
+            strokeOpacity={0.85}
+            animate={
+              isOverflowing
+                ? { x: [0, -6, 0] }
+                : { x: [0, -2.5, 0] }
+            }
+            transition={{
+              duration: isOverflowing ? 0.9 : 3.2,
+              repeat: Infinity,
+              ease: 'easeInOut',
+            }}
+          />
+        </motion.g>
+
+        {/* Internal rising bubbles inside liquid */}
+        <motion.circle
+          cx={10.2}
+          cy={18.5}
+          r={0.85}
+          fill="currentColor"
+          stroke="none"
+          initial={false}
+          animate={
+            isOverflowing
+              ? { y: [0, -11], opacity: [0, 0.9, 0] }
+              : { y: [0, -2.5], opacity: [0.25, 0.6, 0.25] }
+          }
+          transition={{
+            duration: isOverflowing ? 0.75 : 2.6,
+            repeat: Infinity,
+            ease: 'easeOut',
+          }}
+        />
+        <motion.circle
+          cx={14.1}
+          cy={19.3}
+          r={0.7}
+          fill="currentColor"
+          stroke="none"
+          initial={false}
+          animate={
+            isOverflowing
+              ? { y: [0, -12.5], opacity: [0, 0.85, 0] }
+              : { y: [0, -2], opacity: [0.2, 0.55, 0.2] }
+          }
+          transition={{
+            duration: isOverflowing ? 0.85 : 3.1,
+            delay: isOverflowing ? 0.2 : 0.6,
+            repeat: Infinity,
+            ease: 'easeOut',
+          }}
+        />
+      </g>
+
+      {/* Overflowing foam crest & spilling streams over the flask rim on hover */}
+      <motion.g
+        initial={false}
+        animate={isOverflowing ? { opacity: 1 } : { opacity: 0 }}
+        transition={{ duration: 0.18, delay: isOverflowing ? 0.12 : 0 }}
+      >
+        {/* Bubbling foam crest swelling over rim */}
+        <motion.circle
+          cx={12}
+          cy={1.1}
+          r={1.7}
+          fill="currentColor"
+          fillOpacity={0.9}
+          stroke="none"
+          initial={false}
+          animate={
+            isOverflowing
+              ? { scale: [0.85, 1.12, 0.92] }
+              : { scale: 0 }
+          }
+          transition={{
+            duration: 0.7,
+            repeat: isOverflowing ? Infinity : 0,
+            ease: 'easeInOut',
+          }}
+          style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+        />
+        <motion.circle
+          cx={9.7}
+          cy={1.7}
+          r={1.25}
+          fill="currentColor"
+          fillOpacity={0.85}
+          stroke="none"
+          initial={false}
+          animate={
+            isOverflowing
+              ? { scale: [0.8, 1.08, 0.85] }
+              : { scale: 0 }
+          }
+          transition={{
+            duration: 0.65,
+            delay: 0.1,
+            repeat: isOverflowing ? Infinity : 0,
+            ease: 'easeInOut',
+          }}
+          style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+        />
+        <motion.circle
+          cx={14.3}
+          cy={1.6}
+          r={1.3}
+          fill="currentColor"
+          fillOpacity={0.85}
+          stroke="none"
+          initial={false}
+          animate={
+            isOverflowing
+              ? { scale: [0.82, 1.1, 0.86] }
+              : { scale: 0 }
+          }
+          transition={{
+            duration: 0.75,
+            delay: 0.15,
+            repeat: isOverflowing ? Infinity : 0,
+            ease: 'easeInOut',
+          }}
+          style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+        />
+
+        {/* Left spilling overflow stream */}
+        <motion.path
+          d="M 9.1 2.2 C 7.2 2.4, 6.9 4.5, 6.9 7.2"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.65}
+          initial={false}
+          animate={
+            isOverflowing
+              ? { pathLength: 1, opacity: 0.95 }
+              : { pathLength: 0, opacity: 0 }
+          }
+          transition={{ duration: 0.28, delay: isOverflowing ? 0.14 : 0, ease: 'easeOut' }}
+        />
+
+        {/* Right spilling overflow stream */}
+        <motion.path
+          d="M 14.9 2.2 C 16.9 2.4, 17.2 4.3, 17.2 6.6"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.65}
+          initial={false}
+          animate={
+            isOverflowing
+              ? { pathLength: 1, opacity: 0.95 }
+              : { pathLength: 0, opacity: 0 }
+          }
+          transition={{ duration: 0.3, delay: isOverflowing ? 0.18 : 0, ease: 'easeOut' }}
+        />
+
+        {/* Falling overflow droplets on left & right */}
+        <motion.circle
+          cx={6.9}
+          cy={8.6}
+          r={0.95}
+          fill="currentColor"
+          stroke="none"
+          initial={false}
+          animate={
+            isOverflowing
+              ? { y: [0, 6.5], opacity: [0, 1, 0], scale: [0.7, 1, 0.6] }
+              : { y: 0, opacity: 0, scale: 0 }
+          }
+          transition={{
+            duration: 0.8,
+            delay: 0.25,
+            repeat: isOverflowing ? Infinity : 0,
+            ease: 'easeIn',
+          }}
+        />
+        <motion.circle
+          cx={17.2}
+          cy={8.0}
+          r={0.9}
+          fill="currentColor"
+          stroke="none"
+          initial={false}
+          animate={
+            isOverflowing
+              ? { y: [0, 7.2], opacity: [0, 1, 0], scale: [0.7, 1, 0.6] }
+              : { y: 0, opacity: 0, scale: 0 }
+          }
+          transition={{
+            duration: 0.85,
+            delay: 0.45,
+            repeat: isOverflowing ? Infinity : 0,
+            ease: 'easeIn',
+          }}
+        />
+
+        {/* Tiny fizz bubbles popping upward above rim */}
+        <motion.circle
+          cx={11.1}
+          cy={-0.6}
+          r={0.75}
+          fill="currentColor"
+          stroke="none"
+          initial={false}
+          animate={
+            isOverflowing
+              ? { y: [1.5, -3.5], opacity: [0, 0.95, 0], scale: [0.5, 1, 0.4] }
+              : { y: 0, opacity: 0, scale: 0 }
+          }
+          transition={{
+            duration: 0.75,
+            delay: 0.18,
+            repeat: isOverflowing ? Infinity : 0,
+            ease: 'easeOut',
+          }}
+        />
+        <motion.circle
+          cx={13.5}
+          cy={-0.8}
+          r={0.65}
+          fill="currentColor"
+          stroke="none"
+          initial={false}
+          animate={
+            isOverflowing
+              ? { y: [1.5, -4], opacity: [0, 0.9, 0], scale: [0.5, 1, 0.4] }
+              : { y: 0, opacity: 0, scale: 0 }
+          }
+          transition={{
+            duration: 0.85,
+            delay: 0.4,
+            repeat: isOverflowing ? Infinity : 0,
+            ease: 'easeOut',
+          }}
+        />
+      </motion.g>
+
+      {/* Flask glass outline & rim */}
+      <path d={flaskBodyPath} />
+      <path d="M8.5 2h7" />
+    </svg>
+  );
+}
+
 export default function RdIntroContent({ dbContent }: RdIntroContentProps) {
   const [selectedDivision, setSelectedDivision] = useState<string>('all');
   const [hoveredDivision, setHoveredDivision] = useState<string | null>(null);
+  const [pillSplit, setPillSplit] = useState(false);
+  const [flaskOverflow, setFlaskOverflow] = useState(false);
 
   const data = useMemo(() => parseRdIntroData(dbContent), [dbContent]);
 
@@ -153,7 +555,6 @@ export default function RdIntroContent({ dbContent }: RdIntroContentProps) {
               className="space-y-8"
             >
               {displayedDivisions.map((item, index) => {
-                const Icon = item.icon;
                 const isHovered = hoveredDivision === item.id;
                 const isEven = index % 2 === 1;
 
@@ -186,13 +587,27 @@ export default function RdIntroContent({ dbContent }: RdIntroContentProps) {
                         {/* Header with Division Icon */}
                         <div className="flex items-center gap-3">
                           <div
-                            className={`w-10 h-10 sm:w-11 sm:h-11 rounded-2xl border flex items-center justify-center shrink-0 transition-all duration-300 ${
+                            onMouseEnter={
+                              item.id === 'A'
+                                ? () => setPillSplit(true)
+                                : () => setFlaskOverflow(true)
+                            }
+                            onMouseLeave={
+                              item.id === 'A'
+                                ? () => setPillSplit(false)
+                                : () => setFlaskOverflow(false)
+                            }
+                            className={`w-10 h-10 sm:w-11 sm:h-11 rounded-2xl border flex items-center justify-center shrink-0 transition-all duration-300 cursor-pointer ${
                               isHovered
                                 ? 'bg-brand-green text-white border-brand-green -translate-y-0.5 scale-105'
                                 : 'bg-white text-brand-green border-slate-200'
                             }`}
                           >
-                            <Icon className="w-5 h-5 sm:w-5.5 sm:h-5.5 stroke-[1.8]" />
+                            {item.id === 'A' ? (
+                              <SplitPillIcon isSplit={pillSplit} />
+                            ) : (
+                              <OverflowFlaskIcon isOverflowing={flaskOverflow} />
+                            )}
                           </div>
                           <div>
                             <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">

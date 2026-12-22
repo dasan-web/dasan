@@ -211,7 +211,7 @@ export default function InquiryCheckPage() {
                       }}
                       placeholder="example@dspharm.com"
                       required
-                      className="w-full pl-10 pr-4 py-3 rounded-lg border border-gray-200 focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 text-sm text-brand-blue outline-none transition-all placeholder:text-gray-400"
+                      className="w-full pl-10 pr-4 py-3 rounded-lg border border-gray-200 focus:border-gray-400 focus:ring-2 focus:ring-gray-200 text-sm text-brand-blue outline-none transition-all placeholder:text-gray-400"
                     />
                   </div>
                   {!isAnonymous && (
@@ -247,7 +247,7 @@ export default function InquiryCheckPage() {
                         value={verificationCode}
                         onChange={(e) => setVerificationCode(e.target.value.replace(/[^0-9]/g, ''))}
                         placeholder="Enter 6-digit verification code"
-                        className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 text-sm text-brand-blue outline-none transition-all placeholder:text-gray-400"
+                        className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-gray-400 focus:ring-2 focus:ring-gray-200 text-sm text-brand-blue outline-none transition-all placeholder:text-gray-400"
                       />
                       {timer > 0 && (
                         <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-rose-500">
@@ -282,7 +282,7 @@ export default function InquiryCheckPage() {
                         onChange={(e) => { setPassword(e.target.value); setSearched(false); }}
                         placeholder="Enter password for anonymous inquiry"
                         required
-                        className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/20 text-sm text-brand-blue outline-none transition-all placeholder:text-gray-400"
+                        className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-gray-400 focus:ring-2 focus:ring-gray-200 text-sm text-brand-blue outline-none transition-all placeholder:text-gray-400"
                       />
                     </div>
                     <button

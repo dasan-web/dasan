@@ -371,7 +371,7 @@ export default function ContactForm({ inquiryType = 'product' }: ContactFormProp
                   onChange={handleChange}
                   placeholder={isEnglish ? "John Doe" : "홍길동"}
                   required
-                  className="w-full px-4.5 py-3.5 rounded-xl border border-gray-200 focus:border-brand-green focus:ring-4 focus:ring-brand-green/10 text-sm text-brand-blue font-semibold outline-none transition-all placeholder:text-gray-400 bg-gray-50/30 focus:bg-white"
+                  className="w-full px-4.5 py-3.5 rounded-xl border border-gray-200 focus:border-gray-400 focus:ring-4 focus:ring-gray-200/70 text-sm text-brand-blue font-semibold outline-none transition-all placeholder:text-gray-400 bg-gray-50/30 focus:bg-white"
                 />
               </div>
             )}
@@ -389,7 +389,7 @@ export default function ContactForm({ inquiryType = 'product' }: ContactFormProp
                 onChange={handleChange}
                 placeholder={currentConfig.subjectPlaceholder}
                 required
-                className="w-full px-4.5 py-3.5 rounded-xl border border-gray-200 focus:border-brand-green focus:ring-4 focus:ring-brand-green/10 text-sm text-brand-blue font-semibold outline-none transition-all placeholder:text-gray-400 bg-gray-50/30 focus:bg-white"
+                className="w-full px-4.5 py-3.5 rounded-xl border border-gray-200 focus:border-gray-400 focus:ring-4 focus:ring-gray-200/70 text-sm text-brand-blue font-semibold outline-none transition-all placeholder:text-gray-400 bg-gray-50/30 focus:bg-white"
               />
             </div>
 
@@ -408,7 +408,7 @@ export default function ContactForm({ inquiryType = 'product' }: ContactFormProp
                     value={formData.phone}
                     onChange={handleChange}
                     placeholder="010-0000-0000"
-                    className="w-full px-4.5 py-3.5 rounded-xl border border-gray-200 focus:border-brand-green focus:ring-4 focus:ring-brand-green/10 text-sm text-brand-blue font-semibold outline-none transition-all placeholder:text-gray-400 bg-gray-50/30 focus:bg-white"
+                    className="w-full px-4.5 py-3.5 rounded-xl border border-gray-200 focus:border-gray-400 focus:ring-4 focus:ring-gray-200/70 text-sm text-brand-blue font-semibold outline-none transition-all placeholder:text-gray-400 bg-gray-50/30 focus:bg-white"
                   />
                 </div>
 
@@ -434,16 +434,16 @@ export default function ContactForm({ inquiryType = 'product' }: ContactFormProp
                       disabled={isEmailVerified}
                       placeholder="example@gmail.com"
                       required
-                      className="flex-1 min-w-0 px-4.5 py-3.5 rounded-xl border border-gray-200 focus:border-brand-green focus:ring-4 focus:ring-brand-green/10 text-sm text-brand-blue font-semibold outline-none transition-all placeholder:text-gray-400 bg-gray-50/30 focus:bg-white disabled:bg-gray-100 disabled:text-gray-500"
+                      className="flex-1 min-w-0 px-4.5 py-3.5 rounded-xl border border-gray-200 focus:border-gray-400 focus:ring-4 focus:ring-gray-200/70 text-sm text-brand-blue font-semibold outline-none transition-all placeholder:text-gray-400 bg-gray-50/30 focus:bg-white disabled:bg-gray-100 disabled:text-gray-500"
                     />
                     <button
                       type="button"
                       onClick={handleSendVerification}
-                      disabled={isEmailVerified || verifying || !formData.email}
-                      className={`px-4 py-3.5 text-sm font-bold rounded-xl transition-colors disabled:opacity-50 whitespace-nowrap border cursor-pointer shrink-0 ${
+                      disabled={isEmailVerified || verifying}
+                      className={`px-4 py-3.5 text-sm font-pretendard font-bold rounded-xl transition-all duration-300 disabled:opacity-60 whitespace-nowrap border shrink-0 ${
                         isEmailVerified
-                          ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
-                          : 'bg-gray-100 hover:bg-gray-200 text-gray-700 border-gray-200'
+                          ? 'bg-emerald-50 text-emerald-700 border-gray-200 cursor-default'
+                          : 'bg-white text-brand-green border-gray-200 shadow-xs hover:bg-brand-green hover:text-white hover:border-brand-green hover:shadow-green-glow hover:-translate-y-0.5 cursor-pointer'
                       }`}
                     >
                       {isEmailVerified ? (isEnglish ? '✓ Verified' : '✓ 인증 완료') : (verifying && !verificationSent ? (isEnglish ? 'Sending...' : '발송 중...') : (verificationSent ? (isEnglish ? 'Resend' : '재발송') : (isEnglish ? 'Send Code' : '인증번호 발송')))}
@@ -474,7 +474,7 @@ export default function ContactForm({ inquiryType = 'product' }: ContactFormProp
                           value={verificationCode}
                           onChange={(e) => setVerificationCode(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))}
                           placeholder={isEnglish ? "6-digit code" : "인증번호 6자리"}
-                          className="w-full px-4.5 py-3.5 rounded-xl border border-brand-green/50 focus:border-brand-green focus:ring-4 focus:ring-brand-green/10 text-sm text-brand-blue font-semibold outline-none transition-all placeholder:text-gray-400 bg-white"
+                          className="w-full px-4.5 py-3.5 rounded-xl border border-gray-300 focus:border-gray-400 focus:ring-4 focus:ring-gray-200/70 text-sm text-brand-blue font-semibold outline-none transition-all placeholder:text-gray-400 bg-white"
                         />
                         <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-rose-500">
                           {formatTimer()}
@@ -510,7 +510,7 @@ export default function ContactForm({ inquiryType = 'product' }: ContactFormProp
                     onChange={handleChange}
                     placeholder={isEnglish ? "Enter password (required for future lookup)" : "비밀번호 입력 (추후 조회 시 필요)"}
                     required
-                    className="w-full px-4.5 py-3.5 rounded-xl border border-gray-200 focus:border-brand-green focus:ring-4 focus:ring-brand-green/10 text-sm text-brand-blue font-semibold outline-none transition-all placeholder:text-gray-400 bg-gray-50/30 focus:bg-white"
+                    className="w-full px-4.5 py-3.5 rounded-xl border border-gray-200 focus:border-gray-400 focus:ring-4 focus:ring-gray-200/70 text-sm text-brand-blue font-semibold outline-none transition-all placeholder:text-gray-400 bg-gray-50/30 focus:bg-white"
                   />
                   <p className="text-[11px] font-bold text-brand-green mt-1.5 ml-1">
                     {isEnglish ? "* Please remember this to check your anonymous inquiry." : "* 익명 문의 조회를 위해 반드시 기억해 주세요."}
@@ -533,7 +533,7 @@ export default function ContactForm({ inquiryType = 'product' }: ContactFormProp
               onChange={handleChange}
               placeholder={isEnglish ? "Please leave detailed inquiries and we will answer you sincerely." : "상세한 문의 사항을 남겨주시면 정성껏 답변드리겠습니다."}
               required
-              className="w-full px-4.5 py-3.5 rounded-xl border border-gray-200 focus:border-brand-green focus:ring-4 focus:ring-brand-green/10 text-sm text-brand-blue font-semibold outline-none transition-all resize-none placeholder:text-gray-400 bg-gray-50/30 focus:bg-white"
+              className="w-full px-4.5 py-3.5 rounded-xl border border-gray-200 focus:border-gray-400 focus:ring-4 focus:ring-gray-200/70 text-sm text-brand-blue font-semibold outline-none transition-all resize-none placeholder:text-gray-400 bg-gray-50/30 focus:bg-white"
             />
           </div>
 
@@ -561,7 +561,7 @@ export default function ContactForm({ inquiryType = 'product' }: ContactFormProp
               {!attachedFile ? (
                 <div
                   onClick={() => fileInputRef.current?.click()}
-                  className="w-full border-2 border-dashed border-gray-200 hover:border-brand-green/60 bg-gray-50/40 hover:bg-emerald-50/20 rounded-xl p-4.5 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-2 group"
+                  className="w-full border-2 border-dashed border-gray-200 hover:border-gray-400 bg-gray-50/40 hover:bg-gray-100/60 rounded-xl p-4.5 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-2 group"
                 >
                   <div className="w-10 h-10 rounded-full bg-white shadow-xs border border-gray-150 flex items-center justify-center text-gray-400 group-hover:text-brand-green group-hover:border-brand-green/30 transition-colors">
                     <Paperclip size={18} />

@@ -251,7 +251,7 @@ export default function TalentPoolSection({ isEnglish = false }: TalentPoolSecti
               {isEnglish ? 'How your registered profile is reviewed and progressed' : '인재풀 등록부터 입사까지 진행되는 단계입니다'}
             </p>
           </div>
-          <div className="hidden sm:flex items-center space-x-1.5 text-xs text-emerald-700 font-bold bg-emerald-100/60 px-3 py-1.5 rounded-full border border-emerald-200">
+          <div className="hidden sm:flex items-center space-x-1.5 text-xs text-black font-bold bg-white px-3 py-1.5 rounded-full border border-gray-300">
             <Clock size={14} />
             <span>{isEnglish ? 'Rolling Review' : '상시 수시 검토'}</span>
           </div>
@@ -290,10 +290,10 @@ export default function TalentPoolSection({ isEnglish = false }: TalentPoolSecti
           ].map((s, idx) => (
             <div 
               key={idx} 
-              className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs hover:border-emerald-300 transition-colors relative"
+              className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs hover:border-gray-400 transition-colors relative"
             >
               <div className="flex items-center justify-between mb-2.5">
-                <span className="text-[11px] font-black text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                <span className="text-[11px] font-black text-black bg-white px-2 py-0.5 rounded border border-gray-300">
                   {s.step}
                 </span>
                 {idx < 3 && (
@@ -334,7 +334,7 @@ export default function TalentPoolSection({ isEnglish = false }: TalentPoolSecti
             return (
               <div
                 key={role.id}
-                className="group rounded-2xl border border-slate-200/90 bg-[#f8f9fa] hover:bg-white hover:border-emerald-400/90 p-5 sm:py-5 sm:px-7 transition-all duration-200 shadow-2xs hover:shadow-md cursor-pointer"
+                className="group rounded-2xl border border-slate-200/90 bg-[#f8f9fa] hover:bg-white hover:border-gray-400 p-5 sm:py-5 sm:px-7 transition-all duration-200 shadow-2xs hover:shadow-md cursor-pointer"
                 onClick={() => handleNavigateApply(role.nameKo, role.nameEn)}
               >
                 {/* Top Row: Company/Division Name on Left, '상시' on Right */}
@@ -348,7 +348,7 @@ export default function TalentPoolSection({ isEnglish = false }: TalentPoolSecti
                 </div>
 
                 {/* Middle Row: Prominent Bold Job Title */}
-                <h5 className="text-base sm:text-[17.5px] font-bold text-slate-900 group-hover:text-emerald-700 transition-colors leading-snug mb-3">
+                <h5 className="text-base sm:text-[17.5px] font-bold text-slate-900 group-hover:text-black transition-colors leading-snug mb-3">
                   {isEnglish ? role.titleEn : role.titleKo}
                 </h5>
 
@@ -382,7 +382,7 @@ export default function TalentPoolSection({ isEnglish = false }: TalentPoolSecti
                     <Link
                       href={isEnglish ? `/en/contact/careers/apply?role=${encodeURIComponent(role.nameEn)}` : `/contact/careers/apply?role=${encodeURIComponent(role.nameKo)}`}
                       onClick={(e) => e.stopPropagation()}
-                      className="inline-flex items-center space-x-1.5 px-4 py-1.5 rounded-lg bg-slate-900 hover:bg-emerald-600 text-white font-bold text-xs transition-colors shadow-2xs active:scale-95 cursor-pointer"
+                      className="inline-flex items-center space-x-1.5 px-4 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-800 border border-gray-300 font-bold text-xs transition-colors shadow-2xs active:scale-95 cursor-pointer"
                     >
                       <span>{isEnglish ? 'Apply' : '상시 지원'}</span>
                       <ArrowRight size={13} />

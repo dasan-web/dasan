@@ -133,7 +133,7 @@ export default function MediaGallery({ initialNews }: MediaGalleryProps) {
                     </div>
                     <div className="flex items-center space-x-1">
                       <Eye size={13} className="text-gray-400" />
-                      <span>{item.views}</span>
+                      <span>{Number(item.views ?? 0).toLocaleString('ko-KR')}</span>
                     </div>
                   </div>
                 </div>
@@ -172,7 +172,11 @@ export default function MediaGallery({ initialNews }: MediaGalleryProps) {
                       .replace(/\.$/, '')}
                   </span>
                   <span>•</span>
-                  <span>{isEnglish ? `Views ${selectedItem.views}` : `조회수 ${selectedItem.views}`}</span>
+                  <span>
+                    {isEnglish
+                      ? `Views ${Number(selectedItem.views ?? 0).toLocaleString('ko-KR')}`
+                      : `조회수 ${Number(selectedItem.views ?? 0).toLocaleString('ko-KR')}`}
+                  </span>
                 </div>
               </div>
               <button

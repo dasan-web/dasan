@@ -530,8 +530,8 @@ export default function ProductNewsBoard({
                       <td className="py-4.5 px-4 text-center text-xs md:text-sm text-gray-500 font-medium whitespace-nowrap">
                         {item.date.replace(/-/g, '.')}
                       </td>
-                      <td className="py-4.5 px-4 text-center text-xs md:text-sm text-gray-400 font-medium">
-                        {item.views}
+                      <td className="py-4.5 px-4 text-center text-xs md:text-sm text-gray-400 font-medium tabular-nums">
+                        {Number(item.views ?? 0).toLocaleString('ko-KR')}
                       </td>
                     </tr>
 

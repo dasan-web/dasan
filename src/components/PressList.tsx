@@ -370,8 +370,8 @@ export default function PressList({
                       <td className="py-4.5 px-4 text-center text-xs md:text-sm text-gray-500 font-medium whitespace-nowrap">
                         {formatDateDot(item.created_at)}
                       </td>
-                      <td className="py-4.5 px-4 text-center text-xs md:text-sm text-gray-400 font-medium">
-                        {item.views ?? 0}
+                      <td className="py-4.5 px-4 text-center text-xs md:text-sm text-gray-400 font-medium tabular-nums">
+                        {Number(item.views ?? 0).toLocaleString('ko-KR')}
                       </td>
                     </tr>
 

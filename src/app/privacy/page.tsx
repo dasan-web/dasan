@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-20 pt-28 sm:pt-32">
+    <div className="min-h-screen bg-white pb-20 pt-28 sm:pt-32">
       {/* Top Banner / Breadcrumb */}
       <div className="max-w-5xl mx-auto px-5 sm:px-8 mb-8">
         <div className="pb-6 border-b border-slate-200">
@@ -25,9 +25,9 @@ export default function PrivacyPolicyPage() {
         </div>
       </div>
 
-      {/* Main Content Card */}
+      {/* Main Content */}
       <div className="max-w-5xl mx-auto px-5 sm:px-8">
-        <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 sm:p-10 md:p-14 space-y-10 text-slate-700 text-sm sm:text-base leading-relaxed break-keep">
+        <div className="bg-white py-2 sm:py-4 space-y-10 text-slate-700 text-sm sm:text-base leading-relaxed break-keep">
 
           {/* Intro Notice */}
           <div className="space-y-4 pb-6 border-b border-slate-100">
@@ -41,7 +41,7 @@ export default function PrivacyPolicyPage() {
               회사는 개인정보취급방침을 개정하는 경우 웹사이트 공지사항(또는 개별공지)을 통하여 공지할 것입니다.
             </p>
             <div className="pt-2">
-              <span className="inline-block px-3.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200/60 text-emerald-800 text-xs sm:text-sm font-semibold">
+              <span className="inline-block px-3.5 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-black text-xs sm:text-sm font-semibold">
                 ◇ 본 방침은 2013년 08월 01일부터 시행됩니다.
               </span>
             </div>
@@ -57,10 +57,10 @@ export default function PrivacyPolicyPage() {
             </p>
             <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-2 text-sm sm:text-base text-slate-800">
               <p>
-                <strong className="text-emerald-700 font-bold">◇ 수집항목 :</strong> 아이디, 비밀번호, 이름, 이메일, 주소, 전화번호, 휴대폰, 쿠키
+                <strong className="text-black font-bold">◇ 수집항목 :</strong> 아이디, 비밀번호, 이름, 이메일, 주소, 전화번호, 휴대폰, 쿠키
               </p>
               <p>
-                <strong className="text-emerald-700 font-bold">◇ 개인정보 수집방법 :</strong> 홈페이지
+                <strong className="text-black font-bold">◇ 개인정보 수집방법 :</strong> 홈페이지
               </p>
             </div>
           </section>
@@ -75,11 +75,11 @@ export default function PrivacyPolicyPage() {
             </p>
             <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-3 text-sm sm:text-base text-slate-800">
               <div>
-                <p className="font-bold text-emerald-700">◇ 서비스 제공에 관한 계약 이행 및 서비스 제공에 따른 요금정산</p>
+                <p className="font-bold text-black">◇ 서비스 제공에 관한 계약 이행 및 서비스 제공에 따른 요금정산</p>
                 <p className="pl-4 text-slate-700 mt-1">콘텐츠 제공</p>
               </div>
               <div className="pt-2 border-t border-slate-200/60">
-                <p className="font-bold text-emerald-700">◇ 회원 관리</p>
+                <p className="font-bold text-black">◇ 회원 관리</p>
                 <p className="pl-4 text-slate-700 mt-1">
                   회원제 서비스 이용에 따른 본인확인, 개인 식별, 불량회원의 부정 이용 방지와 비인가 사용 방지, 가입 의사 확인, 불만처리 등 민원처리, 고지사항 전달
                 </p>
@@ -115,14 +115,14 @@ export default function PrivacyPolicyPage() {
             </p>
             <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-3 text-sm sm:text-base text-slate-800">
               <div>
-                <p className="font-bold text-emerald-700">◇ 파기절차</p>
+                <p className="font-bold text-black">◇ 파기절차</p>
                 <p className="pl-4 text-slate-700 mt-1">
                   회원님이 회원가입 등을 위해 입력하신 정보는 목적이 달성된 후 별도의 DB로 옮겨져(종이의 경우 별도의 서류함) 내부 방침 및 기타 관련 법령에 의한 정보보호 사유에 따라(보유 및 이용기간 참조) 일정 기간 저장된 후 파기됩니다.
                   별도 DB로 옮겨진 개인정보는 법률에 의한 경우가 아니고서는 보유되는 이외의 다른 목적으로 이용되지 않습니다.
                 </p>
               </div>
               <div className="pt-2 border-t border-slate-200/60">
-                <p className="font-bold text-emerald-700">◇ 파기방법</p>
+                <p className="font-bold text-black">◇ 파기방법</p>
                 <p className="pl-4 text-slate-700 mt-1">
                   - 전자적 파일 형태로 저장된 개인정보는 기록을 재생할 수 없는 기술적 방법을 사용하여 삭제합니다.
                 </p>
@@ -204,7 +204,7 @@ export default function PrivacyPolicyPage() {
                 <p className="text-slate-600 font-medium pt-1">
                   설정방법 예 (Chrome/Edge 기준) : 브라우저 우측 상단 메뉴 &gt; 설정 &gt; 개인정보 보호 및 보안 &gt; 쿠키 및 기타 사이트 데이터
                 </p>
-                <p className="text-amber-700 font-medium pt-1">
+                <p className="text-black font-bold pt-1">
                   단, 귀하께서 쿠키 설치를 거부하였을 경우 서비스 제공에 어려움이 있을 수 있습니다.
                 </p>
               </div>
@@ -222,21 +222,21 @@ export default function PrivacyPolicyPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center shrink-0">
-                  <Building className="w-5 h-5 text-emerald-700" />
+                <div className="w-10 h-10 rounded-xl bg-gray-200 flex items-center justify-center shrink-0">
+                  <Building className="w-5 h-5 text-black" />
                 </div>
                 <div>
                   <p className="text-xs text-slate-500 font-medium">고객서비스 담당 부서</p>
-                  <p className="text-sm sm:text-base font-bold text-slate-900">인사총무팀</p>
+                  <p className="text-sm sm:text-base font-bold text-black">인사총무팀</p>
                 </div>
               </div>
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center shrink-0">
-                  <Phone className="w-5 h-5 text-emerald-700" />
+                <div className="w-10 h-10 rounded-xl bg-gray-200 flex items-center justify-center shrink-0">
+                  <Phone className="w-5 h-5 text-black" />
                 </div>
                 <div>
                   <p className="text-xs text-slate-500 font-medium">전화번호</p>
-                  <a href="tel:02-2679-5206" className="text-sm sm:text-base font-bold text-slate-900 hover:text-emerald-700">
+                  <a href="tel:02-2679-5206" className="text-sm sm:text-base font-bold text-black hover:underline">
                     02-2679-5206
                   </a>
                 </div>

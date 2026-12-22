@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function EnPrivacyPolicyPage() {
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-20 pt-28 sm:pt-32">
+    <div className="min-h-screen bg-white pb-20 pt-28 sm:pt-32">
       {/* Top Banner / Breadcrumb */}
       <div className="max-w-5xl mx-auto px-5 sm:px-8 mb-8">
         <div className="pb-6 border-b border-slate-200">
@@ -25,9 +25,9 @@ export default function EnPrivacyPolicyPage() {
         </div>
       </div>
 
-      {/* Main Content Card */}
+      {/* Main Content */}
       <div className="max-w-5xl mx-auto px-5 sm:px-8">
-        <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 sm:p-10 md:p-14 space-y-10 text-slate-700 text-sm sm:text-base leading-relaxed break-keep">
+        <div className="bg-white py-2 sm:py-4 space-y-10 text-slate-700 text-sm sm:text-base leading-relaxed break-keep">
 
           {/* Intro Notice */}
           <div className="space-y-4 pb-6 border-b border-slate-100">
@@ -41,7 +41,7 @@ export default function EnPrivacyPolicyPage() {
               When the Company revises its Privacy Policy, it will notify users through website announcements (or individual notices).
             </p>
             <div className="pt-2">
-              <span className="inline-block px-3.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200/60 text-emerald-800 text-xs sm:text-sm font-semibold">
+              <span className="inline-block px-3.5 py-1.5 rounded-lg bg-gray-100 border border-gray-300 text-black text-xs sm:text-sm font-semibold">
                 ◇ Effective Date: August 1, 2013
               </span>
             </div>
@@ -57,10 +57,10 @@ export default function EnPrivacyPolicyPage() {
             </p>
             <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-2 text-sm sm:text-base text-slate-800">
               <p>
-                <strong className="text-emerald-700 font-bold">◇ Collected Items:</strong> ID, Password, Name, Email, Address, Telephone Number, Mobile Phone Number, Cookies
+                <strong className="text-black font-bold">◇ Collected Items:</strong> ID, Password, Name, Email, Address, Telephone Number, Mobile Phone Number, Cookies
               </p>
               <p>
-                <strong className="text-emerald-700 font-bold">◇ Collection Method:</strong> Official Website
+                <strong className="text-black font-bold">◇ Collection Method:</strong> Official Website
               </p>
             </div>
           </section>
@@ -75,11 +75,11 @@ export default function EnPrivacyPolicyPage() {
             </p>
             <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-3 text-sm sm:text-base text-slate-800">
               <div>
-                <p className="font-bold text-emerald-700">◇ Fulfillment of Contract and Fee Settlement for Service Provision</p>
+                <p className="font-bold text-black">◇ Fulfillment of Contract and Fee Settlement for Service Provision</p>
                 <p className="pl-4 text-slate-700 mt-1">Providing content and essential business responses.</p>
               </div>
               <div className="pt-2 border-t border-slate-200/60">
-                <p className="font-bold text-emerald-700">◇ Member Management</p>
+                <p className="font-bold text-black">◇ Member Management</p>
                 <p className="pl-4 text-slate-700 mt-1">
                   Identity verification for membership services, individual identification, prevention of improper use by fraudulent members and unauthorized use, confirmation of enrollment intent, complaint handling, and notice delivery.
                 </p>
@@ -114,21 +114,21 @@ export default function EnPrivacyPolicyPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center shrink-0">
-                  <Building className="w-5 h-5 text-emerald-700" />
+                <div className="w-10 h-10 rounded-xl bg-gray-200 flex items-center justify-center shrink-0">
+                  <Building className="w-5 h-5 text-black" />
                 </div>
                 <div>
                   <p className="text-xs text-slate-500 font-medium">Department in Charge</p>
-                  <p className="text-sm sm:text-base font-bold text-slate-900">HR &amp; General Affairs Team</p>
+                  <p className="text-sm sm:text-base font-bold text-black">HR &amp; General Affairs Team</p>
                 </div>
               </div>
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center shrink-0">
-                  <Phone className="w-5 h-5 text-emerald-700" />
+                <div className="w-10 h-10 rounded-xl bg-gray-200 flex items-center justify-center shrink-0">
+                  <Phone className="w-5 h-5 text-black" />
                 </div>
                 <div>
                   <p className="text-xs text-slate-500 font-medium">Telephone</p>
-                  <a href="tel:02-2679-5206" className="text-sm sm:text-base font-bold text-slate-900 hover:text-emerald-700">
+                  <a href="tel:02-2679-5206" className="text-sm sm:text-base font-bold text-black hover:underline">
                     +82-2-2679-5206
                   </a>
                 </div>

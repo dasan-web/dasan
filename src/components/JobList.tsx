@@ -181,8 +181,8 @@ export default function JobList({ initialJobs }: JobListProps) {
                       <td className={`py-4.5 px-4 text-center font-bold text-xs ${isUrgent ? 'text-rose-500' : 'text-gray-500'}`}>
                         {parsed.deadline}
                       </td>
-                      <td className="py-4.5 px-4 text-center text-xs text-gray-400 font-medium">
-                        {parsed.views}
+                      <td className="py-4.5 px-4 text-center text-xs text-gray-400 font-medium tabular-nums">
+                        {Number(parsed.views ?? 0).toLocaleString('ko-KR')}
                       </td>
                     </tr>
 
