@@ -496,7 +496,7 @@ export default function CoreBusinessSection() {
           >
             <AnimatePresence mode="wait">
               {currentSlide === 0 ? (
-                /* Slide 1: Picture 1 Overview Layout (7 cols left, 5 cols right) */
+                /* Slide 1: Overview Layout (6 cols left, 6 cols right — matching detail slides on desktop) */
                 <motion.div
                   key="slide-overview"
                   initial={{ opacity: 0 }}
@@ -505,8 +505,8 @@ export default function CoreBusinessSection() {
                   transition={{ duration: 0.35, ease: 'easeInOut' }}
                   className="grid grid-cols-1 lg:grid-cols-12 w-full lg:h-[550px] xl:h-[580px] 2xl:h-[620px]"
                 >
-                  {/* Left Column: Factory Image & Navy Banner (7 cols) */}
-                  <div className="lg:col-span-7 flex flex-col h-full overflow-hidden">
+                  {/* Left Column: Factory Image & Gray Banner (6 cols, matching detail slides) */}
+                  <div className="lg:col-span-6 flex flex-col h-full overflow-hidden">
                     <div className="relative w-full aspect-[21/9] lg:aspect-auto flex-1 overflow-hidden bg-gray-100">
                       <img
                         src="/core_business_factory.jpg"
@@ -516,15 +516,15 @@ export default function CoreBusinessSection() {
                       <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent pointer-events-none" />
                     </div>
 
-                    <div className="bg-gray-200 px-6 sm:px-8 lg:px-10 xl:px-12 min-h-[120px] sm:min-h-[130px] lg:min-h-[135px] py-4 flex items-center shrink-0 border-t-2 border-brand-green relative">
-                      <p className="text-base sm:text-lg md:text-[20px] lg:text-[21px] xl:text-[23px] font-extrabold leading-snug sm:leading-normal text-gray-900 break-keep">
+                    <div className="bg-gray-200 px-6 sm:px-8 lg:px-7 xl:px-8 min-h-[120px] sm:min-h-[130px] lg:min-h-[135px] py-4 flex items-center shrink-0 border-t-2 border-brand-green relative">
+                      <p className="text-base sm:text-lg md:text-[20px] lg:text-[17px] xl:text-[19px] 2xl:text-[21px] lg:tracking-tight font-extrabold leading-snug sm:leading-normal text-gray-900 break-keep">
                         {slides[0].title}
                       </p>
                     </div>
                   </div>
 
-                  {/* Right Column: Title & 3 Stacked Buttons (5 cols) */}
-                  <div className="lg:col-span-5 flex flex-col justify-between bg-white h-full">
+                  {/* Right Column: Title & 4 Stacked Buttons (6 cols) */}
+                  <div className="lg:col-span-6 flex flex-col justify-between bg-white h-full">
                     <div className="px-6 sm:px-8 lg:px-10 xl:px-12 pt-5 sm:pt-6 lg:pt-7 pb-3 sm:pb-4">
                       <h3 className="text-2xl sm:text-3xl md:text-4xl lg:text-[38px] xl:text-[44px] font-black text-brand-blue tracking-tight break-keep leading-tight">
                         {isEnglish ? (
