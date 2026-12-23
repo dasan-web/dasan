@@ -43,8 +43,8 @@ export default function CoreBusinessSection() {
         </>
       ) : (
         <>
-          다산제약은 연구개발(R&D)부터 판매까지 의약품 전 주기의<br className="hidden sm:block" />
-          <strong className="font-black text-brand-green">Key Value Chain 인프라를 구축하여</strong><br className="hidden sm:block" />
+          다산제약은 연구개발(R&D)부터 판매까지 의약품 전 주기의{' '}<br className="hidden sm:block" />
+          <strong className="font-black text-brand-green">Key Value Chain 인프라를 구축하여</strong>{' '}<br className="hidden sm:block" />
           고부가가치 사업 성장성을 확보하고 있습니다.
         </>
       ),
@@ -464,24 +464,24 @@ export default function CoreBusinessSection() {
             </div>
           </div>
 
-        {/* Outer Relative Wrapper (Card stays 100% Full Width, Buttons float in Outer Margins) */}
+        {/* Outer Relative Wrapper (Card stays 100% Full Width, Buttons float in Outer Margins on md+) */}
         <div className="relative w-full">
-          {/* Picture 1 Style: Left Navigation Arrow Button (<) Floated in Outer Margin */}
+          {/* Desktop/Tablet Left Navigation Arrow Button (<) Floated in Outer Margin (hidden on mobile to prevent text overlap) */}
           <button
             onClick={prevSlide}
             aria-label="Previous Slide"
-            className="absolute left-2 sm:left-3 md:-left-7 lg:-left-9 xl:-left-10 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full bg-white/95 text-gray-700 hover:text-brand-green border border-gray-200/90 shadow-sm hover:shadow-md flex items-center justify-center transition-all duration-300 hover:scale-105 cursor-pointer focus:outline-none"
+            className="hidden md:flex absolute md:-left-7 lg:-left-9 xl:-left-10 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white/95 text-gray-700 hover:text-brand-green border border-gray-200/90 shadow-sm hover:shadow-md items-center justify-center transition-all duration-300 hover:scale-105 cursor-pointer focus:outline-none"
           >
-            <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2]" />
+            <ChevronLeft className="w-5 h-5 stroke-[2]" />
           </button>
 
-          {/* Picture 1 Style: Right Navigation Arrow Button (>) Floated in Outer Margin */}
+          {/* Desktop/Tablet Right Navigation Arrow Button (>) Floated in Outer Margin (hidden on mobile to prevent text overlap) */}
           <button
             onClick={nextSlide}
             aria-label="Next Slide"
-            className="absolute right-2 sm:right-3 md:-right-7 lg:-right-9 xl:-right-10 top-1/2 -translate-y-1/2 z-30 w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full bg-white/95 text-gray-700 hover:text-brand-green border border-gray-200/90 shadow-sm hover:shadow-md flex items-center justify-center transition-all duration-300 hover:scale-105 cursor-pointer focus:outline-none"
+            className="hidden md:flex absolute md:-right-7 lg:-right-9 xl:-right-10 top-1/2 -translate-y-1/2 z-30 w-10 h-10 rounded-full bg-white/95 text-gray-700 hover:text-brand-green border border-gray-200/90 shadow-sm hover:shadow-md items-center justify-center transition-all duration-300 hover:scale-105 cursor-pointer focus:outline-none"
           >
-            <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2]" />
+            <ChevronRight className="w-5 h-5 stroke-[2]" />
           </button>
 
           {/* Main Combined Card (100% Full Width & Completely Fixed Position & Dimensions on All Slides) */}
@@ -673,12 +673,21 @@ export default function CoreBusinessSection() {
           </motion.div>
         </div>
 
-        {/* Picture 1 Style: Bottom Slider Pagination Bars & Play/Pause Controller */}
+        {/* Picture 1 Style: Bottom Slider Pagination Bars & Mobile Prev/Next + Play/Pause Controller */}
         <div 
-          className="mt-3 sm:mt-4 flex items-center justify-center gap-2.5 sm:gap-3"
+          className="mt-3.5 sm:mt-4 flex items-center justify-center gap-2 sm:gap-3"
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
         >
+          {/* Mobile Prev Button (<) positioned cleanly below card */}
+          <button
+            onClick={prevSlide}
+            aria-label="Previous Slide"
+            className="md:hidden mr-1 w-8 h-8 rounded-full bg-white text-gray-700 hover:text-brand-green active:text-brand-green border border-gray-200 shadow-2xs flex items-center justify-center transition-all duration-200 active:scale-95 cursor-pointer shrink-0 focus:outline-none"
+          >
+            <ChevronLeft className="w-4 h-4 stroke-[2]" />
+          </button>
+
           {slides.map((slide, index) => {
             const isActive = currentSlide === index;
             return (
@@ -688,8 +697,8 @@ export default function CoreBusinessSection() {
                 aria-label={`Slide ${index + 1}`}
                 className={`h-2 rounded-full overflow-hidden transition-all duration-300 cursor-pointer relative bg-gray-200 ${
                   isActive
-                    ? 'w-10 sm:w-12'
-                    : 'w-7 sm:w-8 hover:bg-gray-300'
+                    ? 'w-9 sm:w-12'
+                    : 'w-5.5 sm:w-8 hover:bg-gray-300'
                 }`}
               >
                 {isActive && isSectionActive && (
@@ -710,11 +719,20 @@ export default function CoreBusinessSection() {
             );
           })}
 
+          {/* Mobile Next Button (>) positioned cleanly below card */}
+          <button
+            onClick={nextSlide}
+            aria-label="Next Slide"
+            className="md:hidden ml-1 w-8 h-8 rounded-full bg-white text-gray-700 hover:text-brand-green active:text-brand-green border border-gray-200 shadow-2xs flex items-center justify-center transition-all duration-200 active:scale-95 cursor-pointer shrink-0 focus:outline-none"
+          >
+            <ChevronRight className="w-4 h-4 stroke-[2]" />
+          </button>
+
           {/* Pause / Play Toggle Button */}
           <button
             onClick={() => setIsPlaying(!isPlaying)}
             aria-label={isPlaying ? 'Pause auto slide' : 'Start auto slide'}
-            className="ml-2 w-7 h-7 rounded-full flex items-center justify-center text-gray-600 hover:text-brand-green hover:bg-gray-100 transition-colors cursor-pointer"
+            className="ml-0.5 sm:ml-2 w-7 h-7 rounded-full flex items-center justify-center text-gray-600 hover:text-brand-green hover:bg-gray-100 transition-colors cursor-pointer shrink-0"
           >
             {isPlaying ? (
               <Pause className="w-4 h-4 fill-current stroke-none" />

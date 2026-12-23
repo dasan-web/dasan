@@ -88,39 +88,39 @@ export default async function Home() {
       <PopupWrapper />
       {/* 1. Hero Banner Section (downward-only gentle sticky scroll-catch matching CDMO) */}
       <CdmoStickyCatch id="hero" holdVh={0.55} minTop={96} maxTop={96} downOnly>
-      <section className="relative w-full min-h-[90vh] md:min-h-[calc(100vh-96px)] h-auto pb-20 md:pb-24 overflow-x-hidden flex items-start pt-8 sm:pt-10 md:pt-12 lg:pt-14 bg-white select-none">
+      <section className="relative w-full min-h-[500px] sm:min-h-[540px] md:min-h-[calc(100vh-96px)] h-auto pb-12 sm:pb-16 md:pb-24 overflow-x-hidden flex items-start pt-14 md:pt-12 lg:pt-14 bg-white select-none">
         {/* Background DNA Helix Image - Spring Mouse Parallax & Ken Burns Zoom */}
         <HeroBackground />
 
         {/* Content Container */}
         <div className="relative z-10 w-full px-4 sm:px-6 md:px-16 lg:px-24 select-none">
-          <div className="w-full text-left space-y-5 md:space-y-6">
+          <div className="w-full text-left space-y-3 sm:space-y-4 md:space-y-6">
             {/* Main Headline */}
-            <div className="space-y-2 md:space-y-3">
-              <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-white tracking-tight leading-tight lg:whitespace-nowrap drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)] select-none">
+            <div className="space-y-1.5 md:space-y-3">
+              <h1 className="text-[22px] sm:text-3xl md:text-4xl lg:text-5xl text-white tracking-tight leading-tight lg:whitespace-nowrap drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)] select-none">
                 <span className="font-paperlogy font-[800]">Global CDMO company</span><br className="md:hidden" />
                 <span className="font-paperlogy font-[900]"> through DDS.</span>
               </h1>
             </div>
 
             {/* Slogan */}
-            <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-pretendard font-bold text-white tracking-tight leading-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] select-none">
+            <h2 className="text-[17px] sm:text-2xl md:text-3xl lg:text-4xl font-pretendard font-bold text-white tracking-tight leading-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] select-none">
               Happy people make a healthy world.
             </h2>
 
             {/* Korean Paragraph Description */}
-            <p className="text-sm sm:text-base md:text-lg lg:text-xl text-white/95 leading-relaxed max-w-5xl font-paperlogy font-[500] pt-2 md:pt-4 drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] break-keep select-none">
+            <p className="text-[12.5px] sm:text-base md:text-lg lg:text-xl text-white/95 leading-relaxed max-w-5xl font-paperlogy font-[500] pt-0.5 sm:pt-1.5 md:pt-4 drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] break-keep select-none">
               다산제약은 한국 최고의 실학자이자 과학자였던 정약용 선생의 愛民 정신을 창업 이념으로 삼아 <br className="hidden md:inline" />인류의 건강과 행복한 삶을 위해 필요한 제제 기술 및 합성 기술 연구와 우수한 의약품 생산을 위해 <br className="hidden md:inline" />끊임없이 노력하고 있습니다.
             </p>
 
             {/* Learn More Button */}
-            <div className="pt-4 md:pt-6">
+            <div className="pt-1.5 sm:pt-3 md:pt-6">
               <Link
                 href="/about/intro"
-                className="inline-flex items-center gap-2.5 bg-white text-brand-green hover:bg-brand-green hover:text-white font-pretendard font-bold px-9 py-4 lg:px-11 lg:py-4.5 rounded-full transition-all duration-300 text-sm lg:text-base shadow-[0_4px_16px_rgba(0,0,0,0.2)] hover:shadow-green-glow hover:-translate-y-0.5 group cursor-pointer"
+                className="inline-flex items-center gap-2 bg-white text-brand-green hover:bg-brand-green hover:text-white font-pretendard font-bold px-6 py-2.5 sm:px-8 sm:py-3.5 lg:px-11 lg:py-4.5 rounded-full transition-all duration-300 text-xs sm:text-sm lg:text-base shadow-[0_4px_16px_rgba(0,0,0,0.2)] hover:shadow-green-glow hover:-translate-y-0.5 group cursor-pointer"
               >
                 <span>Learn More</span>
-                <ArrowRight className="w-4.5 h-4.5 lg:w-5 lg:h-5 transition-transform duration-300 group-hover:translate-x-1.5" />
+                <ArrowRight className="w-4 h-4 sm:w-4.5 sm:h-4.5 lg:w-5 lg:h-5 transition-transform duration-300 group-hover:translate-x-1.5" />
               </Link>
             </div>
           </div>
@@ -147,18 +147,28 @@ export default async function Home() {
       <ScrollReveal>
         <div className="w-full bg-gradient-to-r from-brand-green to-brand-green-dark py-8 md:py-10 px-4 sm:px-6 md:px-16 lg:px-24 z-10">
           <div className="w-full flex flex-col md:flex-row md:items-center md:justify-between gap-6 md:gap-8">
-            {/* Left Column: Title & Sub */}
-            <div className="text-left space-y-1.5 font-pretendard">
-              <h3 className="text-white font-semibold text-xl md:text-2xl tracking-tight leading-tight">
-                문의하기
-              </h3>
-              <p className="text-white/90 text-xs md:text-sm font-semibold">
-                다산제약에 대해 궁금한 점이 있으시면 언제든지 문의해 주세요.
-              </p>
+            {/* Left Column: Title & Sub (+ Mobile Contact Us Button on Top-Right) */}
+            <div className="flex items-center justify-between gap-3 md:block">
+              <div className="text-left space-y-1.5 font-pretendard min-w-0">
+                <h3 className="text-white font-semibold text-xl md:text-2xl tracking-tight leading-tight">
+                  문의하기
+                </h3>
+                <p className="text-white/90 text-xs md:text-sm font-semibold break-keep">
+                  다산제약에 대해 궁금한 점이 있으시면 언제든지 문의해 주세요.
+                </p>
+              </div>
+              <div className="md:hidden shrink-0">
+                <Link
+                  href="/contact/inquiry"
+                  className="inline-block bg-white hover:bg-gray-200 text-brand-green hover:text-brand-green-dark font-pretendard font-semibold px-5 sm:px-7 py-2 sm:py-2.5 rounded-full transition-all duration-200 text-xs shadow-sm hover:shadow-md cursor-pointer whitespace-nowrap"
+                >
+                  Contact Us
+                </Link>
+              </div>
             </div>
 
-            {/* Right Column: Operating Hours & Button */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-4 md:gap-8">
+            {/* Right Column: Operating Hours & Desktop Button */}
+            <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-8">
               <div className="flex flex-col items-center gap-1">
                 <span className="text-white font-bold text-base md:text-lg tracking-wider tabular-nums leading-tight">
                   02.2679.5206
@@ -175,7 +185,7 @@ export default async function Home() {
                   <span className="tabular-nums">PM 01:30</span>
                 </div>
               </div>
-              <div>
+              <div className="hidden md:block">
                 <Link
                   href="/contact/inquiry"
                   className="inline-block bg-white hover:bg-gray-200 text-brand-green hover:text-brand-green-dark font-pretendard font-semibold px-8 py-2.5 md:px-10 md:py-3 rounded-full transition-all duration-200 text-xs md:text-sm shadow-sm hover:shadow-md cursor-pointer"

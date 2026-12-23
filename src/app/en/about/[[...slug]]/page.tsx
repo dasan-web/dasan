@@ -319,7 +319,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
             <div className="space-y-16 mt-8 sm:mt-12">
 
             {/* 1. Intro Summary */}
-            <div className="relative w-full pt-8 sm:pt-12 pb-16 sm:pb-20 mt-0 mb-0">
+            <div className="relative w-full pt-8 sm:pt-12 pb-4 sm:pb-12 lg:pb-20 mt-0 mb-0">
               {/* Content Container */}
               <div className="relative z-10 w-full max-w-[1760px] mx-auto">
                 <div className="space-y-4 text-gray-800 text-sm md:text-base leading-relaxed">
@@ -397,7 +397,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                         </div>
 
                         {/* Central Philosophy Graphic */}
-                        <div className="w-full my-6 sm:my-10">
+                        <div className="w-full mt-6 mb-2 sm:my-10">
                           <PhilosophyGraphic />
                         </div>
                       </>
@@ -436,7 +436,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                           })}
                         </div>
 
-                        <div className="w-full my-6 sm:my-10">
+                        <div className="w-full mt-6 mb-2 sm:my-10">
                           <PhilosophyGraphic />
                         </div>
                       </>

@@ -580,9 +580,9 @@ export default function MainProductNews({ initialItems, initialPressNews }: Main
                           />
 
                           {/* Bottom Footer: 제목과 날짜가 깔끔하게 표시되는 영역 */}
-                          <div className="relative -mt-px z-10 flex-1 py-4 pl-4 pr-5 sm:pl-4 sm:pr-8 lg:pl-5 lg:pr-10 flex flex-col justify-center items-start border-none bg-[#f8f9fa] group-hover:bg-brand-green transition-colors duration-[1000ms] overflow-hidden">
-                            {/* 제목 표시 (모바일 줄바꿈 허용, 데스크탑 한 줄) */}
-                            <h3 className="text-[15px] sm:text-[16px] md:text-[17px] lg:text-[18px] xl:text-[18.5px] font-bold text-gray-900 group-hover:text-white leading-snug md:leading-tight tracking-tighter transition-colors duration-[1000ms] break-keep line-clamp-2 md:line-clamp-1 md:whitespace-nowrap md:truncate w-full mb-3 sm:mb-4 relative z-20">
+                          <div className="relative -mt-px z-10 flex-1 py-4 px-4 sm:pl-4 sm:pr-8 lg:pl-5 lg:pr-10 flex flex-col justify-center items-start border-none bg-[#f8f9fa] group-hover:bg-brand-green transition-colors duration-[1000ms] overflow-hidden">
+                            {/* 제목 표시 (모바일·데스크탑 모두 한 줄 정렬) */}
+                            <h3 className="text-[13.5px] sm:text-[15.5px] md:text-[17px] lg:text-[18px] xl:text-[18.5px] font-bold text-gray-900 group-hover:text-white leading-tight tracking-tighter transition-colors duration-[1000ms] whitespace-nowrap truncate w-full mb-3 sm:mb-4 relative z-20">
                               {item.title}
                             </h3>
 

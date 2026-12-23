@@ -20,30 +20,42 @@ export default function Footer() {
       <div className="w-full px-4 sm:px-6 md:px-16 lg:px-24 pt-9 sm:pt-12 pb-6 sm:pb-8 relative z-10">
         <div className="text-center flex flex-col items-center gap-6 sm:gap-10">
           {/* Company Details & Privacy Policy Link */}
-          <div className="flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-6 gap-y-2.5 text-xs text-slate-300">
-            <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2">
-              <span className="text-brand-green font-bold text-xs uppercase tracking-wide shrink-0">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-center justify-center gap-x-4 sm:gap-x-6 gap-y-2.5 text-xs text-slate-300 w-full">
+            <div className="flex flex-row items-center justify-center gap-1.5 sm:gap-2">
+              <span
+                className={`text-brand-green font-bold uppercase tracking-wide shrink-0 ${
+                  isEnglish ? 'text-xs' : 'text-[clamp(10px,2.9vw,12px)] sm:text-xs'
+                }`}
+              >
                 {isEnglish ? "Address" : "주소"}
               </span>
-              <span className="font-medium text-slate-200 break-keep">
+              <span
+                className={`font-medium text-slate-200 ${
+                  isEnglish
+                    ? 'break-keep text-xs'
+                    : 'text-[clamp(10px,2.9vw,12px)] sm:text-xs tracking-tight sm:tracking-normal whitespace-nowrap'
+                }`}
+              >
                 {isEnglish ? "Rm 1302, Woori Venture Town II, 70 Seonyu-ro, Yeongdeungpo-gu, Seoul, Dasan Pharmaceutical Co., Ltd." : "서울특별시 영등포구 선유로 70 우리벤처타운 II 1302호 (주)다산제약"}
               </span>
             </div>
 
             <span className="hidden sm:inline-block text-white/20">|</span>
 
-            <span className="font-semibold text-slate-100">
-              {isEnglish ? "Hyoung-seon Ryu" : "류형선"}
-            </span>
+            <div className="flex items-center justify-center gap-3 sm:gap-6">
+              <span className="font-semibold text-slate-100 whitespace-nowrap">
+                {isEnglish ? "Hyoung-seon Ryu" : "류형선"}
+              </span>
 
-            <span className="hidden sm:inline-block text-white/20">|</span>
+              <span className="inline-block text-white/20">|</span>
 
-            <Link 
-              href={isEnglish ? "/en/privacy" : "/privacy"} 
-              className="font-bold text-slate-200 hover:text-brand-green transition-colors underline-offset-4 hover:underline"
-            >
-              {isEnglish ? "Privacy Policy" : "개인정보취급방침"}
-            </Link>
+              <Link 
+                href={isEnglish ? "/en/privacy" : "/privacy"} 
+                className="font-bold text-slate-200 hover:text-brand-green transition-colors underline-offset-4 hover:underline whitespace-nowrap"
+              >
+                {isEnglish ? "Privacy Policy" : "개인정보취급방침"}
+              </Link>
+            </div>
           </div>
 
           {/* Copyright Notice */}

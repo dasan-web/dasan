@@ -323,7 +323,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
             <div className="space-y-16 mt-8 sm:mt-12">
 
             {/* 1. Intro Summary */}
-            <div className="relative w-full pt-8 sm:pt-12 pb-16 sm:pb-20 mt-0 mb-0">
+            <div className="relative w-full pt-8 sm:pt-12 pb-4 sm:pb-12 lg:pb-20 mt-0 mb-0">
               {/* Content Container */}
               <div className="relative z-10 w-full max-w-[1760px] mx-auto">
                 <div className="space-y-4 text-gray-800 text-sm md:text-base leading-relaxed">
@@ -370,7 +370,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                       // 2. 다산(茶山)의 정신으로...
                       processed = processed.replace(
                         /(?:<strong[^>]*>|<b>|<span[^>]*>)?\s*(다산\(茶山\)의 정신으로.*?다산제약)\s*(?:<\/strong>|<\/b>|<\/span>)?/g,
-                        '<span class="block text-lg sm:text-xl md:text-2xl font-bold text-gray-900 mt-8 mb-4 w-full">다산(茶山)의 정신으로 인류의 건강한 내일을 여는 다산제약</span>'
+                        '<span class="block text-[clamp(12px,3.75vw,18px)] sm:text-xl md:text-2xl font-bold text-gray-900 mt-8 mb-4 w-full whitespace-nowrap tracking-tight">다산(茶山)의 정신으로 인류의 건강한 내일을 여는 다산제약</span>'
                       );
 
                       // 2.5 다산제약은 조선 최고의 실학자이자... (한 줄로 표시)
@@ -405,7 +405,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                         </div>
 
                         {/* 중앙 4대 경영 철학 그래픽 */}
-                        <div className="w-full my-6 sm:my-10">
+                        <div className="w-full mt-6 mb-2 sm:my-10">
                           <PhilosophyGraphic />
                         </div>
                       </>
@@ -431,7 +431,10 @@ export default async function AboutCatchAllPage({ params }: Params) {
                             if (line.includes('4대 경영 철학') || line.includes('4 Major Management Philosophies')) {
                               return null;
                             }
-                            if (line.startsWith('다산(茶山)의 정신으로') || line.includes('핵심 가치') || line.startsWith('With the spirit of Dasan')) {
+                            if (line.startsWith('다산(茶山)의 정신으로')) {
+                              return <h4 key={i} className="text-[clamp(12px,3.75vw,18px)] sm:text-xl md:text-2xl font-bold text-gray-900 mt-8 mb-4 whitespace-nowrap tracking-tight">{line}</h4>;
+                            }
+                            if (line.includes('핵심 가치') || line.startsWith('With the spirit of Dasan')) {
                               return <h4 key={i} className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900 mt-8 mb-4">{line}</h4>;
                             }
                             if (line.startsWith('다산제약은 조선 최고의 실학자이자') || line.includes('조선 최고의 실학자이자')) {
@@ -445,7 +448,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                           })}
                         </div>
 
-                        <div className="w-full my-6 sm:my-10">
+                        <div className="w-full mt-6 mb-2 sm:my-10">
                           <PhilosophyGraphic />
                         </div>
                       </>
@@ -1764,7 +1767,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
   if (currentPath === '/about/intro') {
     const introContent = await renderContent(dbContent, competenciesContent, visionContent, valuesContent, philosophyContent, cultureContent);
     return (
-      <div className="relative bg-white pb-16 md:pb-24 min-h-screen overflow-x-clip">
+      <div className="relative bg-white pb-6 sm:pb-12 md:pb-24 min-h-screen overflow-x-clip">
         <div className="w-full">
           {introContent}
         </div>
