@@ -7,6 +7,7 @@ import { Menu, X, Globe, Search, ChevronDown, ChevronRight } from 'lucide-react'
 import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
 import { navigationData } from '@/lib/navigation';
 import { useHiddenMenus } from '@/components/HiddenMenusProvider';
+import MobileZoomControl from '@/components/MobileZoomControl';
 
 export default function Header() {
   const pathname = usePathname();
@@ -393,11 +394,13 @@ export default function Header() {
 
             </div>
 
-            {/* Mobile menu button */}
-            <div className="lg:hidden flex items-center space-x-4">
+            {/* Mobile zoom control + menu button */}
+            <div className="lg:hidden flex items-center gap-1.5 sm:gap-2.5">
+              <MobileZoomControl isEnglish={isEnglish} />
               <button
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="inline-flex items-center justify-center p-2 rounded-md text-gray-700 hover:bg-gray-50 focus:outline-none"
+                aria-label={isMobileMenuOpen ? '메뉴 닫기' : '메뉴 열기'}
+                className="inline-flex items-center justify-center p-2 rounded-md text-gray-700 hover:bg-gray-50 focus:outline-none cursor-pointer"
               >
                 {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
               </button>

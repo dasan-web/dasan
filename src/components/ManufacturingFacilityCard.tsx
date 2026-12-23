@@ -259,12 +259,12 @@ export default function ManufacturingFacilityCard({
   return (
     <section className="w-full">
       {/* Section Header */}
-      <div className="mb-6 sm:mb-8 flex items-end justify-between gap-4 text-left">
-        <h3 className="text-[32px] md:text-[38px] font-black text-gray-900 tracking-tight">
+      <div className="mb-6 sm:mb-8 flex items-end justify-between gap-2 sm:gap-4 text-left">
+        <h3 className="text-[clamp(20px,5.6vw,32px)] md:text-[38px] font-black text-gray-900 tracking-tight whitespace-nowrap">
           {resolvedFacility.sectionTitle ?? 'Manufacturing Facility'}
         </h3>
         {resolvedSlides.length > 1 && (
-          <span className="text-xs sm:text-sm font-bold text-slate-500 tabular-nums pb-1">
+          <span className="text-xs sm:text-sm font-bold text-slate-500 tabular-nums pb-1 whitespace-nowrap shrink-0">
             <span className="text-[#046A38] font-extrabold">
               {String(safeIndex + 1).padStart(2, '0')}
             </span>

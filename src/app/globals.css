@@ -741,3 +741,30 @@ html {
     max-width: 100%;
   }
 }
+
+/* Keep Google reCAPTCHA v2 iframe unclipped at native 304x78 inside ResponsiveReCAPTCHA */
+.dasan-recaptcha-inner,
+.dasan-recaptcha-inner > div,
+.dasan-recaptcha-inner iframe {
+  max-width: none !important;
+}
+.dasan-recaptcha-inner iframe[title="reCAPTCHA"] {
+  width: 304px !important;
+  height: 78px !important;
+}
+
+/* Mobile accessibility page zoom (80% ~ 150%, controlled by MobileZoomControl in Header) */
+@media (max-width: 1023px) {
+  html[data-page-zoom] main,
+  html[data-page-zoom] footer {
+    zoom: var(--page-zoom, 1);
+  }
+
+  /* When zoomed in (> 100%), allow long non-button single-line text to wrap cleanly instead of clipping */
+  html[data-page-zoom-dir="in"] main .whitespace-nowrap:not(button):not(a),
+  html[data-page-zoom-dir="in"] footer .whitespace-nowrap:not(button):not(a) {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+}

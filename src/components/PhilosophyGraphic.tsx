@@ -227,14 +227,14 @@ export default function PhilosophyGraphic() {
   return (
     <div
       ref={trackRef}
-      className="relative w-full h-[165vh] sm:h-[200vh] lg:h-[260vh] [@media(max-height:540px)]:!h-auto -mt-2 sm:-mt-4 select-none"
+      className="relative w-full h-[260vh] max-lg:!h-auto max-lg:!mb-0 [@media(max-height:540px)]:!h-auto -mt-2 sm:-mt-4 select-none"
       style={{
         marginBottom: 'max(0px, calc(min(960px, 100vw * 1.02) - (100vh - 6rem)))',
       }}
       translate="no"
     >
-      {/* Sticky Viewport Frame: Uses natural content height on mobile/tablet so zero empty white void appears below 행복경영 */}
-      <div className="sticky top-20 sm:top-24 [@media(max-height:540px)]:!static [@media(max-height:540px)]:!h-auto w-full h-auto lg:h-[calc(100vh-6rem)] flex flex-col justify-start items-center overflow-visible pt-1 sm:pt-2">
+      {/* Sticky Viewport Frame: Desktop pins smoothly during 260vh scroll; mobile/tablet (< lg) uses natural static flow so zero empty gap appears above the footer */}
+      <div className="sticky top-24 max-lg:!static max-lg:!h-auto [@media(max-height:540px)]:!static [@media(max-height:540px)]:!h-auto w-full h-[calc(100vh-6rem)] flex flex-col justify-start items-center overflow-visible pt-1 sm:pt-2">
         {/* Animated Inner Canvas Container: Stationary and spacious desktop proportions */}
         <motion.div
           className="relative w-full max-w-[880px] lg:max-w-[960px] xl:max-w-[1020px] mx-auto select-none px-2 sm:px-4"

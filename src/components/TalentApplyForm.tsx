@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import ReCAPTCHA from 'react-google-recaptcha';
+import ResponsiveReCAPTCHA from '@/components/ResponsiveReCAPTCHA';
 import { 
   Send, 
   Upload, 
@@ -372,7 +373,7 @@ export default function TalentApplyForm({ isEnglish = false }: TalentApplyFormPr
       </div>
 
       {/* Main Application Form Container */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-10 md:p-12 shadow-sm space-y-8">
+      <div className="bg-white rounded-3xl border border-slate-200/90 p-4 sm:p-10 md:p-12 shadow-sm space-y-8">
         
         {/* Form Title & Description */}
         <div className="border-b border-slate-100 pb-6 space-y-2">
@@ -706,8 +707,8 @@ export default function TalentApplyForm({ isEnglish = false }: TalentApplyFormPr
           </div>
 
           {/* ReCAPTCHA */}
-          <div className="flex justify-start">
-            <ReCAPTCHA
+          <div className="w-full">
+            <ResponsiveReCAPTCHA
               hl={isEnglish ? "en" : "ko"}
               ref={recaptchaRef}
               sitekey="6LdRVT0tAAAAAD5Ug_N3IhbggKeT1vj5jwVlki88"

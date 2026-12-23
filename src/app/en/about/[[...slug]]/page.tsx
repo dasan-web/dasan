@@ -319,7 +319,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
             <div className="space-y-16 mt-8 sm:mt-12">
 
             {/* 1. Intro Summary */}
-            <div className="relative w-full pt-8 sm:pt-12 pb-4 sm:pb-12 lg:pb-20 mt-0 mb-0">
+            <div className="relative w-full pt-8 sm:pt-12 pb-2 sm:pb-8 lg:pb-20 mt-0 mb-0">
               {/* Content Container */}
               <div className="relative z-10 w-full max-w-[1760px] mx-auto">
                 <div className="space-y-4 text-gray-800 text-sm md:text-base leading-relaxed">
@@ -397,7 +397,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                         </div>
 
                         {/* Central Philosophy Graphic */}
-                        <div className="w-full mt-6 mb-2 sm:my-10">
+                        <div className="w-full mt-6 mb-0 lg:my-10">
                           <PhilosophyGraphic />
                         </div>
                       </>
@@ -436,7 +436,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                           })}
                         </div>
 
-                        <div className="w-full mt-6 mb-2 sm:my-10">
+                        <div className="w-full mt-6 mb-0 lg:my-10">
                           <PhilosophyGraphic />
                         </div>
                       </>
@@ -1180,7 +1180,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
             {/* 기업 개요와 동일한 크기 및 스크롤 확장 효과를 제공하는 Promise.png 이미지 */}
             <ScrollPromiseImage lang="en" imageUrl={customHeroImage} />
 
-            <div className="space-y-16 animate-fade-in-up mt-16">
+            <div className="space-y-12 lg:space-y-16 animate-fade-in-up mt-6 sm:mt-10 lg:mt-16">
               <ESGEthicsSection lang="en" />
             </div>
           </>
@@ -1191,7 +1191,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
           <>
             <ScrollEnvironmentImage lang="en" />
 
-            <div className="space-y-16 animate-fade-in-up mt-16">
+            <div className="space-y-12 lg:space-y-16 animate-fade-in-up mt-6 sm:mt-10 lg:mt-16">
               <div className="space-y-6 animate-fade-in-up bg-white p-6 sm:p-10 md:p-14 rounded-3xl font-pretendard">
                 {dbContent ? (
                   (() => {
@@ -1243,7 +1243,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
           <>
             <ScrollSafetyImage lang="en" />
 
-            <div className="space-y-16 animate-fade-in-up mt-16">
+            <div className="space-y-12 lg:space-y-16 animate-fade-in-up mt-6 sm:mt-10 lg:mt-16">
               <div className="space-y-6 animate-fade-in-up bg-white p-6 sm:p-10 md:p-14 rounded-3xl font-pretendard">
                 {dbContent ? (
                   (() => {
@@ -1295,7 +1295,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
           <>
             <ScrollAntiCorruptionImage lang="en" />
 
-            <div className="space-y-16 animate-fade-in-up mt-16">
+            <div className="space-y-12 lg:space-y-16 animate-fade-in-up mt-6 sm:mt-10 lg:mt-16">
               <div className="space-y-6 animate-fade-in-up bg-white p-6 sm:p-10 md:p-14 rounded-3xl font-pretendard">
                 {dbContent ? (
                   (() => {
@@ -1396,7 +1396,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
             {/* Code of Ethics Banner */}
             <ScrollEthicsImage lang="en" />
 
-            <div className="space-y-16 animate-fade-in-up mt-16">
+            <div className="space-y-12 lg:space-y-16 animate-fade-in-up mt-6 sm:mt-10 lg:mt-16">
               <div className="animate-fade-in-up bg-white p-6 sm:p-10 md:p-14 rounded-3xl font-pretendard">
                 {/* Header & Core Intro */}
                 <div className="text-left max-w-4xl mx-auto space-y-5">

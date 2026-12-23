@@ -21,12 +21,12 @@ export default function ContactCareersApplyPage() {
 
   return (
     <div className="relative bg-white py-16 md:py-24 min-h-screen">
-      <div className="relative z-10 w-full px-6 md:px-16 lg:px-24 mt-8">
+      <div className="relative z-10 w-full px-3 sm:px-6 md:px-16 lg:px-24 mt-8">
 
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-12">
           
           {/* Right Main Content - Expanded to full width (col-span-5) */}
-          <div className="lg:col-span-5 space-y-8 flex flex-col items-center w-full">
+          <div className="lg:col-span-5 space-y-8 flex flex-col items-center w-full min-w-0">
             {/* Header - Centered for symmetry */}
             <div className="pb-8 w-full text-center flex flex-col items-center">
               <div className="flex items-center justify-center space-x-2 text-xs font-bold uppercase tracking-widest text-brand-green mb-3">

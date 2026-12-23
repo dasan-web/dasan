@@ -136,14 +136,14 @@ export default function JobList({ initialJobs }: JobListProps) {
           </h4>
         </div>
         <div className="w-full overflow-x-auto">
-        <table className="w-full min-w-[650px] border-collapse border-t-2 border-t-brand-green text-sm text-left">
+        <table className="w-full min-w-[760px] border-collapse border-t-2 border-t-brand-green text-sm text-left">
           <thead>
             <tr className="border-b border-gray-200 bg-gray-50 text-gray-700 text-xs md:text-sm font-bold">
-              <th className="py-4 px-4 text-center w-[12%]">{isEnglish ? "Type" : "채용구분"}</th>
-              <th className="py-4 px-4 text-left w-[45%]">{isEnglish ? "Title" : "공고명"}</th>
-              <th className="py-4 px-4 text-left w-[25%]">{isEnglish ? "Requirements" : "자격요건"}</th>
-              <th className="py-4 px-4 text-center w-[10%]">{isEnglish ? "Deadline" : "마감일"}</th>
-              <th className="py-4 px-4 text-center w-[8%]">{isEnglish ? "Views" : "조회수"}</th>
+              <th className="py-4 px-3 text-center w-[12%] whitespace-nowrap">{isEnglish ? "Type" : "채용구분"}</th>
+              <th className="py-4 px-4 text-left w-[48%] whitespace-nowrap">{isEnglish ? "Title" : "공고명"}</th>
+              <th className="py-4 px-4 text-left w-[22%] whitespace-nowrap">{isEnglish ? "Requirements" : "자격요건"}</th>
+              <th className="py-4 px-3 text-center w-[10%] whitespace-nowrap">{isEnglish ? "Deadline" : "마감일"}</th>
+              <th className="py-4 px-3 text-center w-[8%] whitespace-nowrap">{isEnglish ? "Views" : "조회수"}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100 bg-white">
@@ -160,14 +160,14 @@ export default function JobList({ initialJobs }: JobListProps) {
                       onClick={() => handleToggle(item)}
                       className="hover:bg-gray-50/50 transition-colors text-gray-700 cursor-pointer"
                     >
-                      <td className="py-4.5 px-4 text-center">
-                        <span className={`text-[10px] px-2 py-0.5 rounded font-black ${getBadgeClass(parsed.type)}`}>
+                      <td className="py-4.5 px-3 text-center whitespace-nowrap">
+                        <span className={`inline-block whitespace-nowrap text-[10px] px-2 py-0.5 rounded font-black ${getBadgeClass(parsed.type)}`}>
                           {parsed.type}
                         </span>
                       </td>
-                      <td className="py-4.5 px-4 text-left">
+                      <td className="py-4.5 px-4 text-left whitespace-nowrap">
                         <div className="flex items-center space-x-2 font-semibold text-brand-blue hover:text-brand-green transition-colors text-xs md:text-sm leading-snug">
-                          <span className="flex-1">{parsed.title}</span>
+                          <span className="flex-1 whitespace-nowrap">{parsed.title}</span>
                           {isExpanded ? (
                             <ChevronUp size={16} className="text-brand-green flex-shrink-0" />
                           ) : (

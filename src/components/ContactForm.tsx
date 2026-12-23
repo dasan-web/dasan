@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Send, CheckCircle, AlertCircle, Paperclip, X, FileText, Upload, Copy, Check } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import ReCAPTCHA from 'react-google-recaptcha';
+import ResponsiveReCAPTCHA from '@/components/ResponsiveReCAPTCHA';
 
 interface ContactFormProps {
   inquiryType?: 'product' | 'sales' | 'corruption';
@@ -367,7 +368,7 @@ export default function ContactForm({ inquiryType = 'product' }: ContactFormProp
   };
 
   return (
-    <div className="bg-white rounded-3xl p-8 md:p-10 border border-gray-300 shadow-[0_10px_35px_rgba(0,0,0,0.02)] w-full max-w-4xl mx-auto transition-all duration-300">
+    <div className="bg-white rounded-3xl p-4 sm:p-8 md:p-10 border border-gray-300 shadow-[0_10px_35px_rgba(0,0,0,0.02)] w-full max-w-4xl mx-auto transition-colors duration-300">
       <div className="mb-8">
         <p className="text-sm md:text-[14.5px] text-gray-500 leading-relaxed font-medium">
           {currentConfig.desc}
@@ -705,10 +706,10 @@ export default function ContactForm({ inquiryType = 'product' }: ContactFormProp
           )}
 
           {/* ReCAPTCHA */}
-          <div className="flex justify-start">
-            <ReCAPTCHA
-                        hl={isEnglish ? "en" : "ko"}
-                        ref={recaptchaRef}
+          <div className="w-full">
+            <ResponsiveReCAPTCHA
+              hl={isEnglish ? "en" : "ko"}
+              ref={recaptchaRef}
               sitekey="6LdRVT0tAAAAAD5Ug_N3IhbggKeT1vj5jwVlki88"
               onChange={(token) => setRecaptchaToken(token)}
             />
