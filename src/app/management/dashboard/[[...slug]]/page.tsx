@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import CustomDatePicker from '@/components/CustomDatePicker';
 import RichTextEditor from '@/components/RichTextEditor';
@@ -208,6 +208,8 @@ export default function AdminDashboardPage() {
   const [productCurrentPage, setProductCurrentPage] = useState(1);
   const adminProductsPerPage = 10;
   const [newsList, setNewsList] = useState<any[]>([]);
+  const [newsListCategory, setNewsListCategory] = useState<string | null>(null);
+  const newsFetchSeqRef = useRef(0);
   const [inquiries, setInquiries] = useState<any[]>([]);
   const [inquiryCategoryFilter, setInquiryCategoryFilter] = useState<'all' | 'careers' | 'product' | 'sales' | 'corruption'>('all');
   const [dashboardStats, setDashboardStats] = useState<any>(null);
@@ -649,15 +651,21 @@ export default function AdminDashboardPage() {
   };
 
   const fetchNews = async (category: string) => {
+    const seq = ++newsFetchSeqRef.current;
     setLoadingData(true);
+    setNewsListCategory((prev) => (prev === category ? prev : null));
     try {
-      const res = await fetch(`/api/news?category=${category}`);
+      const res = await fetch(`/api/news?category=${encodeURIComponent(category)}`, { cache: 'no-store' });
       const data = await res.json();
+      if (newsFetchSeqRef.current !== seq) return;
       setNewsList(Array.isArray(data) ? data : []);
+      setNewsListCategory(category);
     } catch (e) {
       console.error(e);
     } finally {
-      setLoadingData(false);
+      if (newsFetchSeqRef.current === seq) {
+        setLoadingData(false);
+      }
     }
   };
 
@@ -2705,8 +2713,44 @@ export default function AdminDashboardPage() {
                         )}
                       </thead>
                       <tbody className="divide-y divide-white/5 text-gray-300 font-medium">
-                        {newsList.length > 0 ? (
-                          newsList.map(n => {
+                        {(() => {
+                          const activeNewsCategory = getNewsCategory(currentSubPath);
+                          const isNewsReady = newsListCategory === activeNewsCategory;
+                          const newsColSpan =
+                            currentSubPath === 'business/finished/news'
+                              ? 7
+                              : currentSubPath === 'contact/careers/jobs'
+                              ? 6
+                              : 5;
+
+                          if (!isNewsReady) {
+                            return (
+                              <tr>
+                                <td colSpan={newsColSpan} className="text-center py-12 text-gray-400 text-xs">
+                                  <div className="inline-flex items-center gap-2">
+                                    <span className="w-3.5 h-3.5 rounded-full border-2 border-brand-green/30 border-t-brand-green animate-spin" />
+                                    <span>{getNewsCategoryLabel(activeNewsCategory)} 목록을 불러오는 중입니다...</span>
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          }
+
+                          const visibleNewsList = newsList.filter(
+                            (item) => !item?.category || item.category === activeNewsCategory
+                          );
+
+                          if (visibleNewsList.length === 0) {
+                            return (
+                              <tr>
+                                <td colSpan={newsColSpan} className="text-center py-12 text-gray-500 text-xs">
+                                  등록된 게시글이 없습니다.
+                                </td>
+                              </tr>
+                            );
+                          }
+
+                          return visibleNewsList.map(n => {
                             let jobType = '신입/경력';
                             let jobQual = '학사 이상';
                             let jobDead = '상시채용';
@@ -2869,14 +2913,8 @@ export default function AdminDashboardPage() {
                                 </td>
                               </tr>
                             );
-                          })
-                        ) : (
-                          <tr>
-                            <td colSpan={currentSubPath === 'contact/careers/jobs' ? 6 : 5} className="text-center py-12 text-gray-500 text-xs">
-                              등록된 게시글이 없습니다.
-                            </td>
-                          </tr>
-                        )}
+                          });
+                        })()}
                       </tbody>
                     </table>
                   </div>
