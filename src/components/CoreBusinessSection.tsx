@@ -507,7 +507,7 @@ export default function CoreBusinessSection() {
                 >
                   {/* Left Column: Factory Image & Gray Banner (6 cols, matching detail slides) */}
                   <div className="lg:col-span-6 flex flex-col h-full overflow-hidden">
-                    <div className="relative w-full aspect-[21/9] lg:aspect-auto flex-1 overflow-hidden bg-gray-100">
+                    <div className="relative w-full h-[320px] sm:h-[380px] lg:h-auto lg:min-h-0 lg:flex-1 overflow-hidden bg-gray-100">
                       <img
                         src="/core_business_factory.jpg"
                         alt={isEnglish ? 'Dasan Pharmaceutical Asan Plant' : '다산제약 아산공장 전경'}
@@ -526,14 +526,14 @@ export default function CoreBusinessSection() {
                   {/* Right Column: Title & 4 Stacked Buttons (6 cols) */}
                   <div className="lg:col-span-6 flex flex-col justify-between bg-white h-full">
                     <div className="px-6 sm:px-8 lg:px-10 xl:px-12 pt-5 sm:pt-6 lg:pt-7 pb-3 sm:pb-4">
-                      <h3 className="text-2xl sm:text-3xl md:text-4xl lg:text-[38px] xl:text-[44px] font-black text-brand-blue tracking-tight break-keep leading-tight">
+                      <h3 className={`${isEnglish ? 'text-[clamp(16px,4.3vw,26px)]' : 'text-[clamp(20px,5.9vw,26px)]'} sm:text-3xl md:text-4xl lg:text-[38px] xl:text-[44px] font-black text-brand-blue tracking-tight break-keep leading-tight`}>
                         {isEnglish ? (
-                          <span className="flex flex-col gap-1 sm:gap-2">
+                          <span className="flex flex-row items-baseline gap-1.5 whitespace-nowrap lg:whitespace-normal lg:flex-col lg:gap-2">
                             <span>Dasan Pharmaceutical&apos;s</span>
                             <span className="text-brand-green">Core Business</span>
                           </span>
                         ) : (
-                          <span className="flex flex-col gap-1 sm:gap-2">
+                          <span className="flex flex-row items-baseline gap-1.5 whitespace-nowrap lg:whitespace-normal lg:flex-col lg:gap-2">
                             <span>다산제약의</span>
                             <span className="text-brand-green">주요 사업영역</span>
                           </span>

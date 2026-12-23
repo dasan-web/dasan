@@ -79,7 +79,7 @@ export default function CdmoContent({ dbContent, isPreview = false, activeFacili
         <CdmoStickyCatch id="cdmo-solution" holdVh={0.75} minTop={136} maxTop={136} downOnly disabled={isPreview}>
         {/* Header Section */}
         <CdmoTextReveal immediate={isPreview} y={38} duration={0.9} className={isPreview ? 'flex flex-col space-y-4 mb-10' : 'flex flex-col space-y-6 mb-16 sm:mb-20'}>
-          <h2 className="text-[36px] sm:text-[42px] md:text-[48px] font-black text-[#111] leading-[1.25] tracking-tight">
+          <h2 className={`${isPreview ? 'text-[32px] md:text-[40px]' : 'text-[clamp(19px,6.1vw,34px)] sm:text-[42px] md:text-[48px] whitespace-nowrap'} font-black text-[#111] leading-[1.25] tracking-tight`}>
             {data.title}
           </h2>
           <div className="text-gray-600 leading-[1.85] text-[17px] md:text-[18.5px] w-full">

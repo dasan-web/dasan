@@ -266,6 +266,10 @@ function CompanyTimelineSection({
     let cancelled = false;
     const measure = () => {
       if (cancelled) return;
+      if (window.innerWidth < 768) {
+        setUniformRowHeight((prev) => (prev !== null ? null : prev));
+        return;
+      }
       const nodes = container.querySelectorAll<HTMLElement>('[data-timeline-row-inner="true"]');
       let maxHeight = 0;
       nodes.forEach((node) => {
@@ -319,7 +323,7 @@ function CompanyTimelineSection({
           const isEraRevealed = !!revealedMap[eraId];
 
           return (
-            <div key={`${selectedCategory}-${animKey}-${reversedIndex}`} className="mb-12 md:mb-14 last:mb-0 relative group">
+            <div key={`${selectedCategory}-${animKey}-${reversedIndex}`} className="mb-8 md:mb-14 last:mb-0 relative group">
               {/* Era Header */}
               <motion.div
                 ref={(el) => {
@@ -355,7 +359,7 @@ function CompanyTimelineSection({
                 className={`grid transition-all duration-700 ease-out ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
               >
                 <div className="overflow-hidden">
-                  <div className="grid grid-cols-1 auto-rows-[1fr] gap-y-4 md:gap-y-5 pt-1 pb-4">
+                  <div className="grid grid-cols-1 md:auto-rows-[1fr] gap-y-3 md:gap-y-5 pt-1 pb-2 md:pb-4">
                     {era.events.map((event, eventIndex) => {
                       const eventId = `${selectedCategory}-${animKey}:event-${reversedIndex}-${eventIndex}`;
                       const isEventRevealed = !!revealedMap[eventId];
