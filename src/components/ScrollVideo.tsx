@@ -1,8 +1,11 @@
 'use client';
 
-import React, { useRef, useEffect, useState } from 'react';
+import React, { useRef, useEffect, useLayoutEffect, useState } from 'react';
 import { motion, useScroll, useMotionValueEvent } from 'framer-motion';
 import { usePathname } from 'next/navigation';
+
+const useIsomorphicLayoutEffect =
+  typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 interface ScrollVideoProps {
   src?: string;
@@ -61,7 +64,7 @@ function StickyExpandScrollVideo({
     initRadius: 32,
   });
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const runway = runwayRef.current;
     const stage = stageRef.current;
     const titleEl = titleRef.current;
@@ -69,6 +72,22 @@ function StickyExpandScrollVideo({
     if (!runway || !stage || !box) return;
 
     const mountedAt = performance.now();
+
+    const clearDesktopInlineStyles = () => {
+      runway.style.marginTop = '';
+      runway.style.height = '';
+      stage.style.zIndex = '';
+      if (titleEl) {
+        titleEl.style.top = '';
+        titleEl.style.pointerEvents = '';
+      }
+      box.style.left = '';
+      box.style.top = '';
+      box.style.width = '';
+      box.style.height = '';
+      box.style.borderRadius = borderRadius;
+      box.style.borderWidth = '';
+    };
 
     const parseRadiusPx = (r: string) => {
       const trimmed = r.trim();
@@ -119,6 +138,19 @@ function StickyExpandScrollVideo({
     };
 
     const computeMetrics = () => {
+      if (window.innerWidth < 768) {
+        if (rafRef.current) {
+          cancelAnimationFrame(rafRef.current);
+          rafRef.current = 0;
+        }
+        clearDesktopInlineStyles();
+        if (!expandedReportedRef.current) {
+          expandedReportedRef.current = true;
+          onExpandChangeRef.current?.(true);
+        }
+        return;
+      }
+
       const headerEl = document.getElementById('main-header');
       const headerH = headerEl ? Math.round(headerEl.getBoundingClientRect().height) : 108;
       const vh = window.innerHeight;
@@ -199,6 +231,7 @@ function StickyExpandScrollVideo({
     };
 
     const onScroll = () => {
+      if (window.innerWidth < 768) return;
       const m = metricsRef.current;
       const runwayRect = runway.getBoundingClientRect();
       const rawP = window.scrollY <= 1
@@ -239,22 +272,26 @@ function StickyExpandScrollVideo({
       ro.disconnect();
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', computeMetrics);
+      clearDesktopInlineStyles();
     };
   }, [unexpandedHeight, borderRadius, hasCustomHero]);
 
   return (
-    <div ref={runwayRef} className={`relative w-full ${className}`}>
+    <div
+      ref={runwayRef}
+      className={`relative w-full max-md:pt-8 max-md:pb-2 max-md:px-5 ${className}`}
+    >
       <div
         ref={stageRef}
-        className="sticky top-0 w-full h-screen pointer-events-none select-none overflow-clip"
-        style={{ zIndex: 40 }}
+        className="w-full md:sticky md:top-0 md:h-screen md:pointer-events-none select-none md:overflow-clip md:z-40"
       >
-        {/* Centered Page Heading / Custom Hero Content (stays crisp at z-10 while expanding video at z-20 glides over it) */}
+        {/* Centered Page Heading / Custom Hero Content (mobile: static compact flow; desktop: z-10 under expanding video) */}
         {(customHero || heroTitle) && (
           <div
             ref={titleRef}
-            className="absolute inset-x-0 z-10 text-center px-4 pointer-events-auto"
-            style={{ top: hasCustomHero ? '136px' : '189px' }}
+            className={`text-center max-md:mb-6 md:absolute md:inset-x-0 md:z-10 md:px-4 md:pointer-events-auto ${
+              hasCustomHero ? 'md:top-[136px]' : 'md:top-[189px]'
+            }`}
           >
             {customHero ? (
               customHero
@@ -266,17 +303,11 @@ function StickyExpandScrollVideo({
           </div>
         )}
 
-        {/* Expanding Video Box (starts at exact initial rounded rect and fills 100% x 100vh on scroll) */}
+        {/* Video Box (mobile: pure CSS 4:3 from frame 0 with zero SSR flash; desktop: smooth sticky expansion) */}
         <div
           ref={boxRef}
-          className="absolute z-20 overflow-hidden shadow-2xl bg-black border border-gray-200 pointer-events-auto"
-          style={{
-            left: '96px',
-            top: '351px',
-            width: 'calc(100% - 192px)',
-            height: `${unexpandedHeight}px`,
-            borderRadius,
-          }}
+          className="w-full aspect-[4/3] md:aspect-auto md:absolute md:z-20 md:left-24 md:top-[351px] md:w-[calc(100%-192px)] md:h-[500px] overflow-hidden shadow-xl md:shadow-2xl bg-black border border-gray-200 pointer-events-auto"
+          style={{ borderRadius }}
         >
           <video
             className="w-full h-full object-cover"
@@ -324,12 +355,18 @@ function LegacyExpandScrollVideo({
   const [isReady, setIsReady] = useState(false);
   const canExpandRef = useRef(false);
 
-  // 뷰포트 기준 왼쪽 여백 및 상단 절대 위치를 계산하여 확장 시 100vw를 꽉 채우고 상단을 덮도록 함
+  // 뷰포트 기준 왼쪽 여백 및 상단 절대 위치를 계산하여 확장 시 100vw를 꽉 채우고 상단을 덮도록 함 (PC 전용, 모바일은 확대 비활성화)
   useEffect(() => {
     const updatePosition = () => {
       if (triggerRef.current) {
+        const w = window.innerWidth;
         setWindowHeight(window.innerHeight);
-        setWindowWidth(window.innerWidth);
+        setWindowWidth(w);
+        if (w < 768 && isExpandedRef.current) {
+          isExpandedRef.current = false;
+          setIsExpanded(false);
+          onExpandChangeRef.current?.(false);
+        }
         const rect = triggerRef.current.getBoundingClientRect();
         setOffsetLeft(rect.left);
         setInitialTop(rect.top + window.scrollY);
@@ -342,6 +379,7 @@ function LegacyExpandScrollVideo({
 
     const timer = setTimeout(() => {
       canExpandRef.current = true;
+      if (window.innerWidth < 768) return;
       if (triggerRef.current && window.scrollY > 0) {
         const rect = triggerRef.current.getBoundingClientRect();
         if (rect.top <= 120 && !isExpandedRef.current) {
@@ -363,7 +401,7 @@ function LegacyExpandScrollVideo({
   const { scrollY } = useScroll();
 
   useMotionValueEvent(scrollY, "change", (latest) => {
-    if (!canExpandRef.current) return;
+    if (!canExpandRef.current || window.innerWidth < 768) return;
 
     if (triggerRef.current) {
       const rect = triggerRef.current.getBoundingClientRect();
@@ -384,18 +422,34 @@ function LegacyExpandScrollVideo({
     }
   });
 
+  if (windowWidth === 0 || windowWidth < 768) {
+    return (
+      <div ref={triggerRef} className={`w-full flex flex-col ${className}`}>
+        <div
+          className="w-full aspect-[4/3] md:aspect-auto md:h-[500px] overflow-hidden shadow-xl md:shadow-2xl bg-black border border-gray-200 relative z-20"
+          style={{ borderRadius }}
+        >
+          <video
+            className="w-full h-full object-cover"
+            src={src}
+            poster={poster}
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="auto"
+          />
+        </div>
+      </div>
+    );
+  }
+
   let currentPadding = 24;
   if (windowWidth >= 1024) currentPadding = 96;
   else if (windowWidth >= 768) currentPadding = 64;
 
   const unexpandedWidth = windowWidth > 0 ? (windowWidth - currentPadding * 2) : 1200;
   const centerOffsetX = windowWidth > 0 ? (windowWidth - unexpandedWidth) / 2 - offsetLeft : 0;
-
-  if (windowWidth === 0) {
-    return (
-      <div ref={triggerRef} className={`w-full flex flex-col mb-0 ${className}`} style={{ height: `${unexpandedHeight}px` }}></div>
-    );
-  }
 
   return (
     <div ref={triggerRef} className={`w-full flex flex-col ${className}`}>

@@ -280,21 +280,21 @@ export default function PressList({
         </div>
       </div>
 
-      {/* 2. Main Notice Table */}
+      {/* 2. Main Notice Table (Mobile: Title + Date only, Desktop: No. + Title + Date + Views) */}
       <div className="w-full overflow-x-auto">
-        <table className="w-full min-w-[650px] border-collapse border-t-2 border-t-brand-green text-sm text-left">
+        <table className="w-full md:min-w-[650px] border-collapse border-t-2 border-t-brand-green text-sm text-left">
           <thead>
             <tr className="border-b border-gray-200 bg-gray-50 text-gray-700 text-xs md:text-sm font-bold">
-              <th className="py-4 px-4 text-center w-[10%]">
+              <th className="hidden md:table-cell py-4 px-4 text-center w-[10%]">
                 {isEnglish ? 'No.' : '번호'}
               </th>
-              <th className="py-4 px-5 text-left w-[60%]">
+              <th className="py-3.5 md:py-4 px-3 md:px-5 text-left md:w-[60%]">
                 {isEnglish ? 'Title' : '제목'}
               </th>
-              <th className="py-4 px-4 text-center w-[18%]">
+              <th className="py-3.5 md:py-4 px-2.5 md:px-4 text-center w-[92px] md:w-[18%] whitespace-nowrap">
                 {isEnglish ? 'Date' : '등록일'}
               </th>
-              <th className="py-4 px-4 text-center w-[12%]">
+              <th className="hidden md:table-cell py-4 px-4 text-center w-[12%]">
                 {isEnglish ? 'Views' : '조회수'}
               </th>
             </tr>
@@ -326,7 +326,7 @@ export default function PressList({
                         isExpanded ? 'bg-gray-100' : 'bg-white hover:bg-gray-50/50'
                       }`}
                     >
-                      <td className="py-4.5 px-4 text-center font-medium text-xs md:text-sm text-gray-400">
+                      <td className="hidden md:table-cell py-4.5 px-4 text-center font-medium text-xs md:text-sm text-gray-400">
                         {isNotice ? (
                           <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white text-black border border-gray-300 whitespace-nowrap">
                             {isEnglish ? 'Notice' : '공지'}
@@ -335,19 +335,24 @@ export default function PressList({
                           itemNumber
                         )}
                       </td>
-                      <td className="py-4.5 px-5 text-left">
+                      <td className="py-3.5 md:py-4.5 px-3 md:px-5 text-left">
                         <div
                           className={`flex items-center justify-between ${
                             isExpanded ? 'font-bold' : isNotice ? 'font-semibold' : 'font-normal'
                           } text-brand-blue transition-colors text-xs md:text-sm leading-snug`}
                         >
-                          <span className="flex-1 pr-3 flex items-start gap-2">
-                            <span>{item.title}</span>
+                          <span className="flex-1 pr-2 md:pr-3 flex items-start gap-1.5 md:gap-2 min-w-0">
+                            {isNotice && (
+                              <span className="md:hidden inline-flex items-center justify-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-white text-black border border-gray-300 whitespace-nowrap shrink-0">
+                                {isEnglish ? 'Notice' : '공지'}
+                              </span>
+                            )}
+                            <span className="break-keep">{item.title}</span>
                             {(item.file_name || item.file_url) && (
                               <span
                                 title={item.file_name || (isEnglish ? 'Attachment' : '첨부파일')}
                                 aria-label={isEnglish ? 'Has attachment' : '첨부파일 있음'}
-                                className="inline-flex items-center gap-1 text-gray-500 text-[10px] font-semibold tracking-tight leading-none shrink-0 mt-[3px]"
+                                className="hidden md:inline-flex items-center gap-1 text-gray-500 text-[10px] font-semibold tracking-tight leading-none shrink-0 mt-[3px]"
                               >
                                 <FileText className="w-3 h-3 stroke-[2.2]" />
                                 <span>{getFileExtLabel(item.file_name, item.file_url)}</span>
@@ -367,10 +372,10 @@ export default function PressList({
                           )}
                         </div>
                       </td>
-                      <td className="py-4.5 px-4 text-center text-xs md:text-sm text-gray-500 font-medium whitespace-nowrap">
+                      <td className="py-3.5 md:py-4.5 px-2.5 md:px-4 text-center text-[11px] md:text-sm text-gray-500 font-medium whitespace-nowrap tabular-nums">
                         {formatDateDot(item.created_at)}
                       </td>
-                      <td className="py-4.5 px-4 text-center text-xs md:text-sm text-gray-400 font-medium tabular-nums">
+                      <td className="hidden md:table-cell py-4.5 px-4 text-center text-xs md:text-sm text-gray-400 font-medium tabular-nums">
                         {Number(item.views ?? 0).toLocaleString('ko-KR')}
                       </td>
                     </tr>
@@ -378,10 +383,10 @@ export default function PressList({
                     {/* Accordion Detail View Row */}
                     {isExpanded && (
                       <tr className="bg-white">
-                        <td className="border-b border-gray-150" />
+                        <td className="hidden md:table-cell border-b border-gray-150" />
                         <td
                           colSpan={3}
-                          className="py-6 pl-5 pr-6 text-left text-gray-900 leading-relaxed border-b border-gray-150"
+                          className="py-5 px-3 md:py-6 md:pl-5 md:pr-6 text-left text-gray-900 leading-relaxed border-b border-gray-150"
                         >
                           <div className="bg-white animate-fade-in space-y-4">
                             <div className="font-sans font-normal text-[11pt] text-gray-900 antialiased leading-relaxed py-1 overflow-x-auto">

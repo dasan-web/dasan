@@ -44,8 +44,8 @@ export default function ApiRawContent({ dbContent, isPreview = false }: ApiRawCo
       {/* ========================================================================= */}
       <section className="space-y-6 pt-2">
         <div className="flex flex-col items-start space-y-4">
-          <div className="space-y-2">
-            <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-black text-slate-900 tracking-tight leading-tight">
+          <div className="space-y-2 w-full">
+            <h1 className={`${isPreview ? 'text-2xl sm:text-3xl lg:text-[38px]' : 'text-[clamp(14px,4.05vw,28px)] md:text-[34px] lg:text-[42px] whitespace-nowrap'} font-black text-slate-900 tracking-tighter sm:tracking-tight leading-tight`}>
               {data.title}
             </h1>
           </div>

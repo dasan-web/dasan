@@ -844,9 +844,9 @@ export default function HistoryAccordion({ timelineData, isEn = false, mode = 'c
 
     return (
       <div className="relative w-full z-10">
-        {/* Top Row: Category Filter Pills (Left) + Expand/Collapse All Button (Right) */}
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-6 md:mb-7">
-          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+        {/* Top Row: Category Filter Pills (Left) + Expand/Collapse All Button (Right) — single row on mobile too */}
+        <div className="flex flex-nowrap sm:flex-wrap items-center justify-between gap-1 sm:gap-3 mb-6 md:mb-7 overflow-x-auto no-scrollbar">
+          <div className="flex flex-nowrap sm:flex-wrap items-center gap-1 sm:gap-2.5 shrink-0">
             {categories.map((cat) => {
               const isActive = selectedCategory === cat.id;
               return (
@@ -854,7 +854,7 @@ export default function HistoryAccordion({ timelineData, isEn = false, mode = 'c
                   key={cat.id}
                   type="button"
                   onClick={() => handleCategorySelect(cat.id)}
-                  className={`rounded-full px-5 sm:px-6 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold transition-all duration-300 cursor-pointer select-none active:scale-95 border ${
+                  className={`rounded-full px-2 sm:px-6 py-1.5 sm:py-2.5 text-[clamp(9.5px,2.6vw,12px)] sm:text-sm tracking-tight sm:tracking-normal font-semibold transition-all duration-300 cursor-pointer select-none whitespace-nowrap shrink-0 active:scale-95 border ${
                     isActive
                       ? 'bg-brand-green text-white border-brand-green font-bold'
                       : 'bg-white text-gray-900 border-gray-300 hover:bg-gray-50 hover:border-gray-300'
@@ -869,9 +869,9 @@ export default function HistoryAccordion({ timelineData, isEn = false, mode = 'c
           <button
             type="button"
             onClick={handleToggleAllRd}
-            className="inline-flex items-center gap-2 rounded-full px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold bg-gray-50 hover:bg-gray-100 text-gray-800 border border-gray-300 transition-colors duration-200 cursor-pointer select-none whitespace-nowrap active:scale-95"
+            className="inline-flex items-center gap-1 sm:gap-2 rounded-full px-2 sm:px-5 py-1.5 sm:py-2.5 text-[clamp(9.5px,2.6vw,12px)] sm:text-sm tracking-tight sm:tracking-normal font-semibold bg-gray-50 hover:bg-gray-100 text-gray-800 border border-gray-300 transition-colors duration-200 cursor-pointer select-none whitespace-nowrap shrink-0 active:scale-95"
           >
-            <Maximize className="w-3.5 h-3.5 text-gray-600 shrink-0" />
+            <Maximize className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-gray-600 shrink-0" />
             <span>{isEn ? 'Expand / Collapse All' : '전체 펼치기 / 접기'}</span>
           </button>
         </div>

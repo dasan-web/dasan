@@ -250,7 +250,7 @@ function TechBlockItem({
       data-multistra-card="true"
       onClick={onSelect}
       aria-pressed={isSelected}
-      className={`w-full h-full text-left flex flex-col justify-between gap-1 rounded-2xl px-3 py-1.5 sm:px-3 sm:py-1.5 2xl:px-3 2xl:py-1.5 border transition-all duration-300 cursor-pointer ${
+      className={`w-full lg:h-full text-left flex flex-col justify-start lg:justify-between gap-2 lg:gap-1 rounded-2xl px-3 py-2.5 sm:py-2 lg:py-1.5 border transition-all duration-300 cursor-pointer ${
         isSelected
           ? 'border-slate-400 bg-[#f8fafc] ring-2 ring-slate-300/50 shadow-md -translate-y-0.5 opacity-100'
           : isDimmed
@@ -552,8 +552,8 @@ export default function CDMOTabSection({
 
           {/* Main 3-Column Layout: Exact 1:1:1 columns & gaps matching bottom CoMor / MTab / Ensolity cards */}
           <div className={isPreview ? 'cdmo-preview-multistra-grid' : 'grid grid-cols-1 lg:grid-cols-3 gap-3 2xl:gap-4 items-stretch'}>
-            {/* Left Column (Equal-height 2 stacked cards aligned flush with CoMor below) */}
-            <div className="grid grid-cols-1 grid-rows-2 gap-3.5 lg:gap-5 2xl:gap-5 h-full">
+            {/* Left Column (Equal-height 2 stacked cards aligned flush with CoMor below on desktop) */}
+            <div className="grid grid-cols-1 lg:grid-rows-2 gap-3.5 lg:gap-5 2xl:gap-5 lg:h-full">
               {mergedLeftBlocks.map((block) => (
                 <TechBlockItem
                   key={block.id}
@@ -613,8 +613,8 @@ export default function CDMOTabSection({
               </button>
             </div>
 
-            {/* Right Column (Equal-height 2 stacked cards aligned flush with Ensolity below) */}
-            <div className="grid grid-cols-1 grid-rows-2 gap-3.5 lg:gap-5 2xl:gap-5 h-full">
+            {/* Right Column (Equal-height 2 stacked cards aligned flush with Ensolity below on desktop) */}
+            <div className="grid grid-cols-1 lg:grid-rows-2 gap-3.5 lg:gap-5 2xl:gap-5 lg:h-full">
               {mergedRightBlocks.map((block) => (
                 <TechBlockItem
                   key={block.id}

@@ -441,8 +441,9 @@ const getFacilityIcon = (id: string, size: number = 16) => {
 const resetToOverview = (map: any, animate: boolean = false) => {
   if (!map) return;
   const width = (map.getSize && typeof map.getSize === 'function') ? (map.getSize().x || 1200) : 1200;
-  const zoom = width < 640 ? 3.6 : width < 960 ? 4.2 : 5;
-  const center: [number, number] = [38.5, 124.0];
+  const isMobile = width < 640;
+  const zoom = isMobile ? 4.25 : width < 960 ? 4.5 : 5;
+  const center: [number, number] = isMobile ? [38.2, 123.5] : [38.5, 124.0];
 
   if (animate && typeof map.flyTo === 'function') {
     map.flyTo(center, zoom, { duration: 1.2, easeLinearity: 0.25 });
@@ -566,10 +567,11 @@ export default function GlobalFacilitiesMap({ isEnglish = false }: { isEnglish?:
         });
       }
 
-      // Initial center matching user screenshot (East Asia: Korea, Shenyang, Japan, Eastern China)
+      // Initial center matching viewport size (mobile: tighter East Asia framing for 280px height; desktop: Korea, Shenyang, Japan, Eastern China)
       const containerWidth = mapContainerRef.current?.clientWidth || 1200;
-      const initialCenter: [number, number] = [38.5, 124.0];
-      const initialZoom = containerWidth < 640 ? 3.6 : containerWidth < 960 ? 4.2 : 5;
+      const isMobile = containerWidth < 640;
+      const initialCenter: [number, number] = isMobile ? [38.2, 123.5] : [38.5, 124.0];
+      const initialZoom = isMobile ? 4.25 : containerWidth < 960 ? 4.5 : 5;
 
       const map = L.map(mapContainerRef.current, {
         center: initialCenter,
@@ -822,16 +824,16 @@ export default function GlobalFacilitiesMap({ isEnglish = false }: { isEnglish?:
       </div>
 
       {/* Map & Facility Detail Enclosed in a Bordered Container */}
-      <div className="bg-white rounded-[28px] sm:rounded-3xl p-5 sm:p-7 md:p-8 border border-gray-200 shadow-sm space-y-6 sm:space-y-7">
+      <div className="bg-white rounded-[28px] sm:rounded-3xl p-4 sm:p-7 md:p-8 border border-gray-200 shadow-sm space-y-5 sm:space-y-7">
         {/* Main Map Box with Real Google Maps Graphics */}
         <div 
-          className="relative w-full h-[400px] md:h-[500px] rounded-2xl overflow-hidden bg-white"
+          className="relative w-full h-[280px] sm:h-[340px] md:h-[500px] rounded-2xl overflow-hidden bg-white"
           style={{ transform: 'translateZ(0)', WebkitMaskImage: '-webkit-radial-gradient(white, black)' }}
         >
           <div ref={mapContainerRef} className="w-full h-full z-0 bg-transparent" />
 
           {/* Map Mode & Reset Controls (Top Right) */}
-          <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
+          <div className="absolute top-2.5 right-2.5 sm:top-4 sm:right-4 z-10 flex items-center gap-1.5 sm:gap-2">
             {/* Map Layer Switcher: Roadmap vs Satellite */}
             <div className="bg-white/95 backdrop-blur-md p-1 rounded-xl border border-gray-200 shadow-md flex items-center gap-1">
               <button

@@ -203,7 +203,7 @@ function CountryFlagPin({
   code,
   name,
   variant = 'default',
-  sizeClass = 'w-[22px] h-[27.5px] sm:w-[25px] sm:h-[31.25px] md:w-[28px] md:h-[35px]',
+  sizeClass = 'w-[14px] h-[17.5px] sm:w-[21px] sm:h-[26.25px] md:w-[28px] md:h-[35px]',
 }: {
   code: string;
   name: string;
@@ -812,7 +812,7 @@ export default function StrategicGlobalExpansion({
       className={
         isPreview
           ? 'w-full mx-auto mt-8 mb-8 font-pretendard'
-          : 'w-full max-w-[1580px] mx-auto mt-28 lg:mt-44 mb-16 md:mb-20 font-pretendard'
+          : 'w-full max-w-[1580px] mx-auto mt-10 md:mt-28 lg:mt-44 mb-16 md:mb-20 font-pretendard'
       }
     >
       {/* Sticky Scroll Runway: Keeps Title + Map fixed together at uniform 40px below header while 1) DASAN Logo -> 2) Taegeukgi -> 3) World Map -> 4) Arrows & Flags reveal */}
@@ -1033,16 +1033,16 @@ export default function StrategicGlobalExpansion({
             >
               <div className="relative group flex flex-col items-center">
                 {/* Stage 1: DASAN Logo appears FIRST (gray-bordered badge + sharp vector Pharmaceutical subtext) */}
-                <div className="absolute bottom-full mb-1.5 pointer-events-none select-none flex justify-center">
+                <div className="absolute bottom-full mb-1 sm:mb-1.5 pointer-events-none select-none flex justify-center">
                   <div
                     ref={dasanLogoRef}
                     style={revealDone ? undefined : INITIAL_LOGO_STYLE}
                     className={revealDone ? '' : 'will-change-[transform,opacity]'}
                   >
-                    <span className="inline-flex items-center justify-center bg-white border border-slate-300 px-2.5 py-1.5 rounded-lg shadow-xs">
+                    <span className="inline-flex items-center justify-center bg-white border border-slate-300 px-1.5 py-1 sm:px-2.5 sm:py-1.5 rounded-md sm:rounded-lg shadow-xs">
                       <svg
                         viewBox="2 16 1015 366"
-                        className="w-[67px] h-[24px] sm:w-[78px] sm:h-[28px] md:w-[89px] md:h-[32px] shrink-0 block"
+                        className="w-[52px] h-[19px] sm:w-[74px] sm:h-[27px] md:w-[89px] md:h-[32px] shrink-0 block"
                         role="img"
                         aria-label="DASAN Pharmaceutical"
                       >
@@ -1084,7 +1084,7 @@ export default function StrategicGlobalExpansion({
                       code="kr"
                       name="대한민국"
                       variant="hq"
-                      sizeClass="w-[30px] h-[37.5px] sm:w-[35px] sm:h-[43.75px] md:w-[40px] md:h-[50px]"
+                      sizeClass="w-[20px] h-[25px] sm:w-[30px] sm:h-[37.5px] md:w-[40px] md:h-[50px]"
                     />
                   </span>
                 </span>

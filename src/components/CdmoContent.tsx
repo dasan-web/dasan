@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { motion } from 'framer-motion';
 import { 
   FlaskConical, 
   ClipboardCheck, 
@@ -28,6 +29,129 @@ export default function CdmoContent({ dbContent, isPreview = false, activeFacili
   const data = parseBusinessCdmoData(dbContent);
   const [selectedStepIdx, setSelectedStepIdx] = useState<number | null>(null);
   const [isVideoExpanded, setIsVideoExpanded] = useState(false);
+  const [isMobileSteps, setIsMobileSteps] = useState(false);
+  const [revealedSteps, setRevealedSteps] = useState<Record<number, boolean>>({});
+  const stepRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const revealedStepsRef = useRef<Set<number>>(new Set());
+
+  useEffect(() => {
+    if (isPreview) {
+      setIsMobileSteps(false);
+      return;
+    }
+    const updateViewport = () => {
+      const mobile = window.innerWidth < 1024;
+      setIsMobileSteps(mobile);
+      if (!mobile) {
+        revealedStepsRef.current = new Set();
+        setRevealedSteps({});
+      }
+    };
+    updateViewport();
+    window.addEventListener('resize', updateViewport, { passive: true });
+    return () => window.removeEventListener('resize', updateViewport);
+  }, [isPreview]);
+
+  // Mobile-only sequential scroll reveal for CDMO PROCESS (STEP 01 ~ STEP 05)
+  useEffect(() => {
+    if (isPreview || !isMobileSteps) return;
+
+    let timerId: number | null = null;
+    let rafId: number | null = null;
+    let disposed = false;
+    const STEP_DELAY_MS = 180;
+
+    const pump = () => {
+      if (disposed) return;
+      const vh = window.innerHeight || 844;
+      const triggerY = vh * 0.86;
+      const atBottom =
+        window.scrollY + vh >= document.documentElement.scrollHeight - 40;
+
+      // Reset cards cleanly if user scrolled back well above them
+      let resetAny = false;
+      for (let i = 0; i < data.steps.length; i++) {
+        const el = stepRefs.current[i];
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (revealedStepsRef.current.has(i) && rect.top > vh + 80) {
+          revealedStepsRef.current.delete(i);
+          resetAny = true;
+        }
+      }
+      if (resetAny) {
+        setRevealedSteps(() => {
+          const next: Record<number, boolean> = {};
+          revealedStepsRef.current.forEach((idx) => {
+            next[idx] = true;
+          });
+          return next;
+        });
+      }
+
+      const batchSkip: number[] = [];
+      let nextCandidate: number | null = null;
+
+      for (let i = 0; i < data.steps.length; i++) {
+        if (revealedStepsRef.current.has(i)) continue;
+        const el = stepRefs.current[i];
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.bottom < 0) {
+          batchSkip.push(i);
+          continue;
+        }
+        if (atBottom || rect.top <= triggerY) {
+          nextCandidate = i;
+        }
+        break;
+      }
+
+      if (batchSkip.length > 0 || nextCandidate !== null) {
+        const toAdd = [...batchSkip];
+        if (nextCandidate !== null) toAdd.push(nextCandidate);
+        toAdd.forEach((idx) => revealedStepsRef.current.add(idx));
+        setRevealedSteps((prev) => {
+          const next = { ...prev };
+          toAdd.forEach((idx) => {
+            next[idx] = true;
+          });
+          return next;
+        });
+
+        if (nextCandidate !== null && timerId === null) {
+          timerId = window.setTimeout(() => {
+            timerId = null;
+            pump();
+          }, STEP_DELAY_MS);
+        }
+      }
+    };
+
+    const scheduleCheck = () => {
+      if (disposed || timerId !== null || rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        pump();
+      });
+    };
+
+    rafId = window.requestAnimationFrame(() => {
+      rafId = null;
+      pump();
+    });
+
+    window.addEventListener('scroll', scheduleCheck, { passive: true });
+    window.addEventListener('resize', scheduleCheck, { passive: true });
+
+    return () => {
+      disposed = true;
+      if (timerId !== null) window.clearTimeout(timerId);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleCheck);
+      window.removeEventListener('resize', scheduleCheck);
+    };
+  }, [isPreview, isMobileSteps, data.steps.length]);
 
   useEffect(() => {
     if (selectedStepIdx === null) return;
@@ -51,7 +175,7 @@ export default function CdmoContent({ dbContent, isPreview = false, activeFacili
 
   return (
     <>
-      <div id={isPreview ? undefined : 'cdmo-intro'} className={isPreview ? 'mb-8 mt-2' : 'mb-16 sm:mb-20'}>
+      <div id={isPreview ? undefined : 'cdmo-intro'} className={isPreview ? 'mb-8 mt-2' : 'mb-8 md:mb-20'}>
         <ScrollVideo
           src="/CDMO_219.mp4?v=clean"
           poster="/poster_cdmo.jpg?v=clean"
@@ -98,7 +222,7 @@ export default function CdmoContent({ dbContent, isPreview = false, activeFacili
 
         {/* Process Flow (5 Steps) with Arrow Connectors */}
         <CdmoTextReveal
-          immediate={isPreview}
+          immediate={isPreview || isMobileSteps}
           y={36}
           delay={0.1}
           duration={0.85}
@@ -125,9 +249,30 @@ export default function CdmoContent({ dbContent, isPreview = false, activeFacili
               : rawTitle;
 
             const isStepSelected = selectedStepIdx === idx;
+            const isStepRevealed = !isMobileSteps || !!revealedSteps[idx];
+            const isArrowRevealed = !isMobileSteps || !!revealedSteps[idx + 1];
             return (
               <React.Fragment key={idx}>
-                {/* Step Card */}
+                {/* Step Card (mobile: individual smooth scroll fade-in; desktop: unified row reveal) */}
+                <motion.div
+                  ref={(el) => {
+                    stepRefs.current[idx] = el;
+                  }}
+                  initial={false}
+                  animate={
+                    isMobileSteps
+                      ? isStepRevealed
+                        ? { opacity: 1, y: 0 }
+                        : { opacity: 0, y: 34 }
+                      : { opacity: 1, y: 0 }
+                  }
+                  transition={
+                    isMobileSteps && isStepRevealed
+                      ? { duration: 0.95, ease: [0.22, 0.61, 0.36, 1] }
+                      : { duration: 0 }
+                  }
+                  className={isPreview ? 'flex-1 w-full flex' : 'w-full lg:flex-1 lg:flex'}
+                >
                 <button
                   type="button"
                   data-process-step-card="true"
@@ -184,10 +329,26 @@ export default function CdmoContent({ dbContent, isPreview = false, activeFacili
                     </p>
                   </div>
                 </button>
+                </motion.div>
 
                 {/* Arrow to Next Step */}
                 {!isLast && (
-                  <div className={isPreview ? 'flex items-center justify-center p-0.5 shrink-0' : 'flex items-center justify-center py-1 lg:py-0 px-0.5 shrink-0'}>
+                  <motion.div
+                    initial={false}
+                    animate={
+                      isMobileSteps
+                        ? isArrowRevealed
+                          ? { opacity: 1, y: 0 }
+                          : { opacity: 0, y: 18 }
+                        : { opacity: 1, y: 0 }
+                    }
+                    transition={
+                      isMobileSteps && isArrowRevealed
+                        ? { duration: 0.75, ease: [0.22, 0.61, 0.36, 1] }
+                        : { duration: 0 }
+                    }
+                    className={isPreview ? 'flex items-center justify-center p-0.5 shrink-0' : 'flex items-center justify-center py-1 lg:py-0 px-0.5 shrink-0'}
+                  >
                     <div
                       className={`w-8 h-8 rounded-full border flex items-center justify-center transition-all duration-200 hover:scale-110 ${
                         isStepSelected
@@ -206,7 +367,7 @@ export default function CdmoContent({ dbContent, isPreview = false, activeFacili
                         className={isPreview ? 'cdmo-preview-arrow-down' : 'block lg:hidden'}
                       />
                     </div>
-                  </div>
+                  </motion.div>
                 )}
               </React.Fragment>
             );

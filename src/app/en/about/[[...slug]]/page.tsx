@@ -9,6 +9,7 @@ import KakaoMap from '@/components/KakaoMap';
 import LocationMapSection from '@/components/LocationMapSection';
 import GlobalFacilitiesMap from '@/components/GlobalFacilitiesMap';
 import PressList from '@/components/PressList';
+import ResponsiveDartFrame from '@/components/ResponsiveDartFrame';
 import HistoryAccordion from '@/components/HistoryAccordion';
 import DetailedFinancialTables from '@/components/DetailedFinancialTables';
 import CIDownloadButton from '@/components/CIDownloadButton';
@@ -672,11 +673,11 @@ export default async function AboutCatchAllPage({ params }: Params) {
                       <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
                       
                       {/* Frosted Glass Floating Caption Overlay */}
-                      <div className="absolute inset-x-2.5 bottom-2.5 sm:inset-x-3 sm:bottom-3 lg:inset-x-2.5 xl:inset-x-3.5 lg:bottom-2.5 xl:bottom-3.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl sm:rounded-2xl bg-black/45 backdrop-blur-md border border-white/25 text-white transition-all duration-400 group-hover:-translate-y-1 group-hover:bg-black/60 shadow-lg">
+                      <div className="absolute inset-x-2.5 bottom-2.5 sm:inset-x-3 sm:bottom-3 lg:inset-x-2.5 xl:inset-x-3.5 lg:bottom-2.5 xl:bottom-3.5 px-3.5 py-2.5 sm:px-4 sm:py-2.5 rounded-xl sm:rounded-2xl bg-black/55 lg:bg-black/45 backdrop-blur-md border border-white/25 text-white transition-all duration-400 group-hover:-translate-y-1 group-hover:bg-black/60 shadow-lg">
                         <h4 className="text-[13px] sm:text-[14px] md:text-[13.5px] lg:text-[13px] xl:text-[15px] 2xl:text-[16.5px] font-extrabold leading-snug tracking-tight text-white drop-shadow-md break-keep">
                           {item.title}
                         </h4>
-                        <p className="text-[11.5px] sm:text-[12px] md:text-[11.5px] lg:text-[11.5px] xl:text-[12.5px] 2xl:text-[13.5px] text-white/95 font-medium drop-shadow-xs max-h-0 opacity-0 group-hover:max-h-48 group-hover:opacity-100 group-hover:mt-2 transition-all duration-500 ease-out overflow-hidden leading-relaxed break-keep">
+                        <p className="text-[11.5px] sm:text-[12px] md:text-[11.5px] lg:text-[11.5px] xl:text-[12.5px] 2xl:text-[13.5px] text-white/95 font-medium drop-shadow-xs max-h-48 opacity-100 mt-1.5 lg:max-h-0 lg:opacity-0 lg:mt-0 lg:group-hover:max-h-48 lg:group-hover:opacity-100 lg:group-hover:mt-2 transition-all duration-500 ease-out overflow-hidden leading-relaxed break-keep">
                           {item.desc.split(/<br\s*\/?>|\n|\\n/).map((line, lIdx) => (
                             <span key={lIdx} className="block whitespace-normal">
                               {line.trim()}
@@ -1568,8 +1569,8 @@ export default async function AboutCatchAllPage({ params }: Params) {
         }
 
         return (
-          <div className="space-y-6 animate-fade-in-up bg-white p-6 rounded-xl shadow-none">
-            <div className={currentPath === '/about/ir/announcement' ? 'w-full max-w-[750px] mx-auto space-y-6' : 'space-y-6'}>
+          <div className={`space-y-6 animate-fade-in-up bg-white rounded-xl shadow-none ${currentPath === '/about/ir/announcement' ? 'px-0 py-3 sm:p-6' : 'p-6'}`}>
+            <div className={currentPath === '/about/ir/announcement' ? 'w-full max-w-[750px] mx-auto space-y-6 px-2 sm:px-0' : 'space-y-6'}>
               <div className="flex items-center justify-between flex-wrap gap-4 pb-2 border-b border-gray-100">
                 <div className="flex items-center space-x-2 sm:space-x-3 text-brand-green">
                   <LineChart size={22} className="flex-shrink-0" />
@@ -1582,20 +1583,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
             </div>
             
             {currentPath === '/about/ir/announcement' ? (
-              <div className="w-full py-4 bg-white">
-                <div className="w-full overflow-x-auto [scrollbar-width:thin] pb-3">
-                  <div className="min-w-[750px] max-w-[750px] h-[800px] mx-auto border border-gray-150 rounded-2xl overflow-hidden shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
-                    <iframe
-                      src={dartUrl}
-                      name="IR"
-                      scrolling="no"
-                      frameBorder="0"
-                      className="w-full h-full border-0 overflow-hidden"
-                      allowFullScreen
-                    />
-                  </div>
-                </div>
-              </div>
+              <ResponsiveDartFrame src={dartUrl} title="Dasan Pharmaceutical Electronic Disclosures" />
             ) : (
               <div className="space-y-6">
                 <div className="overflow-x-auto border border-gray-400 rounded-lg shadow-none">
@@ -1676,7 +1664,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
         }
 
         return (
-          <div className="space-y-6 animate-fade-in-up bg-white p-6 rounded-xl shadow-none">
+          <div className="space-y-6 animate-fade-in-up bg-white px-0 py-3 sm:p-6 rounded-xl shadow-none">
             <div className="border-b border-gray-100 pb-3 flex items-center justify-between">
               <p className="text-gray-500 text-sm">This is news on Dasan Pharmaceutical's corporate performance and major IR disclosures.</p>
             </div>
@@ -1693,7 +1681,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
 
   return (
     <div className="relative bg-white pt-16 md:pt-24 pb-16 md:pb-24 min-h-screen overflow-x-clip">
-      <div className={`relative z-10 w-full ${currentPath === '/about/greeting' || currentPath === '/about/overview' || currentPath === '/about' || currentPath === '/about' || currentPath === '/about/intro' ? 'px-2 sm:px-4 md:px-6 lg:px-8 max-w-[1800px] mx-auto' : 'px-6 md:px-16 lg:px-24'} mt-8`}>
+      <div className={`relative z-10 w-full ${currentPath === '/about/greeting' || currentPath === '/about/overview' || currentPath === '/about' || currentPath === '/about/intro' ? 'px-2 sm:px-4 md:px-6 lg:px-8 max-w-[1800px] mx-auto' : currentPath === '/about/ir/announcement' ? 'px-2.5 sm:px-6 md:px-16 lg:px-24' : 'px-6 md:px-16 lg:px-24'} mt-8`}>
 
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-12">
           
