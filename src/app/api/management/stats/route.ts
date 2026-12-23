@@ -13,6 +13,13 @@ export async function GET() {
       );
     }
 
+    if (session.username === 'mkkim') {
+      return NextResponse.json(
+        { error: '이 작업을 수행할 권한이 없습니다. (IR News 전용 계정)' },
+        { status: 403 }
+      );
+    }
+
     // 1. Today's visitors (unique IP)
     const todayRes = await query(
       'SELECT COUNT(DISTINCT ip) AS count FROM visitor_logs WHERE DATE(created_at) = CURDATE()'

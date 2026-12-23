@@ -40,6 +40,7 @@ export function validateAdminPasswordStrength(password: unknown): string | null 
 const globalForPwdCol = globalThis as unknown as {
   __pwdChangedAtReady?: Promise<void>;
   __tokenVersionReady?: Promise<void>;
+  __mustChangePwdReady?: Promise<void>;
 };
 
 /**
@@ -87,6 +88,28 @@ export async function ensureTokenVersionColumn(): Promise<void> {
     });
   }
   return globalForPwdCol.__tokenVersionReady;
+}
+
+/**
+ * Lazily ensure `admin_users.must_change_password` exists for initial/reset temporary password prompts.
+ */
+export async function ensureMustChangePasswordColumn(): Promise<void> {
+  if (!globalForPwdCol.__mustChangePwdReady) {
+    globalForPwdCol.__mustChangePwdReady = (async () => {
+      const cols = await query<any[]>(
+        "SHOW COLUMNS FROM admin_users LIKE 'must_change_password'"
+      );
+      if (!cols || cols.length === 0) {
+        await query(
+          'ALTER TABLE admin_users ADD COLUMN must_change_password TINYINT(1) NOT NULL DEFAULT 0'
+        );
+      }
+    })().catch((err) => {
+      globalForPwdCol.__mustChangePwdReady = undefined;
+      console.error('[PasswordPolicy] Failed to ensure must_change_password column:', err);
+    });
+  }
+  return globalForPwdCol.__mustChangePwdReady;
 }
 
 export interface PasswordAgeInfo {

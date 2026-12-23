@@ -153,7 +153,8 @@ CREATE TABLE IF NOT EXISTS admin_users (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     last_login_at TIMESTAMP NULL DEFAULT NULL,
     password_changed_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
-    token_version INT NOT NULL DEFAULT 1
+    token_version INT NOT NULL DEFAULT 1,
+    must_change_password TINYINT(1) NOT NULL DEFAULT 0
 );
 
 -- NOTE: Do NOT commit default passwords or static password hashes into schema.sql.

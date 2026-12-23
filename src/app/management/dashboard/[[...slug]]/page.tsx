@@ -194,6 +194,7 @@ export default function AdminDashboardPage() {
   const [newAdminPassword, setNewAdminPassword] = useState('');
   const [newAdminName, setNewAdminName] = useState('');
   const [newAdminRole, setNewAdminRole] = useState('editor');
+  const [newAdminMustChangePassword, setNewAdminMustChangePassword] = useState(true);
   const [creatingAdmin, setCreatingAdmin] = useState(false);
   const [adminError, setAdminError] = useState('');
   const [unlockingAdminId, setUnlockingAdminId] = useState<number | null>(null);
@@ -220,9 +221,9 @@ export default function AdminDashboardPage() {
   const [resendTargetEmail, setResendTargetEmail] = useState('');
   const [isResendingEmail, setIsResendingEmail] = useState(false);
 
-  // Password change modal states (90-day expiry prompt + manual change)
+  // Password change modal states (initial temp password / 180-day expiry prompt + manual change)
   const [showPasswordModal, setShowPasswordModal] = useState(false);
-  const [passwordModalMode, setPasswordModalMode] = useState<'expired' | 'manual'>('manual');
+  const [passwordModalMode, setPasswordModalMode] = useState<'initial' | 'expired' | 'manual'>('manual');
   const [passwordAgeDays, setPasswordAgeDays] = useState<number>(0);
 
   // Static content state
@@ -437,7 +438,16 @@ export default function AdminDashboardPage() {
           cachedAuthChecked = true;
           setCurrentUser(data.user);
           setCheckingAuth(false);
-          if (data.passwordExpired) {
+          if (data.mustChangePassword) {
+            let deferredUser = '';
+            try {
+              deferredUser = sessionStorage.getItem('dasan_pwd_notice_deferred') || '';
+            } catch {}
+            if (deferredUser !== data.user?.username) {
+              setPasswordModalMode('initial');
+              setShowPasswordModal(true);
+            }
+          } else if (data.passwordExpired) {
             setPasswordAgeDays(Number(data.daysSincePasswordChange || 180));
             let deferredUser = '';
             try {
@@ -472,6 +482,10 @@ export default function AdminDashboardPage() {
       ) {
         navigateTo('rd/intro', true);
       }
+    } else if (currentUser.username === 'mkkim') {
+      if (currentSubPath !== 'about/ir/news') {
+        navigateTo('about/ir/news', true);
+      }
     } else if (currentUser.role === 'connect_editor') {
       if (
         currentSubPath !== 'contact/newsroom/press' &&
@@ -485,6 +499,7 @@ export default function AdminDashboardPage() {
   // 2. Fetch data based on the active path
   useEffect(() => {
     if (checkingAuth) return;
+    if (currentUser?.username === 'mkkim' && currentSubPath !== 'about/ir/news') return;
 
     // Reset modals & detail views
     setShowFormModal(false);
@@ -567,7 +582,7 @@ export default function AdminDashboardPage() {
       }
       fetchStaticContent(keyToLoad);
     }
-  }, [currentSubPath, checkingAuth, activeIntroTab, activeSeoTab]);
+  }, [currentSubPath, checkingAuth, currentUser, activeIntroTab, activeSeoTab]);
 
   // news category mapper
   const getNewsCategory = (path: string) => {
@@ -995,6 +1010,7 @@ export default function AdminDashboardPage() {
         username: newAdminUsername,
         name: newAdminName,
         role: newAdminRole,
+        mustChangePassword: newAdminMustChangePassword,
       };
       if (isEdit) {
         bodyData.id = editingAdminId;
@@ -1018,6 +1034,7 @@ export default function AdminDashboardPage() {
         setNewAdminPassword('');
         setNewAdminName('');
         setNewAdminRole('editor');
+        setNewAdminMustChangePassword(true);
         setEditingAdminId(null);
         setAdminModalMode('create');
         fetchAdminUsers();
@@ -1040,6 +1057,7 @@ export default function AdminDashboardPage() {
     setNewAdminUsername(user.username);
     setNewAdminPassword(''); // Leave empty unless changing
     setNewAdminRole(user.role);
+    setNewAdminMustChangePassword(Boolean(user.must_change_password));
     setEditingAdminLocked(Boolean(user.is_locked));
     setEditingAdminInactiveDays(Number(user.inactive_days || 0));
     setShowAdminModal(true);
@@ -1897,14 +1915,14 @@ export default function AdminDashboardPage() {
       <header className="bg-[#0a1120]/90 backdrop-blur-md border-b border-white/10 h-20 px-6 flex items-center justify-between sticky top-0 z-40">
         <div className="flex items-center space-x-3">
           <button
-            onClick={() => navigateTo('')}
+            onClick={() => navigateTo(currentUser?.username === 'mkkim' ? 'about/ir/news' : '')}
             className="font-extrabold text-sm tracking-wider text-brand-green uppercase cursor-pointer hover:opacity-80 transition-opacity"
           >
             Dasan Pharmaceutical
           </button>
           <span className="text-white/20">|</span>
           <button
-            onClick={() => navigateTo('')}
+            onClick={() => navigateTo(currentUser?.username === 'mkkim' ? 'about/ir/news' : '')}
             className="font-bold text-xs md:text-sm text-white cursor-pointer hover:opacity-80 transition-opacity"
           >
             관리자 대시보드
@@ -1914,7 +1932,9 @@ export default function AdminDashboardPage() {
           {currentUser && (
             <span className="text-[11px] text-gray-300 font-extrabold bg-white/5 border border-white/10 px-3 py-1.5 rounded-lg">
               <span className="text-brand-green uppercase mr-1.5">
-                {currentUser.role === 'super_admin'
+                {currentUser.username === 'mkkim'
+                  ? 'IR News 관리자'
+                  : currentUser.role === 'super_admin'
                   ? '최고관리자'
                   : currentUser.role === 'editor'
                   ? '콘텐츠관리자'
@@ -1986,6 +2006,18 @@ export default function AdminDashboardPage() {
                         sub.link === '/rd/pipeline'
                     ),
                   }));
+                  return { ...grand, majors: filteredMajors };
+                }
+                if (currentUser?.username === 'mkkim') {
+                  if (grand.name !== 'Company') return null;
+                  const filteredMajors = grand.majors
+                    .filter((major) => major.name === 'IR')
+                    .map((major) => ({
+                      ...major,
+                      subMenus: major.subMenus.filter(
+                        (sub) => sub.link === '/about/ir/news'
+                      ),
+                    }));
                   return { ...grand, majors: filteredMajors };
                 }
                 if (currentUser?.role === 'connect_editor') {
@@ -2091,7 +2123,7 @@ export default function AdminDashboardPage() {
             })}
 
             {/* Custom SEO Settings Accordion */}
-            {currentUser?.role !== 'connect_editor' && currentUser?.username !== 'editor3' && currentUser?.username !== 'junmyoung.lee' && (
+            {currentUser?.role !== 'connect_editor' && currentUser?.username !== 'editor3' && currentUser?.username !== 'junmyoung.lee' && currentUser?.username !== 'mkkim' && (
               <div className="pt-2.5 mt-2.5 border-t border-white/5 space-y-1">
                 <button
                   onClick={() => {
@@ -2229,7 +2261,7 @@ export default function AdminDashboardPage() {
                currentSubPath === 'contact/careers/jobs' ||
                currentSubPath === 'business/finished/news') && (
                <div className="flex items-center space-x-2 ml-auto sm:ml-0">
-                 {(currentUser?.role !== 'viewer' || (currentSubPath === 'business/finished/search' && currentUser?.username === 'editor3')) && (
+                 {(currentUser?.role !== 'viewer' || (currentSubPath === 'business/finished/search' && currentUser?.username === 'editor3') || (currentSubPath === 'about/ir/news' && currentUser?.username === 'mkkim')) && (
                    <>
                      {currentSubPath === 'rd/pipeline' && (
                         <>
@@ -2800,7 +2832,7 @@ export default function AdminDashboardPage() {
                                       )}
                                     </td>
                                     <td className="px-5 py-4 font-bold text-white">
-                                      {currentUser?.role !== 'viewer' ? (
+                                      {(currentUser?.role !== 'viewer' || (currentSubPath === 'about/ir/news' && currentUser?.username === 'mkkim')) ? (
                                         <span
                                           onClick={() => openEditModal(n, 'news')}
                                           className="cursor-pointer hover:text-brand-green hover:underline transition-colors"
@@ -2818,7 +2850,7 @@ export default function AdminDashboardPage() {
                                   </>
                                 )}
                                 <td className="px-5 py-4 text-right space-x-2">
-                                  {currentUser?.role !== 'viewer' && (
+                                  {(currentUser?.role !== 'viewer' || (currentSubPath === 'about/ir/news' && currentUser?.username === 'mkkim')) && (
                                     <button
                                       onClick={() => openEditModal(n, 'news')}
                                       className="text-gray-500 hover:text-brand-green p-1 transition-colors cursor-pointer inline-block"
@@ -2826,7 +2858,7 @@ export default function AdminDashboardPage() {
                                       <Edit size={14} />
                                     </button>
                                   )}
-                                  {currentUser?.role === 'super_admin' && (
+                                  {(currentUser?.role === 'super_admin' || (currentSubPath === 'about/ir/news' && currentUser?.username === 'mkkim')) && (
                                     <button
                                       onClick={() => handleDeleteItem(n.id, 'news')}
                                       className="text-gray-500 hover:text-red-450 p-1 transition-colors cursor-pointer inline-block"
@@ -9267,6 +9299,7 @@ export default function AdminDashboardPage() {
                         setNewAdminUsername('');
                         setNewAdminPassword('');
                         setNewAdminRole('editor');
+                        setNewAdminMustChangePassword(true);
                         setShowAdminModal(true);
                       }}
                       className="inline-flex items-center space-x-1.5 bg-brand-green hover:bg-brand-green-dark text-white font-bold px-4 py-2 rounded-lg text-xs transition-colors cursor-pointer shadow-md shadow-brand-green/10"
@@ -9325,9 +9358,19 @@ export default function AdminDashboardPage() {
                                       <span>잠김 ({user.inactive_days}일 미접속)</span>
                                     </span>
                                   ) : (
-                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded text-[11px] font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
-                                      정상
-                                    </span>
+                                    <div className="inline-flex items-center gap-1.5">
+                                      <span className="inline-flex items-center px-2.5 py-0.5 rounded text-[11px] font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
+                                        정상
+                                      </span>
+                                      {user.must_change_password && (
+                                        <span
+                                          className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30"
+                                          title="로그인 시 초기 임시비밀번호 변경 안내 팝업이 표시됩니다."
+                                        >
+                                          임시비밀번호
+                                        </span>
+                                      )}
+                                    </div>
                                   )}
                                 </td>
                                 <td className="px-5 py-4 text-xs text-gray-400 whitespace-nowrap" onClick={() => openEditAdminModal(user)}>
@@ -10972,11 +11015,30 @@ export default function AdminDashboardPage() {
                   type="password"
                   required={adminModalMode === 'create'}
                   value={newAdminPassword}
-                  onChange={(e) => setNewAdminPassword(e.target.value)}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setNewAdminPassword(val);
+                    if (adminModalMode === 'edit' && val.trim() !== '' && newAdminUsername !== currentUser?.username) {
+                      setNewAdminMustChangePassword(true);
+                    }
+                  }}
                   placeholder={adminModalMode === 'edit' ? "비밀번호 변경 시에만 입력하세요." : "비밀번호를 입력하세요."}
                   className="w-full bg-white/5 border border-white/10 rounded-xl outline-none p-3 text-xs md:text-sm text-white focus:border-brand-green focus:bg-white/[0.07] transition-all font-semibold"
                 />
               </div>
+
+              <label className="flex items-center gap-2.5 p-3 rounded-xl bg-white/5 border border-white/10 cursor-pointer select-none hover:bg-white/[0.07] transition-colors">
+                <input
+                  type="checkbox"
+                  checked={newAdminMustChangePassword}
+                  onChange={(e) => setNewAdminMustChangePassword(e.target.checked)}
+                  className="w-4 h-4 accent-[#84bd00] rounded cursor-pointer shrink-0"
+                />
+                <span className="text-[11px] text-gray-300 leading-snug">
+                  <strong className="text-white block">초기 임시비밀번호 변경 안내 표시</strong>
+                  다음 로그인 시 사용자가 직접 새 비밀번호로 변경할 수 있는 안내 팝업을 표시합니다.
+                </span>
+              </label>
 
               <div className="space-y-1">
                 <label className="text-xs font-bold text-gray-400 block">권한 등급 설정</label>
@@ -11203,7 +11265,7 @@ export default function AdminDashboardPage() {
         </div>
       )}
 
-      {/* Password Change Modal (90-day Expiry Prompt & Manual Change) */}
+      {/* Password Change Modal (Initial Temp Password / 180-Day Expiry Prompt & Manual Change) */}
       <AdminPasswordChangeModal
         open={showPasswordModal}
         mode={passwordModalMode}
@@ -11218,7 +11280,7 @@ export default function AdminDashboardPage() {
           } catch {}
         }}
         onClose={() => {
-          if (passwordModalMode === 'expired' && currentUser?.username) {
+          if ((passwordModalMode === 'expired' || passwordModalMode === 'initial') && currentUser?.username) {
             try {
               sessionStorage.setItem('dasan_pwd_notice_deferred', currentUser.username);
             } catch {}

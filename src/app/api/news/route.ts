@@ -32,13 +32,22 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const auth = await requireAdminAuth(['super_admin', 'editor', 'connect_editor']);
+  const auth = await requireAdminAuth(['super_admin', 'editor', 'connect_editor'], {
+    allowMkkimIrNews: true,
+  });
   if (auth.error || !auth.session) {
     return NextResponse.json({ error: auth.error || '인증이 필요합니다.' }, { status: auth.status || 401 });
   }
 
   try {
     const { category, sub_category, title, content, file_url, file_name } = await request.json();
+
+    if (auth.session.username === 'mkkim' && category !== 'ir') {
+      return NextResponse.json(
+        { error: 'IR News 게시글만 등록할 수 있는 권한입니다.' },
+        { status: 403 }
+      );
+    }
 
     if (auth.session.role === 'connect_editor') {
       if (category !== 'press' && category !== 'media') {
@@ -106,7 +115,9 @@ export async function POST(request: Request) {
 }
 
 export async function PUT(request: Request) {
-  const auth = await requireAdminAuth(['super_admin', 'editor', 'connect_editor']);
+  const auth = await requireAdminAuth(['super_admin', 'editor', 'connect_editor'], {
+    allowMkkimIrNews: true,
+  });
   if (auth.error || !auth.session) {
     return NextResponse.json({ error: auth.error || '인증이 필요합니다.' }, { status: auth.status || 401 });
   }
@@ -130,6 +141,25 @@ export async function PUT(request: Request) {
 
     const existingRows = await query<any[]>('SELECT * FROM news WHERE id = ?', [id]);
     const beforeNews = existingRows[0] || null;
+
+    if (auth.session.username === 'mkkim') {
+      // Verify BOTH requested category AND existing DB row category to prevent cross-category overwrite
+      if (category !== 'ir') {
+        return NextResponse.json(
+          { error: 'IR News 게시글만 수정할 수 있는 권한입니다.' },
+          { status: 403 }
+        );
+      }
+      if (!beforeNews) {
+        return NextResponse.json({ error: '수정할 글을 찾을 수 없습니다.' }, { status: 404 });
+      }
+      if (beforeNews.category !== 'ir') {
+        return NextResponse.json(
+          { error: 'IR News 게시글만 수정할 수 있는 권한입니다.' },
+          { status: 403 }
+        );
+      }
+    }
 
     if (auth.session.role === 'connect_editor') {
       // Verify BOTH requested category AND existing DB row category to prevent cross-category overwrite
@@ -207,7 +237,9 @@ export async function PUT(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const auth = await requireAdminAuth(['super_admin']);
+  const auth = await requireAdminAuth(['super_admin'], {
+    allowMkkimIrNews: true,
+  });
   if (auth.error) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
@@ -224,9 +256,22 @@ export async function DELETE(request: Request) {
     }
 
     const beforeRows = await query<any[]>('SELECT category, title FROM news WHERE id = ?', [id]);
-    const deletedRow = beforeRows[0] || {};
-    const deletedTitle = deletedRow.title || `ID:${id}`;
-    const menuPath = getMenuPathForNewsCategory(deletedRow.category || '');
+    const deletedRow = beforeRows[0] || null;
+
+    if (auth.session?.username === 'mkkim') {
+      if (!deletedRow) {
+        return NextResponse.json({ error: '삭제할 글을 찾을 수 없습니다.' }, { status: 404 });
+      }
+      if (deletedRow.category !== 'ir') {
+        return NextResponse.json(
+          { error: 'IR News 게시글만 삭제할 수 있는 권한입니다.' },
+          { status: 403 }
+        );
+      }
+    }
+
+    const deletedTitle = deletedRow?.title || `ID:${id}`;
+    const menuPath = getMenuPathForNewsCategory(deletedRow?.category || '');
 
     await query('DELETE FROM news WHERE id = ?', [id]);
 

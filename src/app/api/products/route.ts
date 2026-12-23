@@ -15,6 +15,10 @@ async function checkAuth(allowedRoles: string[], allowEditor3 = false) {
     return { error: '인증 세션이 만료되었습니다. 다시 로그인해 주세요.', status: 401 };
   }
 
+  if (session.username === 'mkkim') {
+    return { error: '이 작업을 수행할 권한이 없습니다. (IR News 전용 계정)', status: 403 };
+  }
+
   if (allowEditor3 && session.username === 'editor3') {
     return { session };
   }

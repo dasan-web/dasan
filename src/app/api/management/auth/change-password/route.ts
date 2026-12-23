@@ -11,6 +11,7 @@ import { logAdminActivity } from '@/lib/auditLog';
 import {
   ensurePasswordChangedAtColumn,
   ensureTokenVersionColumn,
+  ensureMustChangePasswordColumn,
   validateAdminPasswordStrength,
 } from '@/lib/passwordPolicy';
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit';
@@ -59,7 +60,11 @@ export async function POST(request: Request) {
       );
     }
 
-    await Promise.all([ensurePasswordChangedAtColumn(), ensureTokenVersionColumn()]);
+    await Promise.all([
+      ensurePasswordChangedAtColumn(),
+      ensureTokenVersionColumn(),
+      ensureMustChangePasswordColumn(),
+    ]);
 
     const userRows = await query<any[]>('SELECT * FROM admin_users WHERE username = ?', [session.username]);
     if (userRows.length === 0) {
@@ -75,7 +80,7 @@ export async function POST(request: Request) {
     const newHashed = hashPassword(newPassword);
     const nextTokenVersion = Number(user.token_version || 1) + 1;
     await query(
-      'UPDATE admin_users SET password = ?, password_changed_at = NOW(), token_version = ? WHERE id = ?',
+      'UPDATE admin_users SET password = ?, password_changed_at = NOW(), must_change_password = 0, token_version = ? WHERE id = ?',
       [newHashed, nextTokenVersion, user.id]
     );
 

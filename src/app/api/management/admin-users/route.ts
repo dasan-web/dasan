@@ -7,6 +7,7 @@ import {
   VALID_ADMIN_USERNAME_RE,
   ensurePasswordChangedAtColumn,
   ensureTokenVersionColumn,
+  ensureMustChangePasswordColumn,
   validateAdminPasswordStrength,
   INACTIVE_LOCK_DAYS,
 } from '@/lib/passwordPolicy';
@@ -36,8 +37,10 @@ export async function GET() {
   }
 
   try {
+    await ensureMustChangePasswordColumn();
     const users = await query<any[]>(
       `SELECT id, username, name, role, created_at, last_login_at,
+              COALESCE(must_change_password, 0) AS must_change_password,
               TIMESTAMPDIFF(DAY, COALESCE(last_login_at, created_at), NOW()) AS inactive_days
        FROM admin_users
        ORDER BY id ASC`
@@ -57,6 +60,7 @@ export async function GET() {
       const isLocked = user.role !== 'super_admin' && inactiveDays >= INACTIVE_LOCK_DAYS;
       return {
         ...user,
+        must_change_password: Number(user.must_change_password || 0) === 1,
         inactive_days: inactiveDays,
         is_locked: isLocked,
       };
@@ -76,10 +80,11 @@ export async function POST(request: Request) {
   }
 
   try {
-    const { username, password, name, role } = await request.json();
+    const { username, password, name, role, mustChangePassword } = await request.json();
     const cleanUsername = typeof username === 'string' ? username.trim() : '';
     const cleanName = typeof name === 'string' ? name.trim() : '';
     const cleanRole = typeof role === 'string' ? role.trim() : '';
+    const mustChangeFlag = typeof mustChangePassword === 'boolean' ? (mustChangePassword ? 1 : 0) : 1;
 
     if (!cleanUsername || !password || !cleanName || !cleanRole) {
       return NextResponse.json({ error: '모든 필수 항목을 입력해 주세요.' }, { status: 400 });
@@ -111,12 +116,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: '이미 존재하는 로그인 ID입니다.' }, { status: 409 });
     }
 
-    await Promise.all([ensurePasswordChangedAtColumn(), ensureTokenVersionColumn()]);
+    await Promise.all([
+      ensurePasswordChangedAtColumn(),
+      ensureTokenVersionColumn(),
+      ensureMustChangePasswordColumn(),
+    ]);
 
     const passwordHash = hashPassword(password);
     const result = await query<any>(
-      'INSERT INTO admin_users (username, password, name, role, password_changed_at, token_version) VALUES (?, ?, ?, ?, NOW(), 1)',
-      [cleanUsername, passwordHash, cleanName, cleanRole]
+      'INSERT INTO admin_users (username, password, name, role, password_changed_at, token_version, must_change_password) VALUES (?, ?, ?, ?, NOW(), 1, ?)',
+      [cleanUsername, passwordHash, cleanName, cleanRole, mustChangeFlag]
     );
 
     if (auth.session) {
@@ -203,7 +212,7 @@ export async function PUT(request: Request) {
   }
 
   try {
-    const { id, username, password, name, role } = await request.json();
+    const { id, username, password, name, role, mustChangePassword } = await request.json();
     const cleanUsername = typeof username === 'string' ? username.trim() : '';
     const cleanName = typeof name === 'string' ? name.trim() : '';
     const cleanRole = typeof role === 'string' ? role.trim() : '';
@@ -252,23 +261,49 @@ export async function PUT(request: Request) {
       }
     }
 
-    await Promise.all([ensurePasswordChangedAtColumn(), ensureTokenVersionColumn()]);
+    await Promise.all([
+      ensurePasswordChangedAtColumn(),
+      ensureTokenVersionColumn(),
+      ensureMustChangePasswordColumn(),
+    ]);
 
     const shouldRevokeSessions =
       passwordChanged ||
       String(beforeUser.role || '') !== cleanRole ||
       String(beforeUser.username || '') !== cleanUsername;
 
+    const isEditingSelf = String(beforeUser.username || '') === String(auth.session?.username || '');
+    const hasExplicitMustChange = typeof mustChangePassword === 'boolean';
+    const nextMustChangeFlag = hasExplicitMustChange
+      ? mustChangePassword
+        ? 1
+        : 0
+      : passwordChanged && !isEditingSelf
+      ? 1
+      : null;
+
     if (passwordChanged) {
       const passwordHash = hashPassword(password);
       await query(
-        'UPDATE admin_users SET username = ?, password = ?, name = ?, role = ?, password_changed_at = NOW(), token_version = COALESCE(token_version, 1) + 1 WHERE id = ?',
-        [cleanUsername, passwordHash, cleanName, cleanRole, id]
+        'UPDATE admin_users SET username = ?, password = ?, name = ?, role = ?, password_changed_at = NOW(), token_version = COALESCE(token_version, 1) + 1, must_change_password = ? WHERE id = ?',
+        [cleanUsername, passwordHash, cleanName, cleanRole, nextMustChangeFlag ?? 0, id]
       );
     } else if (shouldRevokeSessions) {
+      if (nextMustChangeFlag !== null) {
+        await query(
+          'UPDATE admin_users SET username = ?, name = ?, role = ?, token_version = COALESCE(token_version, 1) + 1, must_change_password = ? WHERE id = ?',
+          [cleanUsername, cleanName, cleanRole, nextMustChangeFlag, id]
+        );
+      } else {
+        await query(
+          'UPDATE admin_users SET username = ?, name = ?, role = ?, token_version = COALESCE(token_version, 1) + 1 WHERE id = ?',
+          [cleanUsername, cleanName, cleanRole, id]
+        );
+      }
+    } else if (nextMustChangeFlag !== null) {
       await query(
-        'UPDATE admin_users SET username = ?, name = ?, role = ?, token_version = COALESCE(token_version, 1) + 1 WHERE id = ?',
-        [cleanUsername, cleanName, cleanRole, id]
+        'UPDATE admin_users SET username = ?, name = ?, role = ?, must_change_password = ? WHERE id = ?',
+        [cleanUsername, cleanName, cleanRole, nextMustChangeFlag, id]
       );
     } else {
       await query(

@@ -220,20 +220,31 @@ export async function getValidAdminSession(): Promise<AdminSessionPayload | null
 }
 
 /**
- * Server-side RBAC check. Also enforces that `editor3` is restricted exclusively to product management
- * unless `allowEditor3` is explicitly enabled (only on /api/products).
+ * Server-side RBAC check. Also enforces account-scoped restrictions:
+ * - `editor3` is restricted exclusively to product management (`allowEditor3`, only on /api/products).
+ * - `mkkim` is restricted exclusively to IR News CRUD (`allowMkkimIrNews`, only on /api/news with category='ir').
  */
 export async function requireAdminAuth(
   allowedRoles: string[],
-  options?: { allowEditor3?: boolean }
+  options?: { allowEditor3?: boolean; allowMkkimIrNews?: boolean }
 ): Promise<{ session: AdminSessionPayload; error?: undefined; status?: undefined } | { session?: undefined; error: string; status: number }> {
   const session = await getValidAdminSession();
   if (!session) {
     return { error: '인증 세션이 만료되었습니다. 다시 로그인해주세요.', status: 401 };
   }
 
-  if (session.username === 'editor3' && !options?.allowEditor3) {
+  if (session.username === 'editor3') {
+    if (options?.allowEditor3) {
+      return { session };
+    }
     return { error: '이 작업을 수행할 권한이 없습니다. (제품 관리 전용 계정)', status: 403 };
+  }
+
+  if (session.username === 'mkkim') {
+    if (options?.allowMkkimIrNews) {
+      return { session };
+    }
+    return { error: '이 작업을 수행할 권한이 없습니다. (IR News 전용 계정)', status: 403 };
   }
 
   if (!allowedRoles.includes(session.role)) {

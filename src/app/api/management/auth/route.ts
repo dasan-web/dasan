@@ -13,6 +13,7 @@ import { logAdminActivity, getRoleLabel } from '@/lib/auditLog';
 import {
   ensurePasswordChangedAtColumn,
   ensureTokenVersionColumn,
+  ensureMustChangePasswordColumn,
   getPasswordAgeInfo,
   PASSWORD_EXPIRY_DAYS,
   INACTIVE_LOCK_DAYS,
@@ -40,7 +41,11 @@ export async function POST(request: Request) {
       );
     }
 
-    await Promise.all([ensurePasswordChangedAtColumn(), ensureTokenVersionColumn()]);
+    await Promise.all([
+      ensurePasswordChangedAtColumn(),
+      ensureTokenVersionColumn(),
+      ensureMustChangePasswordColumn(),
+    ]);
 
     const users = await query(
       `SELECT *,
@@ -120,10 +125,12 @@ export async function POST(request: Request) {
         ? Math.max(0, user.password_age_days)
         : getPasswordAgeInfo(user.password_changed_at, user.created_at).daysSincePasswordChange;
     const passwordExpired = rawAgeDays >= PASSWORD_EXPIRY_DAYS;
+    const mustChangePassword = Number(user.must_change_password || 0) === 1;
 
     const response = NextResponse.json({
       success: true,
       message: '로그인 성공',
+      mustChangePassword,
       passwordExpired,
       daysSincePasswordChange: rawAgeDays,
       user: {
@@ -198,13 +205,19 @@ export async function GET() {
       return NextResponse.json({ authenticated: false });
     }
 
+    let mustChangePassword = false;
     let passwordExpired = false;
     let daysSincePasswordChange = 0;
 
     try {
-      await Promise.all([ensurePasswordChangedAtColumn(), ensureTokenVersionColumn()]);
+      await Promise.all([
+        ensurePasswordChangedAtColumn(),
+        ensureTokenVersionColumn(),
+        ensureMustChangePasswordColumn(),
+      ]);
       const rows = await query<any[]>(
         `SELECT created_at, password_changed_at,
+                COALESCE(must_change_password, 0) AS must_change_password,
                 TIMESTAMPDIFF(DAY, COALESCE(password_changed_at, created_at), NOW()) AS password_age_days
          FROM admin_users
          WHERE username = ?
@@ -218,6 +231,7 @@ export async function GET() {
             ? Math.max(0, row.password_age_days)
             : getPasswordAgeInfo(row.password_changed_at, row.created_at).daysSincePasswordChange;
         passwordExpired = daysSincePasswordChange >= PASSWORD_EXPIRY_DAYS;
+        mustChangePassword = Number(row.must_change_password || 0) === 1;
       }
     } catch (ageErr) {
       console.error('Failed to check password age:', ageErr);
@@ -225,6 +239,7 @@ export async function GET() {
 
     return NextResponse.json({
       authenticated: true,
+      mustChangePassword,
       passwordExpired,
       daysSincePasswordChange,
       user: {

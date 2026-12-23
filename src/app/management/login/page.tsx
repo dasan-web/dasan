@@ -16,6 +16,7 @@ export default function AdminLoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [passwordNotice, setPasswordNotice] = useState<{
+    mode: 'initial' | 'expired';
     username: string;
     name: string;
     daysSinceChange: number;
@@ -41,8 +42,16 @@ export default function AdminLoginPage() {
           sessionStorage.removeItem('dasan_pwd_notice_deferred');
         } catch {}
 
-        if (data.passwordExpired) {
+        if (data.mustChangePassword) {
           setPasswordNotice({
+            mode: 'initial',
+            username: data.user?.username || username.trim(),
+            name: data.user?.name || username.trim(),
+            daysSinceChange: Number(data.daysSincePasswordChange || 0),
+          });
+        } else if (data.passwordExpired) {
+          setPasswordNotice({
+            mode: 'expired',
             username: data.user?.username || username.trim(),
             name: data.user?.name || username.trim(),
             daysSinceChange: Number(data.daysSincePasswordChange || 180),
@@ -181,13 +190,14 @@ export default function AdminLoginPage() {
         <MiniSantaAndRudolph />
       </div>
 
-      {/* 90-Day Password Change Prompt Modal */}
+      {/* Initial Temporary Password / 180-Day Expiry Change Prompt Modal */}
       <AdminPasswordChangeModal
         open={Boolean(passwordNotice)}
-        mode="expired"
+        mode={passwordNotice?.mode || 'expired'}
         username={passwordNotice?.username}
         userName={passwordNotice?.name}
         daysSinceChange={passwordNotice?.daysSinceChange}
+        initialCurrentPassword={password}
         onSuccess={() => {
           try {
             sessionStorage.removeItem('dasan_pwd_notice_deferred');

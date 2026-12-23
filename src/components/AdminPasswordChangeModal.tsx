@@ -5,7 +5,7 @@ import { KeyRound, ShieldAlert, CheckCircle2, Eye, EyeOff, Lock, X, Clock } from
 
 interface AdminPasswordChangeModalProps {
   open: boolean;
-  mode: 'expired' | 'manual';
+  mode: 'initial' | 'expired' | 'manual';
   username?: string;
   userName?: string;
   daysSinceChange?: number;
@@ -50,7 +50,9 @@ export default function AdminPasswordChangeModal({
 
   if (!open) return null;
 
+  const isInitial = mode === 'initial';
   const isExpired = mode === 'expired';
+  const isPromptMode = isInitial || isExpired;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -106,12 +108,12 @@ export default function AdminPasswordChangeModal({
         {/* Top accent glow bar */}
         <div
           className={`absolute top-0 left-8 right-8 h-[2px] bg-gradient-to-r from-transparent ${
-            isExpired ? 'via-amber-400' : 'via-brand-green'
+            isPromptMode ? 'via-amber-400' : 'via-brand-green'
           } to-transparent`}
         />
 
-        {/* Close button (manual mode only; expired mode uses explicit "다음에 변경하기" button) */}
-        {!isExpired && (
+        {/* Close button (manual mode only; initial/expired prompts use explicit button below) */}
+        {!isPromptMode && (
           <button
             type="button"
             onClick={onClose}
@@ -126,18 +128,39 @@ export default function AdminPasswordChangeModal({
         <div className="text-center space-y-3 mb-6">
           <div
             className={`inline-flex items-center justify-center w-14 h-14 rounded-2xl border ${
-              isExpired
+              isPromptMode
                 ? 'bg-amber-500/15 border-amber-400/35 text-amber-300'
                 : 'bg-brand-green/15 border-brand-green/35 text-brand-green'
             }`}
           >
-            {isExpired ? <Clock size={26} /> : <KeyRound size={24} />}
+            {isExpired ? <Clock size={26} /> : isInitial ? <ShieldAlert size={26} /> : <KeyRound size={24} />}
           </div>
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <h3 className="text-lg sm:text-xl font-black text-white tracking-tight">
-              {isExpired ? '비밀번호 변경 안내 (180일 경과)' : '비밀번호 변경'}
+              {isInitial
+                ? '초기 임시비밀번호 변경 안내'
+                : isExpired
+                ? '비밀번호 변경 안내 (180일 경과)'
+                : '비밀번호 변경'}
             </h3>
-            {isExpired ? (
+            {isInitial ? (
+              <p className="text-xs sm:text-[13px] text-gray-300 leading-relaxed break-keep">
+                {userName ? (
+                  <>
+                    <strong className="text-white">{userName}</strong>
+                    {username ? <span className="text-gray-400"> ({username})</span> : null} 계정은
+                    <br />
+                  </>
+                ) : null}
+                <strong className="text-amber-300">
+                  초기 임시비밀번호이니 꼭 변경 후 사용하시기 바랍니다.
+                </strong>
+                <br />
+                <span className="text-gray-400 text-[11px]">
+                  아래 입력란에서 영문·숫자·특수문자 조합 8자 이상의 새 비밀번호로 직접 변경해 주세요.
+                </span>
+              </p>
+            ) : isExpired ? (
               <p className="text-xs text-gray-300 leading-relaxed break-keep">
                 {userName ? (
                   <>
@@ -265,7 +288,7 @@ export default function AdminPasswordChangeModal({
               disabled={submitting}
               className="sm:flex-1 py-3 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 hover:text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer disabled:opacity-50"
             >
-              {isExpired ? '다음에 변경하기' : '취소'}
+              {isPromptMode ? '다음에 변경하기' : '취소'}
             </button>
             <button
               type="submit"
