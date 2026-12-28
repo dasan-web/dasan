@@ -12,6 +12,15 @@ interface ExcelDownloadButtonProps {
   consolidatedIS: string[][];
   separateIS: string[][];
   isEnglish?: boolean;
+  className?: string;
+}
+
+function escapeExcelHtml(value: string): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
 export default function ExcelDownloadButton({
@@ -23,6 +32,7 @@ export default function ExcelDownloadButton({
   consolidatedIS,
   separateIS,
   isEnglish = false,
+  className,
 }: ExcelDownloadButtonProps) {
   const downloadExcel = () => {
     // Generate HTML for the tables to preserve exact formatting
@@ -30,25 +40,25 @@ export default function ExcelDownloadButton({
       const thead = isSummary
         ? `<tr>
             <th style="background-color: #367e47; color: white; padding: 10px; border: 1px solid #999;">${isEnglish ? 'Category (Unit: Million KRW)' : '재무 항목 (단위: 백만 원)'}</th>
-            ${financialHeaders.map(h => `<th style="background-color: #367e47; color: white; padding: 10px; border: 1px solid #999;">${h}</th>`).join('')}
+            ${financialHeaders.map(h => `<th style="background-color: #367e47; color: white; padding: 10px; border: 1px solid #999;">${escapeExcelHtml(h)}</th>`).join('')}
           </tr>`
         : `<tr>
             <th style="background-color: #367e47; color: white; padding: 10px; border: 1px solid #999;">${isEnglish ? 'Category' : '구분'}</th>
             ${financialHeaders.map(h => {
               const cleanYear = h.replace('년', '').replace('(', '').replace(')', '').replace('개별', '').replace('연결', '').trim();
-              return `<th style="background-color: #367e47; color: white; padding: 10px; border: 1px solid #999;">${cleanYear}</th>`;
+              return `<th style="background-color: #367e47; color: white; padding: 10px; border: 1px solid #999;">${escapeExcelHtml(cleanYear)}</th>`;
             }).join('')}
           </tr>`;
 
       const tbody = data.map(row => {
         return `<tr>
-          <td style="border: 1px solid #999; padding: 8px; font-weight: bold; background-color: #f8fff9;">${row[0] || ''}</td>
-          ${financialHeaders.map((_, idx) => `<td style="border: 1px solid #999; padding: 8px; text-align: center;">${row[idx + 1] || ''}</td>`).join('')}
+          <td style="border: 1px solid #999; padding: 8px; font-weight: bold; background-color: #f8fff9;">${escapeExcelHtml(row[0] || '')}</td>
+          ${financialHeaders.map((_, idx) => `<td style="border: 1px solid #999; padding: 8px; text-align: center;">${escapeExcelHtml(row[idx + 1] || '')}</td>`).join('')}
         </tr>`;
       }).join('');
 
       return `
-        <h3>${title}</h3>
+        <h3>${escapeExcelHtml(title)}</h3>
         <table style="border-collapse: collapse; text-align: center;">
           <thead>${thead}</thead>
           <tbody>${tbody}</tbody>
@@ -82,7 +92,7 @@ export default function ExcelDownloadButton({
       </html>
     `;
 
-    const blob = new Blob([htmlContent], { type: 'application/vnd.ms-excel' });
+    const blob = new Blob(['\uFEFF' + htmlContent], { type: 'application/vnd.ms-excel;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -95,8 +105,12 @@ export default function ExcelDownloadButton({
 
   return (
     <button
+      type="button"
       onClick={downloadExcel}
-      className="inline-flex items-center gap-1.5 px-4 py-2 bg-brand-green hover:bg-brand-green-dark text-white text-xs sm:text-sm font-bold rounded-lg shadow-sm transition-colors"
+      className={
+        className ||
+        'inline-flex items-center gap-1.5 px-4 py-2 bg-brand-green hover:bg-brand-green-dark text-white text-xs sm:text-sm font-bold rounded-lg shadow-sm transition-colors cursor-pointer'
+      }
     >
       <Download size={16} />
       <span>{isEnglish ? 'Excel Download' : '엑셀 다운로드'}</span>

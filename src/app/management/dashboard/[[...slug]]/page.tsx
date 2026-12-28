@@ -18,6 +18,7 @@ import {
   Mail, Send, UploadCloud, Image as ImageIcon, Award, Building2, Users, Zap, Factory, MapPin, Sparkles, Eye, EyeOff, KeyRound, Lock, Unlock
 } from 'lucide-react';
 import DetailedFinancialTables from '@/components/DetailedFinancialTables';
+import ExcelDownloadButton from '@/components/ExcelDownloadButton';
 import TalentValuesInteractive from '@/components/TalentValuesInteractive';
 import CareerProcessAlternating from '@/components/CareerProcessAlternating';
 import { parseTalentData, serializeTalentData, DEFAULT_TALENT_DATA, TalentData } from '@/lib/talent';
@@ -5070,26 +5071,89 @@ export default function AdminDashboardPage() {
                             );
                           };
 
+                          const excelFinancialHeaders = (lines[2] ? lines[2].split('|').map(s => s.trim()) : ['2023년 (개별)', '2024년 (개별)', '2025년 (연결)']);
+                          const excelSalesRow = (lines[3] ? lines[3].split('|').map(s => s.trim()) : ['매출액', '79,275', '92,734', '110,192']);
+                          const excelProfitRow = (lines[4] ? lines[4].split('|').map(s => s.trim()) : ['영업이익', '2,389', '6,068', '338']);
+                          const excelConsolidatedBS = [
+                            ['유동자산', '42,060', '49,466', '67,118'],
+                            ['비유동자산', '31,197', '38,595', '43,297'],
+                            ['자산총계', '73,257', '88,061', '110,415'],
+                            ['유동부채', '39,071', '42,281', '61,928'],
+                            ['비유동부채', '11,223', '14,582', '12,099'],
+                            ['부채총계', '50,294', '56,863', '74,028'],
+                            ['자본금', '1,120', '1,120', '1,120'],
+                            ['자본잉여금', '3,583', '3,583', '3,583'],
+                            ['기타자본', '-7,762', '-7,771', '-7,776'],
+                            ['이익잉여금', '26,152', '34,248', '39,645'],
+                            ['비지배지분', '-131', '17', '-185'],
+                            ['자본총계', '22,962', '31,198', '36,388'],
+                          ].map((fallback, idx) => (lines[6 + idx] ? lines[6 + idx].split('|').map(s => s.trim()) : fallback));
+                          const excelSeparateBS = [
+                            ['유동자산', '41,899', '49,031', '65,212'],
+                            ['비유동자산', '31,032', '38,621', '45,426'],
+                            ['자산총계', '72,931', '87,652', '110,637'],
+                            ['유동부채', '38,309', '41,738', '61,197'],
+                            ['비유동부채', '11,223', '14,582', '11,887'],
+                            ['부채총계', '49,531', '56,320', '73,084'],
+                            ['자본금', '1,120', '1,120', '1,120'],
+                            ['자본잉여금', '3,583', '3,583', '3,583'],
+                            ['기타자본', '-7,766', '-7,766', '-7,766'],
+                            ['이익잉여금', '26,462', '34,395', '40,616'],
+                            ['자본총계', '23,400', '31,333', '37,554'],
+                          ].map((fallback, idx) => (lines[18 + idx] ? lines[18 + idx].split('|').map(s => s.trim()) : fallback));
+                          const excelConsolidatedIS = [
+                            ['매출액', '80,027', '93,817', '110,192'],
+                            ['매출원가', '48,409', '48,243', '58,375'],
+                            ['매출총이익', '31,618', '45,575', '51,817'],
+                            ['판매관리비', '29,751', '39,413', '51,478'],
+                            ['연구개발비', '1,561', '1,682', '2,304'],
+                            ['영업이익', '1,867', '6,161', '338'],
+                            ['영업외손익', '(1,821)', '2,086', '2,900'],
+                            ['세전이익', '46', '8,247', '3,238'],
+                          ].map((fallback, idx) => (lines[29 + idx] ? lines[29 + idx].split('|').map(s => s.trim()) : fallback));
+                          const excelSeparateIS = [
+                            ['매출액', '79,275', '92,734', '106,877'],
+                            ['매출원가', '47,876', '47,915', '56,110'],
+                            ['매출총이익', '31,399', '44,819', '50,768'],
+                            ['판매관리비', '29,010', '38,751', '49,369'],
+                            ['연구개발비', '4,462', '5,572', '5,512'],
+                            ['영업이익', '2,389', '6,068', '1,399'],
+                            ['영업외손익', '(1,842)', '2,082', '3,148'],
+                            ['세전이익', '547', '8,150', '4,547'],
+                          ].map((fallback, idx) => (lines[37 + idx] ? lines[37 + idx].split('|').map(s => s.trim()) : fallback));
+
                           return (
                             <div className="space-y-5">
                               {/* Header & Reset Button */}
-                              <div className="flex items-center justify-between pb-2 border-b border-white/10">
+                              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/10">
                                 <span className="text-[11px] font-bold text-brand-cyan uppercase flex items-center gap-1.5">
                                   <LineChart size={14} />
                                   <span>재무제표 데이터 편집 (단위: 백만 원)</span>
                                 </span>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    if (confirm('기본 재무제표 전체 데이터로 복원하시겠습니까?')) {
-                                      setStaticContent(DEFAULT_FINANCIAL_CONTENT);
-                                    }
-                                  }}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1 bg-white/10 hover:bg-white/15 text-gray-300 rounded-lg text-[11px] font-medium transition-colors cursor-pointer"
-                                >
-                                  <RotateCcw size={12} />
-                                  <span>기본값 복원</span>
-                                </button>
+                                <div className="flex items-center gap-2">
+                                  <ExcelDownloadButton
+                                    financialHeaders={excelFinancialHeaders}
+                                    salesRow={excelSalesRow}
+                                    profitRow={excelProfitRow}
+                                    consolidatedBS={excelConsolidatedBS}
+                                    separateBS={excelSeparateBS}
+                                    consolidatedIS={excelConsolidatedIS}
+                                    separateIS={excelSeparateIS}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 bg-brand-green hover:bg-brand-green-dark text-white rounded-lg text-[11px] font-bold transition-colors cursor-pointer shadow-xs"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (confirm('기본 재무제표 전체 데이터로 복원하시겠습니까?')) {
+                                        setStaticContent(DEFAULT_FINANCIAL_CONTENT);
+                                      }
+                                    }}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 bg-white/10 hover:bg-white/15 text-gray-300 rounded-lg text-[11px] font-medium transition-colors cursor-pointer"
+                                  >
+                                    <RotateCcw size={12} />
+                                    <span>기본값 복원</span>
+                                  </button>
+                                </div>
                               </div>
 
                               {/* Sub-tab Navigation */}
@@ -8965,6 +9029,15 @@ export default function AdminDashboardPage() {
                                       <span className="text-[10px] font-semibold text-brand-green bg-brand-green/10 px-2.5 py-0.5 rounded-full">
                                         실시간 미리보기
                                       </span>
+                                      <ExcelDownloadButton
+                                        financialHeaders={financialHeaders}
+                                        salesRow={salesRow}
+                                        profitRow={profitRow}
+                                        consolidatedBS={consolidatedBS}
+                                        separateBS={separateBS}
+                                        consolidatedIS={consolidatedIS}
+                                        separateIS={separateIS}
+                                      />
                                     </div>
                                   </div>
 

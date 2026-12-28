@@ -53,7 +53,7 @@ export default function Footer() {
                 href={isEnglish ? "/en/privacy" : "/privacy"} 
                 className="font-bold text-slate-200 hover:text-brand-green transition-colors underline-offset-4 hover:underline whitespace-nowrap"
               >
-                {isEnglish ? "Privacy Policy" : "개인정보취급방침"}
+                {isEnglish ? "Privacy Policy" : "개인정보 처리방침"}
               </Link>
             </div>
           </div>
