@@ -801,26 +801,30 @@ export default function GlobalFacilitiesMap({ isEnglish = false }: { isEnglish?:
         }
       `}</style>
 
-      {/* Facility Selection Tabs */}
-      <div className="flex flex-wrap items-center gap-3">
-        {FACILITIES_DATA.map((loc) => {
-          const isSelected = selectedId === loc.id;
-          const label = isEnglish ? loc.enShortName : loc.shortName;
-          return (
-            <button
-              key={loc.id}
-              type="button"
-              onClick={() => handleSelectFacility(loc.id, loc.lat, loc.lng, 18)}
-              className={`inline-flex items-center justify-center px-6 sm:px-7 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-semibold transition-all duration-300 cursor-pointer border group shrink-0 ${
-                isSelected
-                  ? 'bg-brand-green text-white border-brand-green shadow-green-glow'
-                  : 'bg-white text-gray-900 border-gray-300 hover:bg-brand-green hover:text-white hover:border-brand-green hover:shadow-green-glow'
-              }`}
-            >
-              <span>{label}</span>
-            </button>
-          );
-        })}
+      {/* Facility Selection Tabs (Mobile: guaranteed 3+3 two rows matching 그림1; Desktop: single flex-wrap row) */}
+      <div className="flex flex-col gap-2 sm:gap-2.5 md:flex-row md:flex-wrap md:items-center md:gap-3">
+        {[FACILITIES_DATA.slice(0, 3), FACILITIES_DATA.slice(3)].map((row, rowIdx) => (
+          <div key={rowIdx} className="flex flex-wrap items-center gap-1.5 sm:gap-2.5 md:contents">
+            {row.map((loc) => {
+              const isSelected = selectedId === loc.id;
+              const label = isEnglish ? loc.enShortName : loc.shortName;
+              return (
+                <button
+                  key={loc.id}
+                  type="button"
+                  onClick={() => handleSelectFacility(loc.id, loc.lat, loc.lng, 18)}
+                  className={`inline-flex items-center justify-center px-3 sm:px-5 md:px-7 py-2 sm:py-2.5 md:py-3 rounded-full text-[clamp(10.5px,2.85vw,12px)] sm:text-xs md:text-sm tracking-tight sm:tracking-normal font-semibold whitespace-nowrap transition-all duration-300 cursor-pointer border group shrink-0 ${
+                    isSelected
+                      ? 'bg-brand-green text-white border-brand-green shadow-green-glow'
+                      : 'bg-white text-gray-900 border-gray-300 hover:bg-brand-green hover:text-white hover:border-brand-green hover:shadow-green-glow'
+                  }`}
+                >
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
+        ))}
       </div>
 
       {/* Map & Facility Detail Enclosed in a Bordered Container */}
