@@ -13,7 +13,7 @@ export default function CIUsageGuideSection({
 }: CIUsageGuideSectionProps) {
   const ctaHref = isEnglish ? '/en/contact/inquiry/ci' : '/contact/inquiry/ci';
   const ctaClassName =
-    'inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#4B855B] hover:bg-[#2E6B47] active:bg-[#1E4B31] text-white font-bold text-sm sm:text-[15px] shadow-sm hover:shadow-md transition-all duration-200 whitespace-nowrap cursor-pointer';
+    'inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#2E6B47] hover:bg-[#235437] active:bg-[#1A402A] text-white font-bold text-sm sm:text-[15px] shadow-md hover:shadow-lg transition-all duration-200 whitespace-nowrap cursor-pointer';
 
   return (
     <div className="mt-6 mb-6 w-full">
