@@ -18,6 +18,7 @@ import {
   Mail, Send, UploadCloud, Image as ImageIcon, Award, Building2, Users, Zap, Factory, MapPin, Sparkles, Eye, EyeOff, KeyRound, Lock, Unlock
 } from 'lucide-react';
 import DetailedFinancialTables from '@/components/DetailedFinancialTables';
+import CIUsageGuideSection from '@/components/CIUsageGuideSection';
 import ExcelDownloadButton from '@/components/ExcelDownloadButton';
 import TalentValuesInteractive from '@/components/TalentValuesInteractive';
 import CareerProcessAlternating from '@/components/CareerProcessAlternating';
@@ -90,48 +91,49 @@ const DEFAULT_ANNOUNCEMENT_CONTENT = '주주 중심 경영과 공정한 기업 �
 const DEFAULT_FINANCIAL_CONTENT = `주주 중심 경영과 공정한 기업 가치 평가
 다산제약의 경영 실적 및 투자 공시 자료는 관련 법령에 의거하여 명확하고 성실하게 공개되고 있습니다. 주주 및 투자자 여러분의 이해를 돕기 위해 실시간 재무 핵심 지표를 제공합니다.
 2023년 (개별)|2024년 (개별)|2025년 (연결)
-매출액 | 79,275 | 92,734 | 110,192
+매출액 | 79,275 | 92,734 | 110,191
 영업이익 | 2,389 | 6,068 | 338
 R&D 투자액 | 9,500 | 12,000 | 13,500
 유동자산 | 42,060 | 49,466 | 67,118
 비유동자산 | 31,197 | 38,595 | 43,297
 자산총계 | 73,257 | 88,061 | 110,415
-유동부채 | 39,071 | 42,281 | 61,928
+유동부채 | 39,071 | 42,281 | 61,929
 비유동부채 | 11,223 | 14,582 | 12,099
 부채총계 | 50,294 | 56,863 | 74,028
 자본금 | 1,120 | 1,120 | 1,120
 자본잉여금 | 3,583 | 3,583 | 3,583
-기타자본 | -7,762 | -7,771 | -7,776
-이익잉여금 | 26,152 | 34,248 | 39,645
+기타자본 | -7,766 | -7,766 | -7,966
+이익잉여금 | 26,153 | 34,249 | 39,645
 비지배지분 | -131 | 17 | -185
-자본총계 | 22,962 | 31,198 | 36,388
-유동자산 | 41,899 | 49,031 | 65,212
+자본총계 | 22,963 | 31,198 | 36,387
+유동자산 | 41,899 | 49,031 | 65,211
 비유동자산 | 31,032 | 38,621 | 45,426
 자산총계 | 72,931 | 87,652 | 110,637
 유동부채 | 38,309 | 41,738 | 61,197
 비유동부채 | 11,223 | 14,582 | 11,887
-부채총계 | 49,531 | 56,320 | 73,084
+부채총계 | 49,532 | 56,320 | 73,084
 자본금 | 1,120 | 1,120 | 1,120
 자본잉여금 | 3,583 | 3,583 | 3,583
 기타자본 | -7,766 | -7,766 | -7,766
 이익잉여금 | 26,462 | 34,395 | 40,616
-자본총계 | 23,400 | 31,333 | 37,554
-매출액 | 80,027 | 93,817 | 110,192
-매출원가 | 48,409 | 48,243 | 58,375
-매출총이익 | 31,618 | 45,575 | 51,817
-판매관리비 | 29,751 | 39,413 | 51,478
+자본총계 | 23,399 | 31,332 | 37,553
+매출액 | 80,027 | 93,817 | 110,191
+매출원가 | 48,409 | 48,242 | 58,375
+매출총이익 | 31,618 | 45,575 | 51,816
+판매관리비 | 29,751 | 39,414 | 51,478
 연구개발비 | 1,561 | 1,682 | 2,304
 영업이익 | 1,867 | 6,161 | 338
-영업외손익 | (1,821) | 2,086 | 2,900
+영업외손익 | -1,821 | 2,086 | 2,900
 세전이익 | 46 | 8,247 | 3,238
 매출액 | 79,275 | 92,734 | 106,877
-매출원가 | 47,876 | 47,915 | 56,110
+매출원가 | 47,876 | 47,915 | 56,109
 매출총이익 | 31,399 | 44,819 | 50,768
 판매관리비 | 29,010 | 38,751 | 49,369
-연구개발비 | 4,462 | 5,572 | 5,512
+연구개발비 | 2,246 | 3,160 | 2,766
 영업이익 | 2,389 | 6,068 | 1,399
-영업외손익 | (1,842) | 2,082 | 3,148
-세전이익 | 547 | 8,150 | 4,547`;
+영업외손익 | -1,842 | 2,082 | 3,148
+세전이익 | 547 | 8,150 | 4,547
+기타포괄손익누계액 | 4 | -5 | 190`;
 
 // Module-level caches to prevent screen blink on navigation
 let cachedUser: { username: string; name: string; role: string } | null = null;
@@ -212,7 +214,7 @@ export default function AdminDashboardPage() {
   const [newsListCategory, setNewsListCategory] = useState<string | null>(null);
   const newsFetchSeqRef = useRef(0);
   const [inquiries, setInquiries] = useState<any[]>([]);
-  const [inquiryCategoryFilter, setInquiryCategoryFilter] = useState<'all' | 'careers' | 'product' | 'sales' | 'corruption'>('all');
+  const [inquiryCategoryFilter, setInquiryCategoryFilter] = useState<'all' | 'careers' | 'product' | 'sales' | 'corruption' | 'ci'>('all');
   const [dashboardStats, setDashboardStats] = useState<any>(null);
   const [showVisitorModal, setShowVisitorModal] = useState(false);
   const [selectedVisitorDate, setSelectedVisitorDate] = useState<string | null>(null);
@@ -399,6 +401,9 @@ export default function AdminDashboardPage() {
     } else if (clean.startsWith('[상시 채용지원]')) {
       prefix = '상시 채용';
       clean = clean.substring('[상시 채용지원]'.length).trim();
+    } else if (clean.startsWith('[CI 사용 신청]')) {
+      prefix = 'CI 사용 신청';
+      clean = clean.substring('[CI 사용 신청]'.length).trim();
     }
     return { prefix, clean };
   };
@@ -421,6 +426,7 @@ export default function AdminDashboardPage() {
       if (inquiryCategoryFilter === 'product') return inquiries.filter(inq => inq.subject.startsWith('[제품 문의]'));
       if (inquiryCategoryFilter === 'sales') return inquiries.filter(inq => inq.subject.startsWith('[영업 문의]'));
       if (inquiryCategoryFilter === 'corruption') return inquiries.filter(inq => inq.subject.startsWith('[부패신고 문의]'));
+      if (inquiryCategoryFilter === 'ci') return inquiries.filter(inq => inq.subject.startsWith('[CI 사용 신청]'));
       return inquiries;
     }
     return inquiries;
@@ -1487,7 +1493,7 @@ export default function AdminDashboardPage() {
   const handleOpenResendModal = (inq: any) => {
     setResendInquiry(inq);
     const subject = inq?.subject || '';
-    if (subject.startsWith('[상시 채용지원]') || subject.startsWith('[부패신고 문의]')) {
+    if (subject.startsWith('[상시 채용지원]') || subject.startsWith('[부패신고 문의]') || subject.startsWith('[CI 사용 신청]')) {
       setResendTargetEmail('insa@dspharm.com, jssong@dspharm.com');
     } else if (subject.startsWith('[영업 문의]') || subject.startsWith('[1:1 문의]')) {
       setResendTargetEmail('dssale1996@dspharm.com, jssong@dspharm.com');
@@ -2981,6 +2987,16 @@ export default function AdminDashboardPage() {
                       >
                         부패신고 ({inquiries.filter(i => i.subject.startsWith('[부패신고 문의]')).length})
                       </button>
+                      <button
+                        onClick={() => setInquiryCategoryFilter('ci')}
+                        className={`px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
+                          inquiryCategoryFilter === 'ci'
+                            ? 'bg-brand-green text-white shadow-md font-extrabold'
+                            : 'bg-white/5 text-gray-400 hover:text-white hover:bg-white/10'
+                        }`}
+                      >
+                        CI 사용 신청 ({inquiries.filter(i => i.subject.startsWith('[CI 사용 신청]')).length})
+                      </button>
                     </div>
                   )}
                   <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -3019,6 +3035,7 @@ export default function AdminDashboardPage() {
                                         prefix === '영업 문의' ? 'bg-brand-cyan/10 text-brand-cyan border border-brand-cyan/20' :
                                         prefix === '부패신고' ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20' :
                                         prefix === '상시 채용' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' :
+                                        prefix === 'CI 사용 신청' ? 'bg-brand-green/15 text-emerald-300 border border-emerald-400/30' :
                                         'bg-brand-blue/10 text-brand-blue border border-brand-blue/20'
                                       }`}>
                                         {prefix}
@@ -4973,7 +4990,7 @@ export default function AdminDashboardPage() {
                         {/* 재무정보 정적 페이지 */}
                         {currentSubPath === 'about/ir/financial' && (() => {
                           const lines = (staticContent || '').split('\n');
-                          while (lines.length < 45) lines.push('');
+                          while (lines.length < 46) lines.push('');
                           
                           const titleVal = lines[0] || '';
                           const descVal = lines[1] || '';
@@ -4982,7 +4999,7 @@ export default function AdminDashboardPage() {
 
                           const updateFinancialLine = (lineIdx: number, colIdx: number, val: string) => {
                             const newLines = (staticContent || '').split('\n');
-                            while (newLines.length < 45) newLines.push('');
+                            while (newLines.length < 46) newLines.push('');
                             const parts = (newLines[lineIdx] || '').split('|').map(s => s.trim());
                             while (parts.length < 4) parts.push('');
                             parts[colIdx] = val;
@@ -4992,7 +5009,7 @@ export default function AdminDashboardPage() {
 
                           const updateFinancialHeader = (colIdx: number, val: string) => {
                             const newLines = (staticContent || '').split('\n');
-                            while (newLines.length < 45) newLines.push('');
+                            while (newLines.length < 46) newLines.push('');
                             const currentHeaders = (newLines[2] || '').split('|').map(s => s.trim());
                             while (currentHeaders.length < 3) currentHeaders.push('');
                             currentHeaders[colIdx] = val;
@@ -5002,21 +5019,21 @@ export default function AdminDashboardPage() {
 
                           const updateFinancialTitle = (val: string) => {
                             const newLines = (staticContent || '').split('\n');
-                            while (newLines.length < 45) newLines.push('');
+                            while (newLines.length < 46) newLines.push('');
                             newLines[0] = val;
                             setStaticContent(newLines.join('\n'));
                           };
 
                           const updateFinancialDesc = (val: string) => {
                             const newLines = (staticContent || '').split('\n');
-                            while (newLines.length < 45) newLines.push('');
+                            while (newLines.length < 46) newLines.push('');
                             newLines[1] = val;
                             setStaticContent(newLines.join('\n'));
                           };
 
                           const financialEditorTabs: { key: typeof financialEditorTab; label: string; count?: number }[] = [
                             { key: 'summary', label: '핵심 실적 (3개년)' },
-                            { key: 'cons_bs', label: '연결 재무상태표', count: 12 },
+                            { key: 'cons_bs', label: '연결 재무상태표', count: 13 },
                             { key: 'sep_bs', label: '별도 재무상태표', count: 11 },
                             { key: 'cons_is', label: '연결 손익계산서', count: 8 },
                             { key: 'sep_is', label: '별도 손익계산서', count: 8 }
@@ -5072,53 +5089,57 @@ export default function AdminDashboardPage() {
                           };
 
                           const excelFinancialHeaders = (lines[2] ? lines[2].split('|').map(s => s.trim()) : ['2023년 (개별)', '2024년 (개별)', '2025년 (연결)']);
-                          const excelSalesRow = (lines[3] ? lines[3].split('|').map(s => s.trim()) : ['매출액', '79,275', '92,734', '110,192']);
+                          const excelSalesRow = (lines[3] ? lines[3].split('|').map(s => s.trim()) : ['매출액', '79,275', '92,734', '110,191']);
                           const excelProfitRow = (lines[4] ? lines[4].split('|').map(s => s.trim()) : ['영업이익', '2,389', '6,068', '338']);
-                          const excelConsolidatedBS = [
-                            ['유동자산', '42,060', '49,466', '67,118'],
-                            ['비유동자산', '31,197', '38,595', '43,297'],
-                            ['자산총계', '73,257', '88,061', '110,415'],
-                            ['유동부채', '39,071', '42,281', '61,928'],
-                            ['비유동부채', '11,223', '14,582', '12,099'],
-                            ['부채총계', '50,294', '56,863', '74,028'],
-                            ['자본금', '1,120', '1,120', '1,120'],
-                            ['자본잉여금', '3,583', '3,583', '3,583'],
-                            ['기타자본', '-7,762', '-7,771', '-7,776'],
-                            ['이익잉여금', '26,152', '34,248', '39,645'],
-                            ['비지배지분', '-131', '17', '-185'],
-                            ['자본총계', '22,962', '31,198', '36,388'],
-                          ].map((fallback, idx) => (lines[6 + idx] ? lines[6 + idx].split('|').map(s => s.trim()) : fallback));
+                          const excelConsolidatedBSDefs: { idx: number; fallback: string[] }[] = [
+                            { idx: 6, fallback: ['유동자산', '42,060', '49,466', '67,118'] },
+                            { idx: 7, fallback: ['비유동자산', '31,197', '38,595', '43,297'] },
+                            { idx: 8, fallback: ['자산총계', '73,257', '88,061', '110,415'] },
+                            { idx: 9, fallback: ['유동부채', '39,071', '42,281', '61,929'] },
+                            { idx: 10, fallback: ['비유동부채', '11,223', '14,582', '12,099'] },
+                            { idx: 11, fallback: ['부채총계', '50,294', '56,863', '74,028'] },
+                            { idx: 12, fallback: ['자본금', '1,120', '1,120', '1,120'] },
+                            { idx: 13, fallback: ['자본잉여금', '3,583', '3,583', '3,583'] },
+                            { idx: 14, fallback: ['기타자본', '-7,766', '-7,766', '-7,966'] },
+                            { idx: 45, fallback: ['기타포괄손익누계액', '4', '-5', '190'] },
+                            { idx: 15, fallback: ['이익잉여금', '26,153', '34,249', '39,645'] },
+                            { idx: 16, fallback: ['비지배지분', '-131', '17', '-185'] },
+                            { idx: 17, fallback: ['자본총계', '22,963', '31,198', '36,387'] },
+                          ];
+                          const excelConsolidatedBS = excelConsolidatedBSDefs.map(({ idx, fallback }) =>
+                            (lines[idx] && lines[idx].trim() ? lines[idx].split('|').map(s => s.trim()) : fallback)
+                          );
                           const excelSeparateBS = [
-                            ['유동자산', '41,899', '49,031', '65,212'],
+                            ['유동자산', '41,899', '49,031', '65,211'],
                             ['비유동자산', '31,032', '38,621', '45,426'],
                             ['자산총계', '72,931', '87,652', '110,637'],
                             ['유동부채', '38,309', '41,738', '61,197'],
                             ['비유동부채', '11,223', '14,582', '11,887'],
-                            ['부채총계', '49,531', '56,320', '73,084'],
+                            ['부채총계', '49,532', '56,320', '73,084'],
                             ['자본금', '1,120', '1,120', '1,120'],
                             ['자본잉여금', '3,583', '3,583', '3,583'],
                             ['기타자본', '-7,766', '-7,766', '-7,766'],
                             ['이익잉여금', '26,462', '34,395', '40,616'],
-                            ['자본총계', '23,400', '31,333', '37,554'],
+                            ['자본총계', '23,399', '31,332', '37,553'],
                           ].map((fallback, idx) => (lines[18 + idx] ? lines[18 + idx].split('|').map(s => s.trim()) : fallback));
                           const excelConsolidatedIS = [
-                            ['매출액', '80,027', '93,817', '110,192'],
-                            ['매출원가', '48,409', '48,243', '58,375'],
-                            ['매출총이익', '31,618', '45,575', '51,817'],
-                            ['판매관리비', '29,751', '39,413', '51,478'],
+                            ['매출액', '80,027', '93,817', '110,191'],
+                            ['매출원가', '48,409', '48,242', '58,375'],
+                            ['매출총이익', '31,618', '45,575', '51,816'],
+                            ['판매관리비', '29,751', '39,414', '51,478'],
                             ['연구개발비', '1,561', '1,682', '2,304'],
                             ['영업이익', '1,867', '6,161', '338'],
-                            ['영업외손익', '(1,821)', '2,086', '2,900'],
+                            ['영업외손익', '-1,821', '2,086', '2,900'],
                             ['세전이익', '46', '8,247', '3,238'],
                           ].map((fallback, idx) => (lines[29 + idx] ? lines[29 + idx].split('|').map(s => s.trim()) : fallback));
                           const excelSeparateIS = [
                             ['매출액', '79,275', '92,734', '106,877'],
-                            ['매출원가', '47,876', '47,915', '56,110'],
+                            ['매출원가', '47,876', '47,915', '56,109'],
                             ['매출총이익', '31,399', '44,819', '50,768'],
                             ['판매관리비', '29,010', '38,751', '49,369'],
-                            ['연구개발비', '4,462', '5,572', '5,512'],
+                            ['연구개발비', '2,246', '3,160', '2,766'],
                             ['영업이익', '2,389', '6,068', '1,399'],
-                            ['영업외손익', '(1,842)', '2,082', '3,148'],
+                            ['영업외손익', '-1,842', '2,082', '3,148'],
                             ['세전이익', '547', '8,150', '4,547'],
                           ].map((fallback, idx) => (lines[37 + idx] ? lines[37 + idx].split('|').map(s => s.trim()) : fallback));
 
@@ -5249,11 +5270,11 @@ export default function AdminDashboardPage() {
                                 </div>
                               )}
 
-                              {/* Tab Content 2: Consolidated BS (12 rows: lines 6 to 17) */}
+                              {/* Tab Content 2: Consolidated BS (13 rows: lines 6..14, 45, 15..17) */}
                               {financialEditorTab === 'cons_bs' && (
                                 <div className="space-y-3">
                                   <div className="flex items-center justify-between">
-                                    <span className="text-xs font-bold text-white">연결 재무상태표 (12개 항목)</span>
+                                    <span className="text-xs font-bold text-white">연결 재무상태표 (13개 항목)</span>
                                     <span className="text-[10px] text-gray-400">단위: 백만 원</span>
                                   </div>
                                   <div className="overflow-x-auto bg-white/5 p-3 rounded-xl border border-white/10">
@@ -5277,6 +5298,7 @@ export default function AdminDashboardPage() {
                                           { idx: 12, label: '자본금', highlight: false },
                                           { idx: 13, label: '자본잉여금', highlight: false },
                                           { idx: 14, label: '기타자본', highlight: false },
+                                          { idx: 45, label: '기타포괄손익누계액', highlight: false },
                                           { idx: 15, label: '이익잉여금', highlight: false },
                                           { idx: 16, label: '비지배지분', highlight: false },
                                           { idx: 17, label: '자본총계', highlight: true },
@@ -8608,6 +8630,7 @@ export default function AdminDashboardPage() {
                                         </div>
                                       ))}
                                     </div>
+                                    <CIUsageGuideSection isPreview={true} />
                                   </div>
                                 </div>
                               );
@@ -8929,7 +8952,7 @@ export default function AdminDashboardPage() {
                               const desc = lines[1] || '다산제약의 경영 실적 및 투자 공시 자료는 관련 법령에 의거하여 명확하고 성실하게 공개되고 있습니다. 주주 및 투자자 여러분의 이해를 돕기 위해 실시간 재무 핵심 지표를 제공합니다.';
 
                               let financialHeaders = ['2023년 (개별)', '2024년 (개별)', '2025년 (연결)'];
-                              let salesRow = ['매출액', '79,275', '92,734', '110,192'];
+                              let salesRow = ['매출액', '79,275', '92,734', '110,191'];
                               let profitRow = ['영업이익', '2,389', '6,068', '338'];
                               let rdRow = ['R&D 투자액', '9,500', '12,000', '13,500'];
 
@@ -8942,58 +8965,60 @@ export default function AdminDashboardPage() {
                                 ['유동자산', '42,060', '49,466', '67,118'],
                                 ['비유동자산', '31,197', '38,595', '43,297'],
                                 ['자산총계', '73,257', '88,061', '110,415'],
-                                ['유동부채', '39,071', '42,281', '61,928'],
+                                ['유동부채', '39,071', '42,281', '61,929'],
                                 ['비유동부채', '11,223', '14,582', '12,099'],
                                 ['부채총계', '50,294', '56,863', '74,028'],
                                 ['자본금', '1,120', '1,120', '1,120'],
                                 ['자본잉여금', '3,583', '3,583', '3,583'],
-                                ['기타자본', '-7,762', '-7,771', '-7,776'],
-                                ['이익잉여금', '26,152', '34,248', '39,645'],
+                                ['기타자본', '-7,766', '-7,766', '-7,966'],
+                                ['기타포괄손익누계액', '4', '-5', '190'],
+                                ['이익잉여금', '26,153', '34,249', '39,645'],
                                 ['비지배지분', '-131', '17', '-185'],
-                                ['자본총계', '22,962', '31,198', '36,388']
+                                ['자본총계', '22,963', '31,198', '36,387']
                               ];
 
                               let separateBS = [
-                                ['유동자산', '41,899', '49,031', '65,212'],
+                                ['유동자산', '41,899', '49,031', '65,211'],
                                 ['비유동자산', '31,032', '38,621', '45,426'],
                                 ['자산총계', '72,931', '87,652', '110,637'],
                                 ['유동부채', '38,309', '41,738', '61,197'],
                                 ['비유동부채', '11,223', '14,582', '11,887'],
-                                ['부채총계', '49,531', '56,320', '73,084'],
+                                ['부채총계', '49,532', '56,320', '73,084'],
                                 ['자본금', '1,120', '1,120', '1,120'],
                                 ['자본잉여금', '3,583', '3,583', '3,583'],
                                 ['기타자본', '-7,766', '-7,766', '-7,766'],
                                 ['이익잉여금', '26,462', '34,395', '40,616'],
-                                ['자본총계', '23,400', '31,333', '37,554']
+                                ['자본총계', '23,399', '31,332', '37,553']
                               ];
 
                               let consolidatedIS = [
-                                ['매출액', '80,027', '93,817', '110,192'],
-                                ['매출원가', '48,409', '48,243', '58,375'],
-                                ['매출총이익', '31,618', '45,575', '51,817'],
-                                ['판매관리비', '29,751', '39,413', '51,478'],
+                                ['매출액', '80,027', '93,817', '110,191'],
+                                ['매출원가', '48,409', '48,242', '58,375'],
+                                ['매출총이익', '31,618', '45,575', '51,816'],
+                                ['판매관리비', '29,751', '39,414', '51,478'],
                                 ['연구개발비', '1,561', '1,682', '2,304'],
                                 ['영업이익', '1,867', '6,161', '338'],
-                                ['영업외손익', '(1,821)', '2,086', '2,900'],
+                                ['영업외손익', '-1,821', '2,086', '2,900'],
                                 ['세전이익', '46', '8,247', '3,238']
                               ];
 
                               let separateIS = [
                                 ['매출액', '79,275', '92,734', '106,877'],
-                                ['매출원가', '47,876', '47,915', '56,110'],
+                                ['매출원가', '47,876', '47,915', '56,109'],
                                 ['매출총이익', '31,399', '44,819', '50,768'],
                                 ['판매관리비', '29,010', '38,751', '49,369'],
-                                ['연구개발비', '4,462', '5,572', '5,512'],
+                                ['연구개발비', '2,246', '3,160', '2,766'],
                                 ['영업이익', '2,389', '6,068', '1,399'],
-                                ['영업외손익', '(1,842)', '2,082', '3,148'],
+                                ['영업외손익', '-1,842', '2,082', '3,148'],
                                 ['세전이익', '547', '8,150', '4,547']
                               ];
 
-                              for (let i = 0; i < 12; i++) {
-                                if (lines[6 + i]) {
-                                  consolidatedBS[i] = lines[6 + i].split('|').map(s => s.trim());
+                              const consolidatedBSLineMap = [6, 7, 8, 9, 10, 11, 12, 13, 14, 45, 15, 16, 17];
+                              consolidatedBSLineMap.forEach((lineIdx, rowIdx) => {
+                                if (lines[lineIdx] && lines[lineIdx].trim()) {
+                                  consolidatedBS[rowIdx] = lines[lineIdx].split('|').map(s => s.trim());
                                 }
-                              }
+                              });
                               for (let i = 0; i < 11; i++) {
                                 if (lines[18 + i]) {
                                   separateBS[i] = lines[18 + i].split('|').map(s => s.trim());

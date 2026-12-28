@@ -7,7 +7,7 @@ import ReCAPTCHA from 'react-google-recaptcha';
 import ResponsiveReCAPTCHA from '@/components/ResponsiveReCAPTCHA';
 
 interface ContactFormProps {
-  inquiryType?: 'product' | 'sales' | 'corruption';
+  inquiryType?: 'product' | 'sales' | 'corruption' | 'ci';
 }
 
 export default function ContactForm({ inquiryType = 'product' }: ContactFormProps) {
@@ -214,6 +214,18 @@ export default function ContactForm({ inquiryType = 'product' }: ContactFormProp
         </>
       ),
       subjectPlaceholder: isEnglish ? 'Please enter the title for corruption or misconduct report.' : '부패 행위 제보 또는 부조리 신고 제목을 입력해 주세요.',
+      contentPlaceholder: isEnglish ? 'Please leave detailed inquiries and we will answer you sincerely.' : '상세한 문의 사항을 남겨주시면 정성껏 답변드리겠습니다.',
+    },
+    ci: {
+      desc: isEnglish
+        ? 'Please submit your request for Dasan Pharmaceutical\'s official CI guidelines and original files. After review and approval by the responsible department, we will contact you promptly.'
+        : '다산제약의 정식 CI 가이드라인 및 원본 파일 사용을 신청하실 수 있습니다. 사용 목적과 매체 정보를 남겨주시면 담당 부서 검토 및 승인 후 신속히 안내드리겠습니다.',
+      subjectPlaceholder: isEnglish
+        ? 'Please enter the title and purpose of your CI usage request.'
+        : 'CI 사용 목적 및 신청 제목을 입력해 주세요. (예: 보도자료 게재용 CI 사용 신청)',
+      contentPlaceholder: isEnglish
+        ? 'Please provide your organization, purpose of use, target media (print/web/video), and usage period.'
+        : '소속(회사/기관명), CI 사용 목적, 사용 매체(인쇄물·웹·영상 등), 활용 기간 등 상세 내용을 남겨주시면 검토 후 안내드리겠습니다.',
     },
   };
 
@@ -606,7 +618,7 @@ export default function ContactForm({ inquiryType = 'product' }: ContactFormProp
               rows={6}
               value={formData.content}
               onChange={handleChange}
-              placeholder={isEnglish ? "Please leave detailed inquiries and we will answer you sincerely." : "상세한 문의 사항을 남겨주시면 정성껏 답변드리겠습니다."}
+              placeholder={'contentPlaceholder' in currentConfig && currentConfig.contentPlaceholder ? currentConfig.contentPlaceholder : (isEnglish ? "Please leave detailed inquiries and we will answer you sincerely." : "상세한 문의 사항을 남겨주시면 정성껏 답변드리겠습니다.")}
               required
               className="w-full px-4.5 py-3.5 rounded-xl border border-gray-200 focus:border-gray-400 focus:ring-4 focus:ring-gray-200/70 text-sm text-brand-blue font-semibold outline-none transition-all resize-none placeholder:text-gray-400 bg-gray-50/30 focus:bg-white"
             />
@@ -725,7 +737,11 @@ export default function ContactForm({ inquiryType = 'product' }: ContactFormProp
               <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-white"></div>
             ) : (
               <>
-                <span>{isEnglish ? 'Submit Inquiry' : '문의 접수하기'}</span>
+                <span>
+                  {inquiryType === 'ci'
+                    ? (isEnglish ? 'Submit CI Request' : 'CI 사용 신청하기')
+                    : (isEnglish ? 'Submit Inquiry' : '문의 접수하기')}
+                </span>
                 <Send size={16} />
               </>
             )}

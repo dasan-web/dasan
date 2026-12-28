@@ -189,6 +189,8 @@ export async function POST(request: Request) {
       typePrefix = '[제품 문의]';
     } else if (inquiryType === 'sales') {
       typePrefix = '[영업 문의]';
+    } else if (inquiryType === 'ci') {
+      typePrefix = '[CI 사용 신청]';
     } else if (isCorruption) {
       typePrefix = '[부패신고 문의]';
     }
@@ -234,7 +236,7 @@ export async function POST(request: Request) {
         let recipients = 'jssong@dspharm.com';
         if (typePrefix === '[1:1 문의]') {
           recipients = 'dssale1996@dspharm.com, jssong@dspharm.com';
-        } else if (typePrefix === '[부패신고 문의]') {
+        } else if (typePrefix === '[부패신고 문의]' || typePrefix === '[CI 사용 신청]') {
           recipients = 'insa@dspharm.com, jssong@dspharm.com';
         }
 
@@ -265,7 +267,7 @@ export async function POST(request: Request) {
           subject: safeMailSubject,
           html: `
             <div style="font-family: Arial, sans-serif; line-height: 1.6; max-width: 600px; border: 1px solid #eee; padding: 20px; border-radius: 10px;">
-              <h2 style="color: #2e7d32; border-bottom: 2px solid #2e7d32; padding-bottom: 10px;">새로운 문의가 접수되었습니다.</h2>
+              <h2 style="color: #2e7d32; border-bottom: 2px solid #2e7d32; padding-bottom: 10px;">${typePrefix === '[CI 사용 신청]' ? '새로운 CI 사용 신청이 접수되었습니다.' : '새로운 문의가 접수되었습니다.'}</h2>
               <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
                 <tr>
                   <td style="width: 120px; font-weight: bold; padding: 8px 0;">접수번호:</td>
@@ -304,7 +306,10 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json({
-      message: '문의사항이 성공적으로 등록되었습니다.',
+      message:
+        inquiryType === 'ci'
+          ? 'CI 사용 신청이 정상적으로 접수되었습니다. 담당 부서 검토 및 승인 후 안내드리겠습니다.'
+          : '문의사항이 성공적으로 등록되었습니다.',
       id: result.insertId,
     });
   } catch (err: any) {

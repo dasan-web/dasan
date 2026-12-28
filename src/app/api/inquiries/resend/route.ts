@@ -59,6 +59,7 @@ export async function POST(request: Request) {
 
     const isCareer = subject.startsWith('[상시 채용지원]');
     const isCorruption = subject.startsWith('[부패신고 문의]');
+    const isCiRequest = subject.startsWith('[CI 사용 신청]');
     const isSales = subject.startsWith('[영업 문의]') || subject.startsWith('[1:1 문의]');
 
     let recipients = '';
@@ -71,7 +72,7 @@ export async function POST(request: Request) {
         );
       }
       recipients = validated.join(', ');
-    } else if (isCareer || isCorruption) {
+    } else if (isCareer || isCorruption || isCiRequest) {
       recipients = 'insa@dspharm.com, jssong@dspharm.com';
     } else if (isSales) {
       recipients = 'dssale1996@dspharm.com, jssong@dspharm.com';

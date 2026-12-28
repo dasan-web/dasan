@@ -12,8 +12,7 @@ import PressList from '@/components/PressList';
 import ResponsiveDartFrame from '@/components/ResponsiveDartFrame';
 import HistoryAccordion from '@/components/HistoryAccordion';
 import DetailedFinancialTables from '@/components/DetailedFinancialTables';
-import CIDownloadButton from '@/components/CIDownloadButton';
-import PrimaryCIDownloadButton from '@/components/PrimaryCIDownloadButton';
+import CIUsageGuideSection from '@/components/CIUsageGuideSection';
 import ScrollVideo from '@/components/ScrollVideo';
 import PhilosophyGraphic from '@/components/PhilosophyGraphic';
 import BusinessAreaTabSection from '@/components/BusinessAreaTabSection';
@@ -991,8 +990,8 @@ export default async function AboutCatchAllPage({ params }: Params) {
                         />
                      </div>
                      
-                     {/* Specifications & Download Action */}
-                     <div className="w-full flex flex-col md:flex-row items-center justify-between gap-8 border-t border-gray-100 pt-8 px-2 md:px-6">
+                     {/* Specifications */}
+                     <div className="w-full flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border-t border-gray-100 pt-8 px-2 md:px-6">
                         <div className="flex flex-col gap-3 w-full md:w-auto">
                            <div className="flex items-center space-x-3 text-[13px] bg-white px-4 py-2.5 rounded-2xl">
                               <span className="font-bold text-white bg-[#2A5C43] px-3 py-1 rounded-full shadow-sm text-[11px] tracking-wider">Print</span>
@@ -1003,8 +1002,6 @@ export default async function AboutCatchAllPage({ params }: Params) {
                               <span className="text-gray-700 font-medium tracking-tight">{primaryLogoDigital.replace('For Digital: ', '')}</span>
                            </div>
                         </div>
-                        
-                        <PrimaryCIDownloadButton />
                      </div>
                   </div>
                 </div>
@@ -1045,7 +1042,7 @@ export default async function AboutCatchAllPage({ params }: Params) {
                 <p className="text-gray-600 leading-relaxed break-keep mb-10 text-[15px] whitespace-pre-line">{primaryColorDesc}</p>
               )}
               
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-20">
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-10">
                 {colors.map((c, i) => (
                   <div key={i} className="rounded-3xl p-5 sm:p-8 text-white flex flex-col justify-between shadow-md" style={{backgroundColor: c.hex}}>
                     <div>
@@ -1072,8 +1069,8 @@ export default async function AboutCatchAllPage({ params }: Params) {
                 ))}
               </div>
 
-              {/* Premium CI Brand Guideline Download Button */}
-              <CIDownloadButton />
+              {/* CI Usage Guide & Request Section */}
+              <CIUsageGuideSection isEnglish={true} />
 
             </div>
 
@@ -1465,59 +1462,60 @@ export default async function AboutCatchAllPage({ params }: Params) {
         let dartUrl = 'https://dart.fss.or.kr/html/search/SearchCompanyIR3_M.html?textCrpNM=%EB%8B%A4%EC%82%B0%EC%A0%9C%EC%95%BD';
         
         let financialHeaders = ['2023 (Separate)', '2024 (Separate)', '2025 (Consolidated)'];
-        let salesRow = ['Sales', '79,275', '92,734', '110,192'];
+        let salesRow = ['Sales', '79,275', '92,734', '110,191'];
         let profitRow = ['Operating Profit', '2,389', '6,068', '338'];
         let rdRow = ['R&D Investment', '9,500', '12,000', '13,500'];
 
-        // Detailed tables mock data
+        // Detailed tables default data
         let consolidatedBS = [
           ['Current Assets', '42,060', '49,466', '67,118'],
           ['Non-current Assets', '31,197', '38,595', '43,297'],
           ['Total Assets', '73,257', '88,061', '110,415'],
-          ['Current Liabilities', '39,071', '42,281', '61,928'],
+          ['Current Liabilities', '39,071', '42,281', '61,929'],
           ['Non-current Liabilities', '11,223', '14,582', '12,099'],
           ['Total Liabilities', '50,294', '56,863', '74,028'],
           ['Capital Stock', '1,120', '1,120', '1,120'],
           ['Capital Surplus', '3,583', '3,583', '3,583'],
-          ['Other Capital', '-7,762', '-7,771', '-7,776'],
-          ['Retained Earnings', '26,152', '34,248', '39,645'],
+          ['Other Capital', '-7,766', '-7,766', '-7,966'],
+          ['Accumulated Other Comprehensive Income', '4', '-5', '190'],
+          ['Retained Earnings', '26,153', '34,249', '39,645'],
           ['Non-controlling Interests', '-131', '17', '-185'],
-          ['Total Equity', '22,962', '31,198', '36,388']
+          ['Total Equity', '22,963', '31,198', '36,387']
         ];
 
         let separateBS = [
-          ['Current Assets', '41,899', '49,031', '65,212'],
+          ['Current Assets', '41,899', '49,031', '65,211'],
           ['Non-current Assets', '31,032', '38,621', '45,426'],
           ['Total Assets', '72,931', '87,652', '110,637'],
           ['Current Liabilities', '38,309', '41,738', '61,197'],
           ['Non-current Liabilities', '11,223', '14,582', '11,887'],
-          ['Total Liabilities', '49,531', '56,320', '73,084'],
+          ['Total Liabilities', '49,532', '56,320', '73,084'],
           ['Capital Stock', '1,120', '1,120', '1,120'],
           ['Capital Surplus', '3,583', '3,583', '3,583'],
           ['Other Capital', '-7,766', '-7,766', '-7,766'],
           ['Retained Earnings', '26,462', '34,395', '40,616'],
-          ['Total Equity', '23,400', '31,333', '37,554']
+          ['Total Equity', '23,399', '31,332', '37,553']
         ];
 
         let consolidatedIS = [
-          ['Sales', '80,027', '93,817', '110,192'],
-          ['Cost of Sales', '48,409', '48,243', '58,375'],
-          ['Gross Profit', '31,618', '45,575', '51,817'],
-          ['SG&A Expenses', '29,751', '39,413', '51,478'],
+          ['Sales', '80,027', '93,817', '110,191'],
+          ['Cost of Sales', '48,409', '48,242', '58,375'],
+          ['Gross Profit', '31,618', '45,575', '51,816'],
+          ['SG&A Expenses', '29,751', '39,414', '51,478'],
           ['R&D Expenses', '1,561', '1,682', '2,304'],
           ['Operating Profit', '1,867', '6,161', '338'],
-          ['Non-operating Income (Loss)', '(1,821)', '2,086', '2,900'],
+          ['Non-operating Income (Loss)', '-1,821', '2,086', '2,900'],
           ['Income before Tax', '46', '8,247', '3,238']
         ];
 
         let separateIS = [
           ['Sales', '79,275', '92,734', '106,877'],
-          ['Cost of Sales', '47,876', '47,915', '56,110'],
+          ['Cost of Sales', '47,876', '47,915', '56,109'],
           ['Gross Profit', '31,399', '44,819', '50,768'],
           ['SG&A Expenses', '29,010', '38,751', '49,369'],
-          ['R&D Expenses', '4,462', '5,572', '5,512'],
+          ['R&D Expenses', '2,246', '3,160', '2,766'],
           ['Operating Profit', '2,389', '6,068', '1,399'],
-          ['Non-operating Income (Loss)', '(1,842)', '2,082', '3,148'],
+          ['Non-operating Income (Loss)', '-1,842', '2,082', '3,148'],
           ['Income before Tax', '547', '8,150', '4,547']
         ];
 
@@ -1535,12 +1533,13 @@ export default async function AboutCatchAllPage({ params }: Params) {
           if (lines[4]) profitRow = lines[4].split('|').map(s => s.trim());
           if (lines[5]) rdRow = lines[5].split('|').map(s => s.trim());
 
-          // Parse 연결 재무상태표 (12 rows: lines[6] to lines[17])
-          for (let i = 0; i < 12; i++) {
-            if (lines[6 + i]) {
-              consolidatedBS[i] = lines[6 + i].split('|').map(s => s.trim());
+          // Parse Consolidated BS (lines[6..14] + lines[45](AOCI) + lines[15..17])
+          const consolidatedBSLineMap = [6, 7, 8, 9, 10, 11, 12, 13, 14, 45, 15, 16, 17];
+          consolidatedBSLineMap.forEach((lineIdx, rowIdx) => {
+            if (lines[lineIdx] && lines[lineIdx].trim()) {
+              consolidatedBS[rowIdx] = lines[lineIdx].split('|').map(s => s.trim());
             }
-          }
+          });
           // Parse 별도 재무상태표 (11 rows: lines[18] to lines[28])
           for (let i = 0; i < 11; i++) {
             if (lines[18 + i]) {
