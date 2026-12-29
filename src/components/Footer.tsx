@@ -43,9 +43,14 @@ export default function Footer() {
             <span className="hidden sm:inline-block text-white/20">|</span>
 
             <div className="flex items-center justify-center gap-3 sm:gap-6">
-              <span className="font-semibold text-slate-100 whitespace-nowrap">
-                {isEnglish ? "Hyoung-seon Ryu" : "류형선"}
-              </span>
+              <div className="flex items-center gap-1.5 sm:gap-2 whitespace-nowrap">
+                <span className="text-brand-green font-bold uppercase tracking-wide shrink-0 text-xs">
+                  {isEnglish ? "CEO" : "대표자"}
+                </span>
+                <span className="font-semibold text-slate-100">
+                  {isEnglish ? "Hyoung-seon Ryu" : "류형선"}
+                </span>
+              </div>
 
               <span className="inline-block text-white/20">|</span>
 

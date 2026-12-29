@@ -105,7 +105,7 @@ export default async function Home() {
 
             {/* Slogan */}
             <h2 className="text-[17px] sm:text-2xl md:text-3xl lg:text-4xl font-pretendard font-bold text-white tracking-tight leading-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] select-none">
-              Happy people make a healthy world.
+              Happy ones make a healthy world.
             </h2>
 
             {/* English Paragraph Description */}
